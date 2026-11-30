@@ -300,7 +300,7 @@ footer{background:var(--navy2)}.footer-main h4{color:#e3c887}.footer-links a:hov
       <div class="hero-note">Texas Wagyu · Since 2009</div>
     </section>
     <section class="sponsor-bar" aria-label="Thank you to the Annual General Meeting and Big Texas Sale event sponsors">
-      <div class="sponsor-label">Thank you to our event sponsors</div>
+      <div class="sponsor-label" id="sponsor-label">Thank you to our event sponsors</div>
       <div class="sponsor-window">
         <div class="sponsor-track">
           <div class="sponsor-group">
@@ -341,7 +341,7 @@ footer{background:var(--navy2)}.footer-main h4{color:#e3c887}.footer-links a:hov
           </div>
         </div>
       </div>
-    </section>
+    </section><script src="assets/twa-benefits.js"></script><script>(function(){if(!window.TWA)return;var logos=TWA.partners.homepageLogos();if(!logos.length)return;var groups=document.querySelectorAll('.sponsor-bar .sponsor-group');groups.forEach(function(g,gi){logos.forEach(function(p){var el=document.createElement(p.website?'a':'span');el.className='sponsor-item partner-item';if(p.website){el.href=/^https?:\/\//i.test(p.website)?p.website:'https://'+p.website;el.target='_blank';el.rel='noopener noreferrer sponsored';el.setAttribute('aria-label','Visit '+p.company+', TWA Industry Partner')}var img=document.createElement('img');img.src=p.logo;img.alt=gi?'':p.company+' (TWA Industry Partner)';el.appendChild(img);if(gi){el.setAttribute('aria-hidden','true');el.tabIndex=-1}g.appendChild(el)})});var n=groups[0]?groups[0].querySelectorAll('.sponsor-item').length:16,tr=document.querySelector('.sponsor-bar .sponsor-track');if(tr)tr.style.animationDuration=Math.round(64*n/16)+'s';var lab=document.getElementById('sponsor-label');if(lab)lab.textContent='Thank you to our sponsors & Industry Partners'})();</script>
     <section class="section benefits" id="benefits">
       <div class="container">
         <div class="section-head"><div class="eyebrow">The value of being here</div><h2>For the producers behind the breed.</h2><p class="section-intro">TWA brings producers and the wider Wagyu community closer to the relationships, visibility, and knowledge that move the industry forward.</p></div>

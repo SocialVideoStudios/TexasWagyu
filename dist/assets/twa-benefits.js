@@ -93,6 +93,11 @@
     return flat(function (o, p) { return o.status === 'approved' && o.hasDiscount && partnerActive(p) && !offerExpired(o); })
       .sort(function (a, b) { return (a.offering.order - b.offering.order) || a.partner.company.localeCompare(b.partner.company); });
   }
+  // Homepage logo scroll: paid-up partners with an approved logo.
+  function homepageLogos() {
+    return allPartners().filter(function (p) { return partnerActive(p) && p.logo && p.logoStatus === 'approved'; })
+      .sort(function (a, b) { return (a.company || '').localeCompare(b.company || ''); });
+  }
   // Checkout funnel: the subset admin switched on.
   function checkoutBenefits() { return publicBenefits().filter(function (x) { return x.offering.inCheckout; }); }
 
@@ -123,7 +128,7 @@
     pricing: { PRICE_CHANGE: PRICE_CHANGE, PLANS: PLANS, PARTNER_FEE: PARTNER_FEE, beforeIncrease: beforeIncrease, yearlyPrice: yearlyPrice, planPrice: planPrice, money: money },
     partners: { all: allPartners, get: getPartner, save: savePartner, updateOffering: updateOffering, myId: myPartnerId, setMyId: setMyPartnerId,
       isActive: partnerActive, create: newPartner, newOffering: newOffering, discountLabel: discountLabel, savingsOf: savingsOf,
-      offerExpired: offerExpired, flat: flat, publicBenefits: publicBenefits, checkoutBenefits: checkoutBenefits, resizeImage: resizeImage },
+      offerExpired: offerExpired, flat: flat, homepageLogos: homepageLogos, publicBenefits: publicBenefits, checkoutBenefits: checkoutBenefits, resizeImage: resizeImage },
     esc: esc,
     CATEGORIES: ['Genetics & semen', 'Feed & nutrition', 'Animal health & vet', 'Equipment & handling', 'Processing & butchery', 'Marketing & media', 'Financial & insurance', 'Software & services', 'Other']
   };
