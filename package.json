@@ -1,0 +1,19 @@
+{
+  "name": "texas-wagyu-association",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Texas Wagyu Association website. Pages live in dist/ (copied to public/ at build) plus server API routes in app/api.",
+  "scripts": {
+    "prebuild": "node scripts/copy-static.mjs",
+    "build": "next build",
+    "start": "next start",
+    "dev": "node scripts/copy-static.mjs && next dev"
+  },
+  "engines": { "node": ">=18.18" },
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2",
+    "next": "15.5.29",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  }
+}
