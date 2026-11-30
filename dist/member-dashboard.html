@@ -44,7 +44,8 @@
       <div class="stats" aria-label="Account summary"><article class="stat"><small>Membership</small><strong>Not connected</strong><span>Your current membership will appear here</span></article><article class="stat"><small>Renewal date</small><strong>—</strong><span>Renewal information not connected</span></article><article class="stat"><small>Upcoming events</small><strong>—</strong><span>Your registrations will appear here</span></article><article class="stat"><small>Recent purchases</small><strong>—</strong><span>Your TWA receipts will appear here</span></article></div>
       <section class="section-card" id="membership"><div class="section-head"><div><h2>Membership &amp; billing</h2><p>See your membership status and manage renewals and payment details.</p></div><a class="text-link" href="#" data-action="renew">Renew membership →</a></div><div class="split"><div class="membership-panel"><div class="overline">Texas Wagyu Association</div><h3>Membership summary</h3><p>Your member type and renewal information will appear after secure sign-in is connected.</p><div class="membership-data"><div><span>Member type</span><b>Not connected</b></div><div><span>Renewal date</span><b>—</b></div><div><span>Renewal status</span><b>—</b></div><div><span>Auto-renew</span><b>Not set up</b></div></div></div><div class="quick-panel"><div class="method-row"><div><strong>Payment method</strong><small>No payment information is connected.</small></div><button class="button secondary small" data-action="payment">Update payment</button></div><div class="method-row"><div><strong>Automatic renewal</strong><small>Choose whether dues renew automatically.</small></div><button class="button secondary small" data-action="autorenew">Set up auto-renew</button></div><div class="method-row"><div><strong>Membership plan</strong><small>Plan changes will be handled by TWA.</small></div><button class="button secondary small" data-action="plan">View options</button></div></div></div></section>
       <section class="section-card" id="industry-partner"><div class="section-head"><div><h2>Industry Partner</h2><p>Promote your company to every TWA member and offer a member benefit discount.</p></div><span class="status-pill" id="ip-pill">Not a partner</span></div>
-  <div id="ip-join">
+  <div class="ip-confirm" id="ip-signin" hidden><h3>Sign in to become an Industry Partner</h3><p class="ip-note">Open the private link from your TWA invitation email to sign in, then come back to this page.</p><div class="ip-actions"><a class="button secondary" href="member-login.html">How to sign in</a></div></div>
+    <div id="ip-join">
     <div class="ip-hero"><div><div class="overline">TWA Industry Partner program</div><h3>Put your company in front of the Wagyu community.</h3><ul class="ip-list"><li>Your logo scrolling across the TWA homepage, linked to your website</li><li>Your company listed as a TWA Industry Partner</li><li>Offer a <strong>member benefit discount</strong> and appear on the TWA Member Benefits page</li><li>Approved offers can be featured in the TWA sign-up checkout, where new and renewing members see what they'll save</li><li>Add as many offerings as you like during your partnership year</li></ul></div><div class="ip-price"><small>Partnership</small><b>$1,000</b><span>per year</span><button class="button" type="button" id="ip-start">Become an Industry Partner</button></div></div>
     <div class="ip-confirm" id="ip-confirm" hidden><h3>Confirm your Industry Partner opt-in</h3><div class="ip-sum"><span>TWA Industry Partner · 1 year</span><b>$1,000.00</b></div><p class="ip-note">Payment will be taken securely through Stripe at launch. <strong>No charge is made in this preview.</strong> After opting in you can add your company details and offerings.</p><div class="ip-actions"><button class="button" type="button" id="ip-pay">Confirm opt-in · $1,000 (preview)</button><button class="button secondary" type="button" id="ip-cancel">Cancel</button></div></div>
   </div>
@@ -119,7 +120,7 @@
     document.getElementById('photo').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{document.getElementById('avatar').innerHTML=`<img src="${reader.result}" alt="Selected profile photo preview">`};reader.readAsDataURL(file)});
     document.querySelectorAll('.side-nav a').forEach(link=>link.addEventListener('click',()=>{document.querySelectorAll('.side-nav a').forEach(a=>a.classList.remove('active'));link.classList.add('active')}));
   </script>
-<script src="assets/twa-benefits.js"></script>
+<script src="assets/twa-benefits.js" data-scope="mine"></script>
 <script>
 (function(){
   if(!window.TWA)return;
@@ -129,17 +130,19 @@
   let logoData='';
   $('ip-category').innerHTML='<option value="">Choose a category</option>'+TWA.CATEGORIES.map(c=>'<option>'+esc(c)+'</option>').join('');
   const fmtDate=iso=>iso?new Date(iso).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'—';
-  const mine=()=>{const id=P.myId();return id?P.get(id):null};
+  const mine=()=>{const id=P.myId();return id?P.get(id):null};const st=P.state;
   const STATUS={draft:['Draft','gray'],pending:['Pending TWA review','gold'],approved:['Live on Member Benefits','green'],hidden:['Not shown publicly','red']};
 
   function render(){
     const p=mine();
+    const signin=$('ip-signin');if(signin)signin.hidden=st.signedIn!==false;
+    if(st.signedIn===false){join.hidden=true;portal.hidden=true;pill.textContent='Sign in required';return}
     join.hidden=!!p;portal.hidden=!p;
-    if(!p){pill.textContent='Not a partner';return}
+    if(!p){pill.textContent=st.loaded?'Not a partner':'Loading…';return}
     const active=P.isActive(p),days=Math.ceil((new Date(p.paidUntil)-new Date())/864e5);
     pill.textContent=active?'Industry Partner':'Partnership expired';
     $('ip-status').innerHTML='<div class="ip-status-row'+(active?'':' expired')+'"><div><small>Partnership</small><b>'+(active?'Active':'Expired')+'</b></div><div><small>'+(active?'Renews':'Expired')+'</small><b>'+fmtDate(p.paidUntil)+'</b></div><div><small>Annual fee</small><b>'+money(TWA.pricing.PARTNER_FEE)+'</b></div><div><small>Homepage logo</small><b>'+(!p.logo?'Upload a logo':p.logoStatus==='approved'?(active?'Scrolling on homepage':'Paused, renew to show'):p.logoStatus==='hidden'?'Not shown':'Pending TWA approval')+'</b></div>'+((!active||days<=60)?'<button class="button small" type="button" id="ip-renew">Renew partnership · $1,000 (preview)</button>':'')+'</div>'+(active?'':'<p class="ip-warn">Your offerings are hidden from members until you renew.</p>');
-    const r=$('ip-renew');if(r)r.onclick=()=>{const base=P.isActive(p)?new Date(p.paidUntil):new Date();base.setFullYear(base.getFullYear()+1);p.paidUntil=base.toISOString();P.save(p);announce('Partnership renewed through '+fmtDate(p.paidUntil)+' (preview, no charge).');render()};
+    const r=$('ip-renew');if(r)r.onclick=()=>{r.disabled=true;P.renew().then(np=>{announce('Partnership renewed through '+fmtDate(np.paidUntil)+' (preview, no charge).');render()}).catch(e=>{r.disabled=false;announce(e.message)})};
     $('ip-name').value=p.company||'';$('ip-ein').value=p.ein||'';$('ip-website').value=p.website||'';$('ip-category').value=p.category||'';$('ip-contact').value=p.contactName||'';$('ip-email').value=p.email||'';$('ip-phone').value=p.phone||'';$('ip-about').value=p.description||'';
     logoData=p.logo||'';showLogo();
     renderOffers(p);
@@ -188,7 +191,7 @@
 
   $('ip-start').onclick=()=>{$('ip-confirm').hidden=false;$('ip-start').disabled=true;$('ip-confirm').scrollIntoView({behavior:'smooth',block:'nearest'})};
   $('ip-cancel').onclick=()=>{$('ip-confirm').hidden=true;$('ip-start').disabled=false};
-  $('ip-pay').onclick=()=>{const p=P.create();const n=document.getElementById('ranch'),e=document.getElementById('profile-email'),m=document.getElementById('member-name');if(n&&n.value)p.company=n.value;if(e&&e.value)p.email=e.value;if(m&&m.value)p.contactName=m.value;P.save(p);P.setMyId(p.id);announce('Welcome, Industry Partner! Add your company details below. (Preview: no charge made.)');render();$('ip-name').focus()};
+  $('ip-pay').onclick=()=>{$('ip-pay').disabled=true;P.optIn().then(()=>{announce('Welcome, Industry Partner! Add your company details below. (Preview: no charge made.)');render();$('ip-name').focus()}).catch(e=>{$('ip-pay').disabled=false;announce(e.message||'Could not complete sign-up.')})};
   $('ip-add').onclick=()=>openEditor(null);
   $('ip-logo').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;P.resizeImage(file,360).then(d=>{logoData=d;showLogo();$('ip-company-msg').textContent='Logo ready. Click Save company details to keep it.'}).catch(err=>announce(err.message));e.target.value=''});
   $('ip-logo-remove').onclick=()=>{logoData='';showLogo()};

@@ -1,9 +1,4 @@
-/* TWA membership pricing + Industry Partner / Member Benefit data.
- *
- * STAND-IN STORAGE: everything is saved in this browser's localStorage until the
- * TWA database (Supabase) is connected. Only the functions in the "store" section
- * touch storage, so they are the only ones to swap out later.
- */
+/* TWA membership pricing + Industry Partner / Member Benefit data, loaded from the TWA database. */
 (function () {
   'use strict';
 
@@ -27,39 +22,52 @@
   }
   function money(n) { return '$' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 }); }
 
-  // ---------- Store (swap for Supabase later) ----------
-  var KEY = 'twa-industry-partners-v1';
-  var MINE = 'twa-my-partner-id';
-  function read() {
-    try { var d = JSON.parse(localStorage.getItem(KEY) || '{}'); return Array.isArray(d.partners) ? d : { partners: [] }; }
-    catch (e) { return { partners: [] }; }
+  // ---------- Store: the TWA database, through the site's API ----------
+  // Pages pick a scope with data-scope on this script tag:
+  //   public (default): approved benefits, no promo codes · mine: the signed-in member's partnership · admin: everything (staff only)
+  var SCOPE = (document.currentScript && document.currentScript.dataset.scope) || 'public';
+  var cache = { partners: [] }, state = { loaded: false, signedIn: null, member: null, myId: null, error: '' };
+  function changed() { try { window.dispatchEvent(new CustomEvent('twa-partners-changed')); } catch (e) {} }
+  function api(method, url, body) {
+    return fetch(url, { method: method, cache: 'no-store', headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) { var e = new Error(d.error || 'Request failed'); e.status = r.status; throw e; } return d; }); });
   }
-  function write(data) {
-    try { localStorage.setItem(KEY, JSON.stringify(data)); }
-    catch (e) { throw new Error('Could not save. The logo may be too large; try a smaller image.'); }
-    try { window.dispatchEvent(new CustomEvent('twa-partners-changed')); } catch (e) {}
+  function setMine(d) { state.member = d.member || state.member; cache.partners = d.partner ? [d.partner] : []; state.myId = d.partner ? d.partner.id : null; }
+  function load() {
+    var url = SCOPE === 'admin' ? '/api/admin/partners' : SCOPE === 'mine' ? '/api/partner/mine' : '/api/benefits';
+    return api('GET', url).then(function (d) {
+      if (SCOPE === 'mine') { setMine(d); state.signedIn = true; } else cache.partners = d.partners || [];
+      state.loaded = true; state.error = ''; changed();
+    }).catch(function (e) { state.loaded = true; if (e.status === 401) state.signedIn = false; else state.error = e.message; changed(); });
   }
+  function read() { return cache; }
   function uid(prefix) { return prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function notify(msg) { if (typeof window.announce === 'function') window.announce(msg); }
 
-  function allPartners() { return read().partners; }
+  function allPartners() { return cache.partners; }
   function getPartner(id) { return allPartners().find(function (p) { return p.id === id; }) || null; }
+  // Saves are sent to the server; the page updates right away and again when the server answers.
   function savePartner(partner) {
-    var data = read(), i = data.partners.findIndex(function (p) { return p.id === partner.id; });
-    partner.updatedAt = new Date().toISOString();
-    if (i >= 0) data.partners[i] = partner; else data.partners.push(partner);
-    write(data); return partner;
+    var i = cache.partners.findIndex(function (p) { return p.id === partner.id; });
+    if (i >= 0) cache.partners[i] = partner; else cache.partners.push(partner);
+    var req;
+    if (SCOPE === 'mine') req = api('PUT', '/api/partner/mine', partner).then(function (d) { setMine(d); });
+    else if (SCOPE === 'admin') req = api('PATCH', '/api/admin/partners/' + encodeURIComponent(partner.id), { logoStatus: partner.logoStatus }).then(function (d) { var j = cache.partners.findIndex(function (p) { return p.id === partner.id; }); if (j >= 0 && d.partner) cache.partners[j] = d.partner; });
+    else req = Promise.resolve();
+    req.then(changed).catch(function (e) { notify(e.message || 'Could not save. Please try again.'); load(); });
+    return partner;
   }
   function updateOffering(partnerId, offeringId, changes) {
-    var data = read(), p = data.partners.find(function (x) { return x.id === partnerId; });
-    if (!p) return null;
-    var o = (p.offerings || []).find(function (x) { return x.id === offeringId; });
-    if (!o) return null;
-    Object.keys(changes).forEach(function (k) { o[k] = changes[k]; });
-    p.updatedAt = new Date().toISOString();
-    write(data); return o;
+    var p = getPartner(partnerId), o = p && (p.offerings || []).find(function (x) { return x.id === offeringId; });
+    if (o) Object.keys(changes).forEach(function (k) { o[k] = changes[k]; });
+    if (SCOPE === 'admin') api('PATCH', '/api/admin/offerings/' + encodeURIComponent(offeringId), changes).then(changed).catch(function (e) { notify(e.message || 'Could not save. Please try again.'); load(); });
+    changed();
+    return o || null;
   }
-  function myPartnerId() { try { return localStorage.getItem(MINE); } catch (e) { return null; } }
-  function setMyPartnerId(id) { try { if (id) localStorage.setItem(MINE, id); else localStorage.removeItem(MINE); } catch (e) {} }
+  function optIn() { return api('POST', '/api/partner/optin').then(function (d) { setMine({ partner: d.partner }); changed(); return d.partner; }); }
+  function renew() { return api('POST', '/api/partner/renew').then(function (d) { setMine({ partner: d.partner }); changed(); return d.partner; }); }
+  function myPartnerId() { return state.myId; }
+  function setMyPartnerId() {}
 
   // ---------- Partner + offering helpers ----------
   function partnerActive(p, d) { return !!(p && p.paidUntil && new Date(p.paidUntil) > (d || now())); }
@@ -126,11 +134,11 @@
 
   window.TWA = {
     pricing: { PRICE_CHANGE: PRICE_CHANGE, PLANS: PLANS, PARTNER_FEE: PARTNER_FEE, beforeIncrease: beforeIncrease, yearlyPrice: yearlyPrice, planPrice: planPrice, money: money },
-    partners: { all: allPartners, get: getPartner, save: savePartner, updateOffering: updateOffering, myId: myPartnerId, setMyId: setMyPartnerId,
+    partners: { all: allPartners, get: getPartner, save: savePartner, updateOffering: updateOffering, myId: myPartnerId, setMyId: setMyPartnerId, optIn: optIn, renew: renew, reload: load, state: state, scope: SCOPE,
       isActive: partnerActive, create: newPartner, newOffering: newOffering, discountLabel: discountLabel, savingsOf: savingsOf,
       offerExpired: offerExpired, flat: flat, homepageLogos: homepageLogos, publicBenefits: publicBenefits, checkoutBenefits: checkoutBenefits, resizeImage: resizeImage },
     esc: esc,
     CATEGORIES: ['Genetics & semen', 'Feed & nutrition', 'Animal health & vet', 'Equipment & handling', 'Processing & butchery', 'Marketing & media', 'Financial & insurance', 'Software & services', 'Other']
   };
-  window.addEventListener('storage', function (e) { if (e.key === KEY) { try { window.dispatchEvent(new CustomEvent('twa-partners-changed')); } catch (x) {} } });
+  load();
 })();
