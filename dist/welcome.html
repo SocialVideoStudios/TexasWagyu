@@ -50,37 +50,35 @@
             <label class="chk"><input type="radio" name="cur" value="unsure"><span><strong>I'm not sure</strong><small>TWA will check and get back to you.</small></span></label></div>
           <button class="action" type="submit">Confirm my details →</button><p class="status" id="wl-status" aria-live="polite"></p>
         </form>
-        <aside class="card wl-side"><div class="eyebrow">Your membership</div><h2 id="wl-side-name"></h2><div class="sum-row"><span>Status in our records</span><strong id="wl-side-status"></strong></div><div class="sum-row"><span>Email on file</span><strong id="wl-side-email"></strong></div><p class="summary-note">Signed in with a one-time link. There's no password to remember; next time, just enter your email on the sign-in page.</p></aside>
+        <aside class="card wl-side"><div class="eyebrow">Your membership</div><h2 id="wl-side-name"></h2><div class="sum-row"><span>Status in our records</span><strong id="wl-side-status"></strong></div><div class="sum-row"><span>Email on file</span><strong id="wl-side-email"></strong></div><p class="summary-note">You opened your private TWA invitation link. There's no password to remember. Keep the invitation email so you can come back any time.</p></aside>
       </div>
     </div>
     <div id="wl-done" hidden></div>
   </main>
   <footer>Questions? <a href="mailto:info@texaswagyuassociation.org">Email TWA</a> or call <a href="tel:+18172008555">(817) 200-8555</a></footer>
   <script src="assets/twa-benefits.js"></script>
-  <script src="assets/twa-accounts.js"></script>
   <script>
 (function(){
-  const A=TWAAccounts,$=id=>document.getElementById(id),esc=TWA.esc,PR=TWA.pricing,money=PR.money;
+  const A={firstName:m=>{const n=(m.name||m.company||'').trim();return n.split(/\s+|&/)[0]||'there'}},$=id=>document.getElementById(id),esc=TWA.esc,PR=TWA.pricing,money=PR.money;
   const FIELDS={name:'f-name',company:'f-company',address1:'f-address1',address2:'f-address2',city:'f-city',state:'f-state',zip:'f-zip',email:'f-email',phone:'f-phone'};
   const t=new URLSearchParams(location.search).get('t');
   let member=null;
   const fail=()=>{$('wl-loading').hidden=true;$('wl-bad').hidden=false};
   if(!t){fail();return}
-  A.loadRoster().then(r=>{member=A.findByToken(r,t);if(!member)return fail();start()}).catch(fail);
+  fetch('/api/member/invite?t='+encodeURIComponent(t),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(m=>{if(!m)return fail();member=m;start()}).catch(fail);
 
   function start(){
-    const act=A.activation(member)||{},cur=Object.assign({},member,act.changes||{});
+    const act={activatedAt:member.activatedAt,directory:member.directory,statusAnswer:member.statusAnswer},cur=member;
     $('wl-loading').hidden=true;$('wl-main').hidden=false;
     $('wl-title').textContent=(act.activatedAt?'Welcome back, ':'Welcome, ')+A.firstName(cur)+'.';
     Object.keys(FIELDS).forEach(k=>$(FIELDS[k]).value=cur[k]||'');
-    if(act.directory){$('d-listed').checked=!!act.directory.listed;$('d-contact').checked=!!act.directory.contact}
+    if(act.activatedAt&&act.directory){$('d-listed').checked=!!act.directory.listed;$('d-contact').checked=!!act.directory.contact}
     $('d-contact').disabled=!$('d-listed').checked;$('d-listed').onchange=()=>{$('d-contact').disabled=!$('d-listed').checked;if(!$('d-listed').checked)$('d-contact').checked=false};
     const checking=member.status==='Check status';$('wl-check').hidden=!checking;
     if(act.statusAnswer)document.querySelectorAll('input[name="cur"]').forEach(r=>r.checked=r.value===act.statusAnswer);
     $('wl-side-name').textContent=cur.company||cur.name||'Your membership';
     $('wl-side-status').textContent={'Active':'Active','Expired':'Expired','Check status':'Being confirmed','Not on either list':'Expired'}[member.status]||member.status;
     $('wl-side-email').textContent=member.email||'—';
-    A.setSession(member);
   }
   $('wl-form').addEventListener('submit',e=>{e.preventDefault();const st=$('wl-status');st.textContent='';
     const v={};Object.keys(FIELDS).forEach(k=>v[k]=$(FIELDS[k]).value.trim());
@@ -88,9 +86,8 @@
     if(!/^\S+@\S+\.\S+$/.test(v.email)){st.textContent='Enter a valid email address.';return}
     const answer=(document.querySelector('input[name="cur"]:checked')||{}).value||'';
     if(member.status==='Check status'&&!answer){st.textContent='Let us know whether your membership is current.';$('wl-check').scrollIntoView({behavior:'smooth',block:'center'});return}
-    const changes={};Object.keys(FIELDS).forEach(k=>{if((member[k]||'')!==v[k])changes[k]=v[k]});
-    A.saveActivation(member,{changes,directory:{listed:$('d-listed').checked,contact:$('d-contact').checked},statusAnswer:answer});
-    done(v,answer)});
+    const btn=e.submitter||document.querySelector('#wl-form button[type=submit]');if(btn)btn.disabled=true;st.textContent='Saving…';
+    fetch('/api/member/activate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({t},v,{listed:$('d-listed').checked,contact:$('d-contact').checked,statusAnswer:answer}))}).then(r=>r.json().then(d=>({ok:r.ok,d}))).then(({ok,d})=>{if(btn)btn.disabled=false;if(!ok){st.textContent=d.error||'Could not save. Please try again.';return}st.textContent='';done(v,answer)}).catch(()=>{if(btn)btn.disabled=false;st.textContent='Could not save. Please check your connection and try again.'})});
 
   function done(v,answer){
     $('wl-main').hidden=true;const box=$('wl-done');box.hidden=false;window.scrollTo({top:0,behavior:'smooth'});
@@ -110,7 +107,7 @@
         (before?'<div class="wl-lock soft">Want to skip the wait? Renew now and lock in <b>$150</b> before prices go to $250 on '+esc(deadline)+'. <a href="'+renewUrl+'">Renew now</a></div>':'')+
         '<div class="wl-btns"><a class="action" href="member-dashboard.html">Go to my account →</a><a class="ghost" href="member-benefits.html">See member benefits</a></div>'+benefitsLine+'</div>';
     }else{
-      html='<div class="card wl-msg"><div class="eyebrow">You\'re all set</div><h1>Welcome to the new TWA, '+esc(first)+'.</h1><p>Your membership is active and your details are saved. Next time you visit, sign in with your email and we\'ll send you a link. No password needed.</p>'+
+      html='<div class="card wl-msg"><div class="eyebrow">You\'re all set</div><h1>Welcome to the new TWA, '+esc(first)+'.</h1><p>Your membership is active and your details are saved. Keep your invitation email: its link signs you back in any time. No password needed.</p>'+
         '<div class="wl-btns"><a class="action" href="member-dashboard.html">Go to my account →</a><a class="ghost" href="member-benefits.html">See member benefits</a><a class="ghost" href="member-directory.html">Member directory</a></div>'+benefitsLine+
         (before?'<p class="fineprint">Planning ahead? Renew for 5 years at today\'s $150 rate before '+esc(deadline)+'. <a href="'+renewUrl+'">Renew early</a></p>':'')+'</div>';
     }

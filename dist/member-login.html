@@ -31,37 +31,15 @@
   <main class="layout">
     <section class="visual" aria-label="TWA member portal"><div class="visual-copy"><div class="eyebrow">For the producers behind the breed</div><h1>Your TWA<br>membership, together.</h1><p>Keep your membership, ranch profile, event registrations, and TWA purchases in one place.</p></div></section>
     <section class="panel-wrap"><div class="panel">
-      <div class="eyebrow">Member access</div><h2 id="li-title">Sign in to TWA.</h2><p class="lead" id="li-lead">TWA has moved to a new website. Enter the email on your membership and we'll send you a one-click sign-in link. No password needed.</p>
-      <div class="preview-note"><span class="dot" aria-hidden="true"></span><div><b>Portal preview.</b> Sign-in emails aren't connected yet. When we find your email, you can open your sign-in link right here.</div></div>
-      <form id="login-form" novalidate>
-        <div class="field"><label for="email">Email address</label><input class="control" id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
-        <button class="button" type="submit" id="li-submit">Email me a sign-in link <span aria-hidden="true">→</span></button>
-        <p class="status" id="login-status" aria-live="polite"></p>
-      </form>
-      <div class="li-sent" id="li-sent" hidden><div class="li-mail" aria-hidden="true">✉</div><h3>Check your email.</h3><p>We sent a sign-in link to <b id="li-to"></b>. It works once and expires in 1 hour.</p><div class="li-preview"><span>Preview: email isn't connected yet.</span><a class="button" id="li-open" href="#">Open my sign-in link →</a></div><button class="li-link" type="button" id="li-again">Use a different email</button></div>
-      <div class="li-miss" id="li-miss" hidden><h3>We couldn't find that email.</h3><p>It may be an older address from TWA's previous system. Try another email you've used with TWA, or contact the office and we'll update it for you.</p><div class="li-actions"><button class="button" type="button" id="li-retry">Try another email</button><a class="dashboard-link" href="membership-checkout.html">New to TWA? Join here →</a></div></div>
-      <div class="help-links"><a href="mailto:info@texaswagyuassociation.org?subject=TWA%20website%20sign-in%20help">Can't access that email?</a><a href="tel:+18172008555">Call (817) 200-8555</a></div>
+      <div class="eyebrow">Member access</div><h2 id="li-title">Sign in to TWA.</h2><p class="lead">TWA has moved to a new website. Each member gets a private invitation link by email that signs them in. No password needed.</p>
+      <div class="li-sent"><div class="li-mail" aria-hidden="true">✉</div><h3>Look for your TWA invitation email.</h3><p>Open the link in it to activate your account and confirm your details. The same link signs you back in later.</p></div>
+      <div class="li-miss" style="margin-top:0"><h3>Can't find it?</h3><p>Check your spam folder for an email from the Texas Wagyu Association, or contact the office and we'll send your link again.</p><div class="li-actions"><a class="button" href="mailto:info@texaswagyuassociation.org?subject=Please%20resend%20my%20TWA%20sign-in%20link">Email the TWA office</a><a class="dashboard-link" href="tel:+18172008555">Call (817) 200-8555</a><a class="dashboard-link" href="membership-checkout.html">New to TWA? Join here →</a></div></div>
       <div class="divider">Sample member account</div>
       <a class="dashboard-link" href="member-dashboard.html?preview=john-smith">Open John Smith's sample dashboard →</a>
       <a class="dashboard-link" href="member-dashboard.html" style="margin-top:9px">Open a blank dashboard preview →</a>
       <div class="contact">Need help? Email <a href="mailto:info@texaswagyuassociation.org">info@texaswagyuassociation.org</a> or call <a href="tel:+18172008555">(817) 200-8555</a>.</div>
     </div></section>
   </main>
-  <script src="assets/twa-accounts.js"></script>
-  <script>
-  (function(){
-    const A=TWAAccounts,$=id=>document.getElementById(id),form=$('login-form'),status=$('login-status');
-    const show=v=>{form.hidden=v!=='form';$('li-sent').hidden=v!=='sent';$('li-miss').hidden=v!=='miss';$('li-lead').hidden=v!=='form'};
-    const params=new URLSearchParams(location.search);if(params.get('email'))$('email').value=params.get('email');
-    form.addEventListener('submit',e=>{e.preventDefault();const email=$('email').value.trim();status.textContent='';
-      if(!/^\S+@\S+\.\S+$/.test(email)){status.textContent='Enter the email address on your TWA membership.';return}
-      $('li-submit').disabled=true;
-      A.loadRoster().then(r=>{const hits=A.findByEmail(r,email);$('li-submit').disabled=false;
-        if(!hits.length){show('miss');return}
-        $('li-to').textContent=A.maskEmail(email);$('li-open').href='welcome.html?t='+encodeURIComponent(A.tokenFor(hits[0]));show('sent')})
-      .catch(()=>{$('li-submit').disabled=false;status.textContent='Sign-in is unavailable right now. Please try again or call the TWA office.'})});
-    $('li-again').onclick=$('li-retry').onclick=()=>{show('form');$('email').focus()};
-  })();
-  </script>
+  <script>fetch('/api/member/me',{cache:'no-store'}).then(r=>{if(r.ok)location.replace('member-dashboard.html')}).catch(()=>{})</script>
 </body>
 </html>

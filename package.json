@@ -9,10 +9,12 @@
     "start": "next start",
     "dev": "node scripts/copy-static.mjs && next dev"
   },
-  "engines": { "node": ">=18.18" },
+  "engines": {
+    "node": ">=18.18"
+  },
   "dependencies": {
-    "@neondatabase/serverless": "1.2.2",
     "next": "15.5.29",
+    "pg": "8.23.1",
     "react": "19.2.0",
     "react-dom": "19.2.0"
   }
