@@ -24,7 +24,7 @@
   <header class="topbar"><a class="brand" href="index.html"><img src="assets/twa-texas-logo.png" alt=""><span><strong>Texas Wagyu<br>Association</strong><small>Welcome to the new TWA</small></span></a><a class="back" href="index.html">TWA home →</a></header>
   <main class="wrap">
     <div id="wl-loading" class="card wl-msg"><p>Opening your account…</p></div>
-    <div id="wl-bad" class="card wl-msg" hidden><h2>This sign-in link isn't valid.</h2><p>It may have expired or already been used. Request a new one and we'll email you a fresh link.</p><a class="action" href="member-login.html">Get a new sign-in link →</a></div>
+    <div id="wl-bad" class="card wl-msg" hidden><h2>This sign-in link isn't valid.</h2><p>Check that you opened the full link from your TWA email. If it still doesn't work, contact the TWA office and we'll send you a new one.</p><a class="action" href="member-login.html">Go to member sign in →</a></div>
     <div id="wl-main" hidden>
       <div class="intro"><div class="eyebrow">Welcome to the new TWA website</div><h1 id="wl-title">Welcome, friend.</h1><p>TWA has moved from our old system. We brought your membership over for you. Take a minute to check your details, then you're set.</p></div>
       <ol class="wl-steps" aria-label="Progress"><li class="on" id="st-1">Confirm your details</li><li id="st-2">Your membership</li></ol>
@@ -41,6 +41,8 @@
             <div class="f"><label class="field-label" for="f-email">Email</label><input class="input" id="f-email" type="email" autocomplete="email"></div>
             <div class="f"><label class="field-label" for="f-phone">Phone</label><input class="input" id="f-phone" type="tel" autocomplete="tel"></div>
           </div>
+          <h2 class="sub" id="pw-head">Create your password</h2><p class="card-lead" id="pw-lead">You'll sign in with your email and this password from now on.</p>
+          <div class="grid"><div class="f"><label class="field-label" for="f-pw">Password</label><input class="input" id="f-pw" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"></div><div class="f"><label class="field-label" for="f-pw2">Confirm password</label><input class="input" id="f-pw2" type="password" autocomplete="new-password"></div></div>
           <h2 class="sub">Member directory</h2>
           <label class="chk"><input type="checkbox" id="d-listed" checked><span><strong>List me in the TWA member directory</strong><small>Your name and ranch appear so other members can find you.</small></span></label>
           <label class="chk"><input type="checkbox" id="d-contact" checked><span><strong>Show my contact details in the directory</strong><small>Address, email and phone, shown while your membership is active.</small></span></label>
@@ -50,7 +52,7 @@
             <label class="chk"><input type="radio" name="cur" value="unsure"><span><strong>I'm not sure</strong><small>TWA will check and get back to you.</small></span></label></div>
           <button class="action" type="submit">Confirm my details →</button><p class="status" id="wl-status" aria-live="polite"></p>
         </form>
-        <aside class="card wl-side"><div class="eyebrow">Your membership</div><h2 id="wl-side-name"></h2><div class="sum-row"><span>Status in our records</span><strong id="wl-side-status"></strong></div><div class="sum-row"><span>Email on file</span><strong id="wl-side-email"></strong></div><p class="summary-note">You opened your private TWA invitation link. There's no password to remember. Keep the invitation email so you can come back any time.</p></aside>
+        <aside class="card wl-side"><div class="eyebrow">Your membership</div><h2 id="wl-side-name"></h2><div class="sum-row"><span>Status in our records</span><strong id="wl-side-status"></strong></div><div class="sum-row"><span>Email on file</span><strong id="wl-side-email"></strong></div><p class="summary-note">After this, sign in with your email and password. If you ever forget your password, open this invitation link again to set a new one.</p></aside>
       </div>
     </div>
     <div id="wl-done" hidden></div>
@@ -79,15 +81,20 @@
     $('wl-side-name').textContent=cur.company||cur.name||'Your membership';
     $('wl-side-status').textContent={'Active':'Active','Expired':'Expired','Check status':'Being confirmed','Not on either list':'Expired'}[member.status]||member.status;
     $('wl-side-email').textContent=member.email||'—';
+    if(member.hasPassword){$('pw-head').textContent='Change your password (optional)';$('pw-lead').textContent='You already have a password. Leave these blank to keep it, or enter a new one.'}
   }
   $('wl-form').addEventListener('submit',e=>{e.preventDefault();const st=$('wl-status');st.textContent='';
     const v={};Object.keys(FIELDS).forEach(k=>v[k]=$(FIELDS[k]).value.trim());
     if(!v.name&&!v.company){st.textContent='Add your name or ranch name.';return}
     if(!/^\S+@\S+\.\S+$/.test(v.email)){st.textContent='Enter a valid email address.';return}
+    const pw=$('f-pw').value,pw2=$('f-pw2').value;
+    if(!member.hasPassword&&!pw){st.textContent='Create a password so you can sign in with your email.';$('f-pw').focus();return}
+    if(pw&&pw.length<8){st.textContent='Use at least 8 characters for your password.';$('f-pw').focus();return}
+    if(pw!==pw2){st.textContent="The two passwords don't match.";$('f-pw2').focus();return}
     const answer=(document.querySelector('input[name="cur"]:checked')||{}).value||'';
     if(member.status==='Check status'&&!answer){st.textContent='Let us know whether your membership is current.';$('wl-check').scrollIntoView({behavior:'smooth',block:'center'});return}
     const btn=e.submitter||document.querySelector('#wl-form button[type=submit]');if(btn)btn.disabled=true;st.textContent='Saving…';
-    fetch('/api/member/activate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({t},v,{listed:$('d-listed').checked,contact:$('d-contact').checked,statusAnswer:answer}))}).then(r=>r.json().then(d=>({ok:r.ok,d}))).then(({ok,d})=>{if(btn)btn.disabled=false;if(!ok){st.textContent=d.error||'Could not save. Please try again.';return}st.textContent='';done(v,answer)}).catch(()=>{if(btn)btn.disabled=false;st.textContent='Could not save. Please check your connection and try again.'})});
+    fetch('/api/member/activate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({t},v,{password:pw,listed:$('d-listed').checked,contact:$('d-contact').checked,statusAnswer:answer}))}).then(r=>r.json().then(d=>({ok:r.ok,d}))).then(({ok,d})=>{if(btn)btn.disabled=false;if(!ok){st.textContent=d.error||'Could not save. Please try again.';return}st.textContent='';done(v,answer)}).catch(()=>{if(btn)btn.disabled=false;st.textContent='Could not save. Please check your connection and try again.'})});
 
   function done(v,answer){
     $('wl-main').hidden=true;const box=$('wl-done');box.hidden=false;window.scrollTo({top:0,behavior:'smooth'});

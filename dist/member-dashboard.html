@@ -35,9 +35,9 @@
 </head>
 <body>
   <div class="topline"></div>
-  <header class="header"><nav class="nav" aria-label="Member account navigation"><a class="brand" href="index.html"><img src="assets/twa-texas-logo.png" alt=""><span><strong>Texas Wagyu<br>Association</strong><small>Member account</small></span></a><div class="nav-right"><a class="back" href="member-login.html">← Sign in</a><a class="back" href="index.html">TWA home</a><a class="signout" href="member-login.html">Sign out</a></div></nav></header>
+  <header class="header"><nav class="nav" aria-label="Member account navigation"><a class="brand" href="index.html"><img src="assets/twa-texas-logo.png" alt=""><span><strong>Texas Wagyu<br>Association</strong><small>Member account</small></span></a><div class="nav-right"><a class="back" href="member-login.html">← Sign in</a><a class="back" href="index.html">TWA home</a><a class="signout" href="member-login.html" id="signout">Sign out</a></div></nav></header>
   <main class="shell">
-    <aside class="sidebar" aria-label="Account sections"><div class="side-label">My account</div><nav class="side-nav"><a class="active" href="#overview"><span class="side-icon">⌂</span>Overview</a><a href="#membership"><span class="side-icon">◇</span>Membership &amp; billing</a><a href="#industry-partner"><span class="side-icon">★</span>Industry Partner</a><a href="#purchases"><span class="side-icon">▤</span>Purchases</a><a href="#events"><span class="side-icon">▦</span>Events</a><a href="#profile"><span class="side-icon">◉</span>Profile &amp; contacts</a><a href="#saved"><span class="side-icon">☆</span>Saved listings</a><a href="#member-sales"><span class="side-icon">▦</span>Member Events &amp; Sales</a></nav><div class="side-divider"></div><div class="help-card"><strong>Need a hand?</strong><p>Our team can help with your TWA account.</p><a href="mailto:info@texaswagyuassociation.org">Contact TWA →</a></div></aside>
+    <aside class="sidebar" aria-label="Account sections"><div class="side-label">My account</div><nav class="side-nav"><a class="active" href="#overview"><span class="side-icon">⌂</span>Overview</a><a href="#membership"><span class="side-icon">◇</span>Membership &amp; billing</a><a href="#industry-partner"><span class="side-icon">★</span>Industry Partner</a><a href="#purchases"><span class="side-icon">▤</span>Purchases</a><a href="#events"><span class="side-icon">▦</span>Events</a><a href="#profile"><span class="side-icon">◉</span>Profile &amp; contacts</a><a href="#signin" id="nav-signin" hidden><span class="side-icon">⚿</span>Sign-in &amp; password</a><a href="#saved"><span class="side-icon">☆</span>Saved listings</a><a href="#member-sales"><span class="side-icon">▦</span>Member Events &amp; Sales</a></nav><div class="side-divider"></div><div class="help-card"><strong>Need a hand?</strong><p>Our team can help with your TWA account.</p><a href="mailto:info@texaswagyuassociation.org">Contact TWA →</a></div></aside>
     <div class="main">
       <div class="hello" id="overview"><div><div class="eyebrow">Member portal</div><h1>Your TWA account.</h1><p>Membership, events, purchases, and your ranch profile in one place.</p></div><button class="button" data-action="renew">Renew membership <span aria-hidden="true">→</span></button></div>
       <div class="preview-banner" role="status"><span class="preview-icon">i</span><div><strong>Dashboard preview — no member account is connected.</strong> Account details, payment methods, event registrations, purchases, and profile edits shown here are placeholders. Nothing is saved or charged in this preview.</div></div>
@@ -65,6 +65,13 @@
         <div class="section-head" style="margin:24px 0 12px"><div><h2 style="font-size:19px">Associated contacts</h2><p>Add more than one contact and identify who handles billing or events.</p></div><button class="button secondary small" type="button" id="add-contact">+ Add contact</button></div><div class="contacts" id="contacts"><div class="contact-row"><div class="field"><label>Contact name</label><input class="control" placeholder="Full name"></div><div class="field"><label>Role</label><select class="control"><option>Primary contact</option><option>Billing</option><option>Events</option><option>Ranch inquiries</option><option>Other</option></select></div><div class="field"><label>Email</label><input class="control" type="email" placeholder="name@example.com"></div><button class="remove-contact" type="button" aria-label="Remove contact" title="Remove contact">×</button></div></div>
         <div class="check-list"><label><input type="checkbox" checked> Show my ranch or business name and city in the public member directory.</label><label><input type="checkbox"> Show my profile photo and operation description in the public directory.</label><label><input type="checkbox"> Allow other members to contact my listed primary contact.</label></div><div class="section-actions"><button class="button" type="submit">Save profile</button><span class="note">Preview only — changes are not saved to an account.</span></div><p class="note" id="profile-status" aria-live="polite"></p>
       </form></section>
+      <section class="section-card" id="signin" hidden><div class="section-head"><div><h2>Sign-in &amp; password</h2><p id="pw-sub">You sign in with your email and password.</p></div></div>
+        <form id="pw-form" novalidate><div class="form-grid">
+          <div class="field" id="pw-cur-wrap"><label for="pw-cur">Current password</label><input class="control" id="pw-cur" type="password" autocomplete="current-password"></div>
+          <div class="field"><label for="pw-new">New password</label><input class="control" id="pw-new" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>
+          <div class="field"><label for="pw-new2">Confirm new password</label><input class="control" id="pw-new2" type="password" autocomplete="new-password"></div>
+        </div><div class="section-actions"><button class="button navy" type="submit" id="pw-btn">Save password</button><span class="note" id="pw-status" role="status"></span></div></form>
+      </section>
       <section class="section-card" id="saved"><div class="section-head"><div><h2>Saved listings</h2><p>Keep track of cattle, beef, and genetics listings you want to revisit.</p></div><a class="text-link" href="classifieds.html">Browse classifieds →</a></div><div class="empty-state"><strong>No saved listings yet</strong><p>Listings you save from the TWA classifieds will appear here once member accounts are connected.</p></div></section>
       <section class="section-card" id="member-sales"><div class="section-head"><div><h2>Member Events &amp; Sales</h2><p>Advertise a ranch sale, field day, open house, or other upcoming opportunity.</p></div><a class="text-link" href="member-events-sales.html">Browse public listings →</a></div><div class="split"><div class="empty-state" style="text-align:left"><strong>Promote your operation.</strong><p>Choose an ad length, add photos and event details, and submit your listing for TWA review.</p><div class="section-actions"><a class="button" href="member-advertise.html">Advertise an event or sale →</a></div></div><div class="quick-panel"><div class="method-row"><div><strong>Listing status</strong><small id="member-ad-status">Your submitted ads will appear here.</small></div><a class="button secondary small" href="member-advertise.html">Create listing</a></div><div class="method-row"><div><strong>Ad length &amp; price</strong><small>Set by TWA and shown before submission.</small></div><a class="button secondary small" href="member-events-sales.html">View member listings</a></div></div></div></section>
     </div>
@@ -207,6 +214,22 @@
   render();
 })();
 
+</script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)},me=null;
+  $('signout').addEventListener('click',function(e){e.preventDefault();fetch('/api/member/logout',{method:'POST'}).catch(function(){}).then(function(){location.href='member-login.html'})});
+  fetch('/api/member/me',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(m){if(!m)return;me=m;$('signin').hidden=false;$('nav-signin').hidden=false;setMode()}).catch(function(){});
+  function setMode(){$('pw-cur-wrap').hidden=!me.hasPassword;$('pw-sub').textContent=me.hasPassword?'You sign in with '+(me.email||'your email')+' and your password. Change your password here.':'Create a password so you can sign in with '+(me.email||'your email')+'.';$('pw-btn').textContent=me.hasPassword?'Change password':'Create password'}
+  $('pw-form').addEventListener('submit',function(e){e.preventDefault();var st=$('pw-status'),cur=$('pw-cur').value,a=$('pw-new').value,b=$('pw-new2').value;
+    if(me.hasPassword&&!cur){st.textContent='Enter your current password.';return}
+    if(a.length<8){st.textContent='Use at least 8 characters.';return}
+    if(a!==b){st.textContent="The new passwords don't match.";return}
+    st.textContent='Saving…';$('pw-btn').disabled=true;
+    fetch('/api/member/password',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({current:cur,password:a})}).then(function(r){return r.json().catch(function(){return{}}).then(function(d){return{ok:r.ok,d:d}})}).then(function(x){$('pw-btn').disabled=false;
+      if(!x.ok){st.textContent=x.d.error||'Could not save. Please try again.';return}
+      me.hasPassword=true;setMode();$('pw-form').reset();st.textContent='Password saved.'}).catch(function(){$('pw-btn').disabled=false;st.textContent='Could not reach TWA. Please try again.'})});
+})();
 </script>
 </body>
 </html>
