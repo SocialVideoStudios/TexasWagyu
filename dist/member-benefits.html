@@ -99,7 +99,7 @@ footer{background:var(--navy-deep)}.footer-inner small{color:rgba(255,255,255,.6
 <header class="header"><nav class="nav" aria-label="Main navigation">
 <a class="brand" href="index.html" aria-label="Texas Wagyu Association home"><span class="brand-mark"><img src="assets/twa-texas-logo.png" alt=""></span><span class="brand-name"><strong>Texas Wagyu<br>Association</strong><small>Connect · Promote · Grow</small></span></a>
 <div class="navlinks"><a href="index.html#about">About TWA</a><a href="member-benefits.html" aria-current="page">Member benefits</a><a href="index.html#events">Events</a><a href="index.html#learn">Resources</a></div>
-<a class="join" href="index.html#membership">Join TWA&nbsp; ›</a>
+<a class="join" data-join href="membership-checkout.html">Join TWA&nbsp; ›</a>
 </nav></header>
 <main>
 <section class="hero"><div class="hero-inner"><div class="eyebrow">Member benefits · Industry Partners</div><h1>Membership that<br><em>pays for itself.</em></h1><p>TWA Industry Partners offer exclusive discounts to members on feed, genetics, animal health, equipment and more.</p><div class="hero-bottom"><span class="pill"><b id="mb-count">0</b> member discounts</span><span class="pill">Up to <b id="mb-total">$0</b> in yearly savings</span></div></div></section>
@@ -107,7 +107,7 @@ footer{background:var(--navy-deep)}.footer-inner small{color:rgba(255,255,255,.6
   <div class="store-bar"><div class="store-filters" id="mb-cats" role="group" aria-label="Filter by category"></div><div class="store-search"><input id="mb-search" type="search" placeholder="Search partners and offers…" aria-label="Search member benefits"></div></div>
   <div class="store-layout">
     <div><p class="store-count" id="mb-result" aria-live="polite"></p><div class="store-grid" id="mb-grid"></div></div>
-    <aside class="cart" aria-label="Your member savings"><div class="cart-head"><span class="cart-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19.5" r="1.4" fill="currentColor"/><circle cx="17" cy="19.5" r="1.4" fill="currentColor"/></svg></span><div><small>Your member savings</small><b id="cart-total">$0</b><span>estimated per year</span></div></div><ul class="cart-list" id="cart-list"></ul><p class="cart-empty" id="cart-empty">Add the discounts you'd use to see what TWA membership saves you.</p><div class="cart-compare" id="cart-compare"></div><a class="cart-cta" id="cart-cta" href="membership-checkout.html">Join TWA to unlock ›</a><a class="cart-renew" href="membership-checkout.html?mode=renew">Already a member? Renew here</a><p class="cart-fine">Savings are estimates provided by each Industry Partner. Promo codes are shared with active TWA members.</p></aside>
+    <aside class="cart" aria-label="Your member savings"><div class="cart-head"><span class="cart-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19.5" r="1.4" fill="currentColor"/><circle cx="17" cy="19.5" r="1.4" fill="currentColor"/></svg></span><div><small>Your member savings</small><b id="cart-total">$0</b><span>estimated per year</span></div></div><ul class="cart-list" id="cart-list"></ul><p class="cart-empty" id="cart-empty">Add the discounts you'd use to see what TWA membership saves you.</p><div class="cart-compare" id="cart-compare"></div><a class="cart-cta" id="cart-cta" data-join href="membership-checkout.html">Join TWA to unlock ›</a><a class="cart-renew" href="membership-checkout.html?mode=renew">Already a member? Renew here</a><p class="cart-fine">Savings are estimates provided by each Industry Partner. Promo codes are shared with active TWA members.</p></aside>
   </div>
   <div class="partner-cta"><div><h2>Become a TWA Industry Partner</h2><p>Reach Wagyu producers across the country. Industry Partners are listed here with their member benefit discounts. $1,000 per year.</p></div><a class="join" href="member-dashboard.html#industry-partner">Partner with TWA ›</a></div>
 </section>
@@ -155,5 +155,6 @@ footer{background:var(--navy-deep)}.footer-inner small{color:rgba(255,255,255,.6
 })();
 
 </script>
+<script src="assets/twa-join.js" defer></script>
 </body>
 </html>

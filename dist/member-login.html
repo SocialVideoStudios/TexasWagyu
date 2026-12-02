@@ -38,7 +38,7 @@
         <button class="button" type="submit" id="li-btn">Sign in →</button>
         <p class="status" id="li-status" role="alert" aria-live="polite"></p>
       </form>
-      <div class="li-miss"><h3>First time here, or forgot your password?</h3><p>TWA has moved to a new website. Open the invitation link we emailed you to confirm your details and create a password. The same link lets you set a new password any time. Can't find it? Check your spam folder, or contact the office and we'll send it again.</p><div class="li-actions"><a class="dashboard-link" href="mailto:info@texaswagyuassociation.org?subject=Please%20resend%20my%20TWA%20invitation%20link">Email the TWA office</a><a class="dashboard-link" href="tel:+18172008555">Call (817) 200-8555</a><a class="dashboard-link" href="membership-checkout.html">New to TWA? Join here →</a></div></div>
+      <div class="li-miss"><h3>First time here, or forgot your password?</h3><p>TWA has moved to a new website. Open the invitation link we emailed you to confirm your details and create a password. The same link lets you set a new password any time. Can't find it? Check your spam folder, or contact the office and we'll send it again.</p><div class="li-actions"><a class="dashboard-link" href="mailto:info@texaswagyuassociation.org?subject=Please%20resend%20my%20TWA%20invitation%20link">Email the TWA office</a><a class="dashboard-link" href="tel:+18172008555">Call (817) 200-8555</a><a class="dashboard-link" data-join href="membership-checkout.html">New to TWA? Join here →</a></div></div>
       <div class="divider">Sample member account</div>
       <a class="dashboard-link" href="member-dashboard.html?preview=john-smith">Open John Smith's sample dashboard →</a>
       <a class="dashboard-link" href="member-dashboard.html" style="margin-top:9px">Open a blank dashboard preview →</a>
@@ -63,5 +63,6 @@
     }).catch(function(){btn.disabled=false;btn.textContent='Sign in →';st.textContent='Could not reach TWA. Check your connection and try again.'})});
 })();
 </script>
+<script src="assets/twa-join.js" defer></script>
 </body>
 </html>

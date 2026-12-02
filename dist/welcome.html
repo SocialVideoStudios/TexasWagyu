@@ -107,7 +107,7 @@
     let html;
     if(lapsed){
       html='<div class="card wl-msg wl-renew"><div class="eyebrow">Welcome back</div><h1>Pick up where you left off, '+esc(first)+'.</h1><p>Your details are saved. '+(member.status==='Check status'?'Thanks for letting us know your membership lapsed. ':'Our records show your TWA membership has expired. ')+'Rejoin to get back in the member directory and unlock member benefits.</p>'+
-        (before?'<div class="wl-lock"><b>Rejoin at $150 before '+esc(deadline)+'.</b> Preferred and Associate memberships go to $250 a year after that, or lock in $150 a year for 5 years.</div>':'')+
+        (before?'<div class="wl-lock"><b>Rejoin at $150 before '+esc(deadline)+'.</b> Preferred membership goes to $200 a year after that.</div>':'')+
         '<a class="action" href="'+renewUrl+'">Rejoin TWA →</a>'+benefitsLine+'<p class="fineprint"><a href="member-dashboard.html">Go to my account instead</a></p></div>';
     }else if(member.status==='Check status'){
       html='<div class="card wl-msg"><div class="eyebrow">Thanks, '+esc(first)+'</div><h1>We\'ll confirm your membership.</h1><p>'+(answer==='yes'?'You told us you\'re paid up. TWA will match that to our payment records and email you if anything\'s missing.':'TWA will check our records and email you within a few days.')+' Your details are saved and your account is active in the meantime.</p>'+

@@ -6,10 +6,10 @@
   // New rates start March 1, 2027 (midnight US Central).
   var PRICE_CHANGE = new Date('2027-03-01T00:00:00-06:00');
   var PARTNER_FEE = 1000; // Industry Partner opt-in, per year
+  // Keep in sync with assets/twa-join.js (the Join pop-up).
   var PLANS = {
-    preferred:        { label: 'Preferred',      before: 150,  after: 250,  term: 'annual' },
-    associate:        { label: 'Associate',      before: 150,  after: 250,  term: 'annual' },
-    'preferred-plus': { label: 'Preferred Plus', before: 433,  after: 433,  term: 'annual' },
+    preferred:        { label: 'Preferred',      before: 150,  after: 200,  term: 'annual' },
+    'preferred-plus': { label: 'Preferred Plus', before: 433,  after: 433,  term: 'annual', saves: 300 },
     lifetime:         { label: 'Lifetime',       before: 1500, after: 1500, term: 'once' }
   };
   function now() { return new Date(); }
@@ -18,7 +18,7 @@
   function planPrice(planKey, years, d) {
     var p = PLANS[planKey]; if (!p) return 0;
     if (p.term === 'once') return yearlyPrice(planKey, d);
-    return yearlyPrice(planKey, d) * (years === 5 ? 5 : 1);
+    return yearlyPrice(planKey, d);
   }
   function money(n) { return '$' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 }); }
 

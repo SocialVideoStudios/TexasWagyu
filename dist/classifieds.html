@@ -84,7 +84,7 @@ footer{background:var(--navy2)}.footer-inner small{color:rgba(255,255,255,.68)}.
 <div class="topline"><a href="index.html">Texas Wagyu Association · Connect · Promote · Grow</a></div>
 <header class="header"><nav class="nav" aria-label="Main navigation">
 <a class="brand" href="index.html" aria-label="Texas Wagyu Association home"><span class="brand-mark"><img src="assets/twa-texas-logo.png" alt=""></span><span class="brand-name"><strong>Texas Wagyu<br>Association</strong><small>Connect · Promote · Grow</small></span></a>
-<div class="navlinks"><a href="index.html#about">About TWA</a><a href="index.html#benefits">Member benefits</a><a href="index.html#events">Events</a><a href="member-directory.html">Member directory</a></div><a class="join" href="index.html#membership">Join TWA&nbsp; ›</a>
+<div class="navlinks"><a href="index.html#about">About TWA</a><a href="index.html#benefits">Member benefits</a><a href="index.html#events">Events</a><a href="member-directory.html">Member directory</a></div><a class="join" data-join href="membership-checkout.html">Join TWA&nbsp; ›</a>
 </nav></header>
 <main>
 <section class="hero"><div class="hero-inner"><div class="eyebrow">02 / Promote</div><h1>Browse the classifieds.</h1><p>Explore sample listings for Wagyu cattle, beef, and genetics. Each card is a visual example of how producer offers could appear.</p><div class="demo-note"><b>Sample page</b><span>These example listings are illustrative and are not active offers.</span></div></div></section>
@@ -158,4 +158,5 @@ function renderListing(item,index,type){const [price,unit,title,location,produce
 for(const type of ['cattle','beef','genetics']){document.getElementById(`${type}-listings`).innerHTML=sampleListings[type].map((item,index)=>renderListing(item,index,type)).join('')}
 </script>
 
+<script src="assets/twa-join.js" defer></script>
 </body></html>

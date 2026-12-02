@@ -93,7 +93,7 @@ footer{background:var(--navy-deep)}.footer-inner small{color:rgba(255,255,255,.6
 <header class="header"><nav class="nav" aria-label="Main navigation">
 <a class="brand" href="index.html" aria-label="Texas Wagyu Association home"><span class="brand-mark"><img src="assets/twa-texas-logo.png" alt=""></span><span class="brand-name"><strong>Texas Wagyu<br>Association</strong><small>Connect · Promote · Grow</small></span></a>
 <div class="navlinks"><a href="index.html#about">About TWA</a><a href="index.html#benefits">Member benefits</a><a href="index.html#events">Events</a><a href="index.html#learn">Resources</a></div>
-<a class="join" href="index.html#membership">Join TWA&nbsp; ›</a>
+<a class="join" data-join href="membership-checkout.html">Join TWA&nbsp; ›</a>
 </nav></header>
 <main>
 <section class="hero"><div class="hero-inner"><div class="eyebrow">One breed · A nationwide community</div><h1>Find your people.<br><em>Grow together.</em></h1><p>Search TWA member listings by name, organization, location, or membership category.</p><div class="hero-bottom"><span class="pill"><b id="hero-count">466</b> member listings</span><span class="pill">Across <b id="state-count">24</b> regions</span></div></div></section>
@@ -122,5 +122,6 @@ search.addEventListener('input',render);state.addEventListener('change',render);
 
 })();
 </script>
+<script src="assets/twa-join.js" defer></script>
 </body>
 </html>
