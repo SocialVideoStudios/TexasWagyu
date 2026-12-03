@@ -5,7 +5,12 @@
   // ---------- Pricing ----------
   // New rates start March 1, 2027 (midnight US Central).
   var PRICE_CHANGE = new Date('2027-03-01T00:00:00-06:00');
-  var PARTNER_FEE = 1000; // Industry Partner opt-in, per year
+  // Industry Partner pricing, per year: $495 includes the first offering,
+  // the second offering adds $295, and each offering after that adds $195.
+  var PARTNER_PRICES = { base: 495, second: 295, extra: 195 };
+  var PARTNER_FEE = PARTNER_PRICES.base;
+  function partnerFee(n) { n = Math.max(1, Number(n) || 0); return PARTNER_PRICES.base + (n >= 2 ? PARTNER_PRICES.second : 0) + Math.max(0, n - 2) * PARTNER_PRICES.extra; }
+  function offeringPrice(i) { return i <= 0 ? 0 : i === 1 ? PARTNER_PRICES.second : PARTNER_PRICES.extra; } // i = how many offerings already exist
   // Keep in sync with assets/twa-join.js (the Join pop-up).
   var PLANS = {
     preferred:        { label: 'Preferred',      before: 150,  after: 200,  term: 'annual' },
@@ -133,7 +138,7 @@
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   window.TWA = {
-    pricing: { PRICE_CHANGE: PRICE_CHANGE, PLANS: PLANS, PARTNER_FEE: PARTNER_FEE, beforeIncrease: beforeIncrease, yearlyPrice: yearlyPrice, planPrice: planPrice, money: money },
+    pricing: { PRICE_CHANGE: PRICE_CHANGE, PLANS: PLANS, PARTNER_FEE: PARTNER_FEE, PARTNER_PRICES: PARTNER_PRICES, partnerFee: partnerFee, offeringPrice: offeringPrice, beforeIncrease: beforeIncrease, yearlyPrice: yearlyPrice, planPrice: planPrice, money: money },
     partners: { all: allPartners, get: getPartner, save: savePartner, updateOffering: updateOffering, myId: myPartnerId, setMyId: setMyPartnerId, optIn: optIn, renew: renew, reload: load, state: state, scope: SCOPE,
       isActive: partnerActive, create: newPartner, newOffering: newOffering, discountLabel: discountLabel, savingsOf: savingsOf,
       offerExpired: offerExpired, flat: flat, homepageLogos: homepageLogos, publicBenefits: publicBenefits, checkoutBenefits: checkoutBenefits, resizeImage: resizeImage },
