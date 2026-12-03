@@ -9,5 +9,13 @@ const nextConfig = {
     };
   },
   poweredByHeader: false,
+  compress: true,
+  // Let browsers keep images, fonts and scripts between visits (scripts and changed images use ?v= to refresh).
+  async headers() {
+    return [
+      { source: '/assets/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }] },
+      { source: '/:file(.*\\.(?:mp3|webp|jpg|png))', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }] },
+    ];
+  },
 };
 export default nextConfig;
