@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="assets/twa-demo.js?v=20261203b"></script><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#102b60">
+<title>About Wagyu Beef | Texas Wagyu Association</title>
+<meta name="description" content="Why Wagyu marbling melts, what makes the fat different, and why the beef costs more to produce.">
+<meta property="og:title" content="About Wagyu Beef | Texas Wagyu Association"><meta property="og:image" content="https://www.wagyunational.com/assets/og-image.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#102b60;--night:#09172b;--red:#a91635;--paper:#f7f3e9;--ink:#20272c;--muted:#5f686b;--gold:#c4a66d;--line:#ddd5c6;--serif:'DM Serif Display',Georgia,serif;--sans:'DM Sans',Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:120px}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.65}a{color:inherit}
+.nav{position:sticky;top:0;z-index:10;height:66px;padding:0 max(20px,calc((100vw - 1180px)/2));display:flex;align-items:center;justify-content:space-between;background:rgba(10,27,48,.95);color:#fff}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none}.brand img{width:42px;height:42px;object-fit:contain;background:#fff;border-radius:6px}.brand strong{display:block;font:400 15px/1.1 var(--serif);letter-spacing:.04em;text-transform:uppercase}.brand small{display:block;margin-top:3px;color:#cfd6dc;font-size:9px;letter-spacing:.16em;text-transform:uppercase}
+.nav .back{font-size:13px;font-weight:700;text-decoration:none;color:#f7f3e9}
+.chips{position:sticky;top:66px;z-index:9;display:flex;gap:8px;overflow-x:auto;padding:10px max(20px,calc((100vw - 1180px)/2));background:rgba(247,243,233,.96);border-bottom:1px solid var(--line);scrollbar-width:none}
+.chips a{flex:none;padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--navy);font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}.chips a:hover,.chips a.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.hero{position:relative;padding:90px 20px 80px;text-align:center;color:#fff;background:linear-gradient(180deg,rgba(9,23,43,.7),rgba(9,23,43,.86)),url('assets/texas-wagyu-ranch.webp') center/cover}
+.hero small{color:#e4c16f;font-size:12px;font-weight:800;letter-spacing:.3em;text-transform:uppercase}.hero h1{margin:14px 0 12px;font:400 clamp(44px,7vw,84px)/1 var(--serif)}.hero p{max-width:600px;margin:0 auto;color:#e5e7ea;font-size:17px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.sec{padding:72px 0;border-bottom:1px solid var(--line)}.sec:nth-of-type(even){background:#fffdf8}
+.eyebrow{color:var(--red);font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+.sec h2{margin:8px 0 14px;color:var(--navy);font:400 clamp(32px,4.4vw,48px)/1.08 var(--serif)}.lead{max-width:720px;color:#3d4a52;font-size:17px}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:start;margin-top:28px}
+.card{padding:22px;border:1px solid var(--line);border-radius:16px;background:#fff}.card h3{margin:0 0 6px;color:var(--navy);font:400 22px var(--serif)}.card p{margin:0;color:var(--muted);font-size:14px}
+/* What is Wagyu */
+.kanji{display:flex;gap:18px;align-items:stretch}.kanji div{flex:1;padding:22px;border-radius:16px;background:var(--navy);color:#fff;text-align:center}.kanji b{display:block;font:400 76px/1 serif}.kanji span{display:block;margin-top:10px;color:#e4c16f;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}.kanji em{display:block;margin-top:2px;font:italic 400 20px var(--serif)}
+.say{margin-top:14px;text-align:center;color:var(--muted);font-size:14px}.say b{color:var(--navy)}
+.strains{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:30px}.strains figure{margin:0;border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--line)}.strains img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.strains figcaption{padding:10px 12px;font-size:13px;color:var(--muted)}.strains figcaption b{display:block;color:var(--navy);font-size:14px}
+/* Beef */
+.ratio{display:grid;gap:14px}.bar{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:12px;font-size:13px;font-weight:700;color:var(--navy)}.bar i{display:flex;height:30px;border-radius:8px;overflow:hidden;font-style:normal;font-size:11px;font-weight:800;color:#fff}.bar i span{display:grid;place-items:center}.m{background:#c4a66d}.s{background:#a91635}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}.fact{padding:20px;border-radius:16px;background:#fff;border:1px solid var(--line)}.fact b{display:block;color:var(--red);font:400 38px/1 var(--serif)}.fact span{display:block;margin-top:8px;color:var(--muted);font-size:13.5px}
+.note{margin-top:14px;color:#7a8387;font-size:12px}
+.cook{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+/* Cattle */
+.big{display:flex;gap:28px;align-items:center;margin-top:24px;padding:32px;border-radius:20px;background:linear-gradient(120deg,var(--night),var(--navy));color:#fff}.big b{flex:none;font:400 clamp(64px,10vw,120px)/.9 var(--serif);color:#e4c16f}.big p{margin:0;font-size:17px;color:#e5e7ea}.big p strong{color:#fff}
+.traits{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.traits span{padding:8px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--navy);font-size:13px;font-weight:700}
+/* Timelines */
+.tl{position:relative;margin-top:32px;padding-left:34px}.tl:before{content:'';position:absolute;left:10px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--red),var(--gold))}
+.tl li{position:relative;list-style:none;margin:0 0 22px}.tl li:before{content:'';position:absolute;left:-30px;top:6px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--red)}
+.tl .yr{display:block;color:var(--red);font:400 22px/1.2 var(--serif)}.tl h3{display:inline;margin:0;color:var(--navy);font-size:16px}.tl p{margin:4px 0 0;color:#4b5560;font-size:14.5px;max-width:760px}
+.tl.world:before{background:linear-gradient(var(--navy),var(--gold))}.tl.world li:before{border-color:var(--navy)}.tl.world .yr{color:var(--navy)}
+.flags{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}.flag{padding:18px;border-radius:14px;background:#fff;border:1px solid var(--line);text-align:center}.flag b{display:block;color:var(--navy);font:400 30px var(--serif)}.flag span{color:var(--muted);font-size:12.5px}
+/* Handbook */
+.hb{display:grid;grid-template-columns:230px 1fr;gap:40px;align-items:center;margin-top:20px}
+.book{position:relative;aspect-ratio:3/4;border-radius:4px 14px 14px 4px;padding:26px 20px;background:linear-gradient(90deg,#071936 0 12px,#102b60 12px);color:#fff;box-shadow:16px 20px 40px rgba(9,23,43,.28);transform:rotate(-3deg)}.book small{color:#e4c16f;font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}.book b{display:block;margin-top:14px;font:400 30px/1.05 var(--serif)}.book img{position:absolute;left:24px;bottom:22px;width:44px;height:44px;background:#fff;border-radius:6px;padding:3px}
+.btn{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:14px 22px;border-radius:999px;background:var(--red);color:#fff;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;text-decoration:none}.btn:hover{background:#8b1029}.btn.alt{background:transparent;border:1.5px solid var(--navy);color:var(--navy)}.btn.alt:hover{background:var(--navy);color:#fff}
+.foot{padding:30px 20px;text-align:center;background:var(--night);color:#aab4bd;font-size:13px}.foot a{color:#e4c16f}
+@media(max-width:860px){.two,.hb{grid-template-columns:1fr}.strains,.flags{grid-template-columns:repeat(2,1fr)}.facts,.cook{grid-template-columns:1fr}.big{flex-direction:column;align-items:flex-start}.book{max-width:220px}}
+@media(max-width:520px){.sec{padding:52px 0}.kanji b{font-size:56px}.tl .yr{display:block}.nav .back span{display:none}}
+</style>
+<style>.chips a.on{background:var(--navy);border-color:var(--navy);color:#fff}.pager{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:1080px;margin:0 auto;padding:40px 20px 60px}.pager a{display:block;padding:20px 22px;border:1px solid var(--line);border-radius:16px;background:#fff;text-decoration:none;transition:transform .2s,box-shadow .2s}.pager a:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(9,34,90,.1)}.pager small{color:var(--red);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.pager b{display:block;margin-top:4px;color:var(--navy);font:400 22px var(--serif)}.pager .nx{text-align:right;grid-column:2}.sec:nth-of-type(even){background:transparent}@media(max-width:600px){.pager{grid-template-columns:1fr}.pager .nx{grid-column:auto}}</style></head>
+<body>
+<nav class="nav"><a class="brand" href="index.html"><img src="assets/twa-texas-logo.png" alt=""><div><strong>Texas Wagyu Association</strong><small>Learn Wagyu</small></div></a><a class="back" href="index.html#learn">← <span>Back to </span>home</a></nav>
+<div class="chips" id="chips"><a href="what-is-wagyu.html">What is Wagyu</a><a href="wagyu-beef.html" class="on" aria-current="page">About Wagyu Beef</a><a href="wagyu-cattle.html">About Wagyu Cattle</a><a href="wagyu-history-japan.html">History in Japan</a><a href="wagyu-history-outside-japan.html">History Outside Japan</a><a href="wagyu-breeders-handbook.html">Breeders Handbook</a></div>
+<header class="hero" style="background:linear-gradient(180deg,rgba(9,23,43,.62),rgba(9,23,43,.86)),url('assets/texas-wagyu-ranch.webp') center/cover"><small>Learn Wagyu · 2 of 6</small><h1>About Wagyu Beef</h1><p>Why Wagyu marbling melts, what makes the fat different, and why the beef costs more to produce.</p></header>
+<section class="sec" id="beef"><div class="wrap">
+  <h2>Marbling you can taste.</h2>
+  <div class="two"><div>
+    <p class="lead">Wagyu genetics lay down fat inside the muscle, not just around it. That marbling melts at a lower temperature, which is why Wagyu is described as buttery, juicy and “melt in your mouth.”</p>
+    <p>The fat itself is different too. Wagyu carries a higher share of monounsaturated fat, much of it oleic acid, the same fat found in olive oil.</p>
+  </div><div class="card">
+    <h3>Fat profile, compared</h3><p style="margin-bottom:16px">Monounsaturated (gold) to saturated (red) fat</p>
+    <div class="ratio"><div class="bar">Wagyu<i><span class="m" style="width:75%">up to 3</span><span class="s" style="width:25%">1</span></i></div><div class="bar">Typical beef<i><span class="m" style="width:50%">1</span><span class="s" style="width:50%">1</span></i></div></div>
+  </div></div>
+  <div class="facts">
+    <div class="fact"><b>3 : 1</b><span>Monounsaturated to saturated fat, versus about 1 : 1 in typical beef.</span></div>
+    <div class="fact"><b>40%+</b><span>Share of Wagyu's saturated fat that is stearic acid, which has little effect on cholesterol.</span></div>
+    <div class="fact"><b>~30%</b><span>More conjugated linoleic acid (CLA) per gram than other breeds.</span></div>
+  </div>
+  <p class="note">Figures as published by the Texas Wagyu Association. Values vary by animal, cut and feeding program.</p>
+  <h3 style="margin:36px 0 0;color:var(--navy);font:400 26px var(--serif)">Why it costs more</h3>
+  <div class="cook">
+    <div class="card"><h3>Slower to finish</h3><p>Wagyu calves are born small and grow slowly. Fullblood steers are typically fed about twice as long as common beef breeds.</p></div>
+    <div class="card"><h3>A richer ration</h3><p>Cattle are finished on a Japanese-style diet designed to build marbling, which costs more than a standard corn ration.</p></div>
+    <div class="card"><h3>The F1 sweet spot</h3><p>Most Wagyu beef sold in the U.S. is 50% Wagyu, from a Wagyu bull on another breed. It's the best balance of quality and cost.</p></div>
+  </div>
+</div></section>
+<nav class="pager" aria-label="More topics"><a href="what-is-wagyu.html"><small>← Previous</small><b>What is Wagyu</b></a><a class="nx" href="wagyu-cattle.html"><small>Next →</small><b>About Wagyu Cattle</b></a></nav>
+<footer class="foot">Texas Wagyu Association · <a href="index.html#learn">Back to Learn Wagyu</a> · <a href="index.html">Homepage</a></footer>
+<script type="text/plain" data-twa-store-guard src="https://herdyard.com/embed/cart.js#not-on-this-page"></script>
+<script>(function(){var on=document.querySelector("#chips a.on");if(on)on.scrollIntoView({inline:"center",block:"nearest"})})();</script>
+</body></html>
