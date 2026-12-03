@@ -109,7 +109,7 @@
             '</div><span class="hy-flow-tag">List once · seen everywhere</span>' +
           '</div></div>' +
           '<div class="hy-web"><div class="hy-devices" aria-hidden="true"><div class="hy-screen"><img src="assets/herdyard-site-example.webp" alt="" loading="lazy"></div><div class="hy-base"></div><div class="hy-phone"><img src="assets/herdyard-site-example-phone.webp" alt="" loading="lazy"></div></div>' +
-            '<div><h3>Need a website for your ranch?</h3><p>Unlock exclusive member pricing on a custom website with your Herd Yard store built in.</p>' +
+            '<div><h3>Get a Herd Yard Site with your store built in.</h3><p>Unlock exclusive member pricing on a custom website with your Herd Yard store built in.</p>' +
             '<label class="hy-check"><input type="checkbox" id="hy-web"> <span>I\'m interested in learning more.</span></label></div></div>' +
         '</div>' +
       '</section></div></div></div>';
