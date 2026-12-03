@@ -36,6 +36,7 @@
     '.hy-logo{display:block;width:150px;height:auto;margin-bottom:18px}.hy-kicker{color:#257b5a;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}' +
     '.tj-hy h2{margin:10px 0 12px;color:#2e2e2e;font:800 clamp(30px,3.6vw,44px)/1.05 "Poppins","DM Sans",Arial,sans-serif;letter-spacing:-.03em}.tj-hy h2 em{font-style:normal;color:#257b5a}' +
     '.hy-lead{margin:0 0 18px;color:#4b5560;font-size:16px;line-height:1.55}.hy-points{list-style:none;margin:0;padding:0;display:grid;gap:10px}.hy-points li{position:relative;padding-left:30px;color:#2e2e2e;font-size:15px;font-weight:600}.hy-points li:before{content:"✓";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:#257b5a;color:#fff;font-size:12px;display:grid;place-items:center}' +
+    '.hy-lockup{display:flex;align-items:center;gap:16px;margin-bottom:18px}.hy-lockup .hy-logo{margin:0}.hy-plus{color:#9aa3a8;font:300 34px/1 "Poppins","DM Sans",Arial,sans-serif}.hy-twa{display:block;width:72px;height:72px;object-fit:contain;padding:6px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px #e3e8e5,0 6px 16px rgba(9,34,90,.12)}' +
     '.hy-deal{margin:20px 0 22px;padding:20px 22px;border-radius:16px;background:#eaf4ef;border:1px solid #cfe5d9}.hy-free-big{color:#257b5a;font:800 clamp(30px,3.4vw,40px)/1 "Poppins","DM Sans",Arial,sans-serif;letter-spacing:-.02em;text-transform:uppercase}.hy-then{margin-top:8px;color:#2e2e2e;font-size:17px}.hy-then s{color:#8a949b;text-decoration-color:#c0392b;text-decoration-thickness:2px}.hy-then b{color:#257b5a;font-size:19px}.hy-save{display:inline-block;margin-top:12px;padding:6px 12px;border-radius:999px;background:#2e2e2e;color:#fff;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}' +
     '.hy-yes{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;border-radius:999px;background:#257b5a;color:#fff!important;font-size:16px;font-weight:800;text-decoration:none;box-shadow:0 12px 26px rgba(37,123,90,.35);transition:background .18s ease,transform .18s ease}.hy-yes:hover{background:#1e6a4d;transform:translateY(-2px)}.hy-yes:focus-visible{outline:3px solid #2e2e2e;outline-offset:3px}' +
     '.hy-no{display:inline-block;margin-top:10px;color:#68747a!important;font-size:14px;text-decoration:underline}.hy-no:hover{color:#2e2e2e!important}' +
@@ -45,7 +46,7 @@
     '.hy-laptop{margin:4px auto 10px;max-width:420px}.hy-screen{padding:10px 10px 12px;border-radius:12px 12px 0 0;background:#1d1f21;box-shadow:inset 0 0 0 2px #3a3d40}.hy-screen img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:3px}.hy-base{position:relative;height:14px;margin:0 -5%;border-radius:0 0 14px 14px;background:linear-gradient(#d7dade,#a9aeb4);box-shadow:0 10px 18px rgba(0,0,0,.18)}.hy-base:before{content:"";position:absolute;left:50%;top:0;width:18%;height:5px;transform:translateX(-50%);border-radius:0 0 6px 6px;background:#8f949a}' +
     '.hy-example{display:block;text-align:center;color:#9aa3a8;font-size:11px;letter-spacing:.08em;text-transform:uppercase}' +
     '.hy-check{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #d9e6df;border-radius:12px;cursor:pointer;color:#2e2e2e;font-size:14px;font-weight:600}.hy-check:hover{border-color:#257b5a}.hy-check input{width:20px;height:20px;accent-color:#257b5a;flex:none}' +
-    '@media(max-width:820px){.tj-hy .hy-wrap{flex:none;align-content:start;margin-top:8px}.hy-wrap{grid-template-columns:1fr}.hy-web{padding:18px}.hy-logo{width:130px}.hy-logo{width:150px}}' +
+    '@media(max-width:820px){.tj-hy .hy-wrap{flex:none;align-content:start;margin-top:8px}.hy-wrap{grid-template-columns:1fr}.hy-web{padding:18px}.hy-logo{width:120px}.hy-twa{width:60px;height:60px}.hy-plus{font-size:28px}.hy-lockup{gap:12px}.hy-logo{width:150px}}' +
     'body.tj-open{overflow:hidden}' +
     '@media(max-width:820px){.tj-ov{padding:0;align-items:stretch}.tj-box{max-height:none;height:100%;border-radius:0;padding-top:56px}.tj-box:before{border-radius:0}.tj-grid{grid-template-columns:1fr;gap:22px}.tj-plan{padding:24px 20px 20px}}';
 
@@ -74,7 +75,7 @@
       '<p class="tj-foot">Already a member? <a href="member-login.html">Sign in</a></p></section>' +
       '<section class="tj-pane tj-hy" id="tj-p2" aria-labelledby="hy-title" inert>' +
         '<button class="tj-back" type="button">← Change membership</button>' +
-        '<div class="hy-wrap"><div class="hy-left"><img class="hy-logo" src="assets/herdyard-logo.png" alt="Herd Yard">' +
+        '<div class="hy-wrap"><div class="hy-left"><div class="hy-lockup"><img class="hy-logo" src="assets/herdyard-logo.png" alt="Herd Yard"><span class="hy-plus" aria-hidden="true">+</span><img class="hy-twa" src="assets/twa-texas-logo.png" alt="Texas Wagyu Association"></div>' +
           '<div class="hy-kicker">Exclusive TWA offer</div>' +
           '<h2 id="hy-title">Your ranch deserves a <em>bigger market.</em></h2>' +
           '<p class="hy-lead">Sell your cattle, beef and genetics with Herd Yard.</p>' +
