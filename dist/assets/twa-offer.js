@@ -52,6 +52,23 @@
     setTimeout(function () { var b = ov.querySelector('.cx-go'); if (b) b.focus({ preventScroll: true }); }, 400);
   }
   function close() { ov.classList.remove('open'); ov.setAttribute('aria-hidden', 'true'); if (last && last.focus) last.focus({ preventScroll: true }); }
+  // Register opens the full WagyuConX sign-up on top of this page (homepage stays behind it).
+  function openSignup() {
+    close();
+    var t = new URLSearchParams(location.search).get('test');
+    var f = document.createElement('iframe');
+    f.src = 'events.html?register=connection&embed=1' + (t ? '&test=' + encodeURIComponent(t) : '');
+    f.title = 'WagyuConX 2027 registration';
+    f.setAttribute('allowtransparency', 'true');
+    f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147482500;background:transparent;opacity:0;transition:opacity .6s cubic-bezier(.25,.6,.3,1)';
+    document.body.appendChild(f); document.documentElement.style.overflow = 'hidden';
+    function done() { window.removeEventListener('message', onMsg); f.style.opacity = '0'; setTimeout(function () { f.remove(); }, 500); document.documentElement.style.overflow = ''; }
+    function onMsg(e) { if (e.source !== f.contentWindow) return; if (e.data === 'twa-embed-ready') { f.style.opacity = '1'; try { f.contentWindow.focus(); } catch (x) {} } if (e.data === 'twa-embed-close') done(); }
+    window.addEventListener('message', onMsg);
+    setTimeout(function () { f.style.opacity = '1'; }, 1500);
+  }
+  window.TWAConxSignup = openSignup;
+  ov.querySelector('.cx-go').addEventListener('click', function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); openSignup(); });
   ov.querySelector('.cx-x').onclick = close;
   ov.querySelector('.cx-later').onclick = close;
   ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
