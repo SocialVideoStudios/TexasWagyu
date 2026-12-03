@@ -9,12 +9,15 @@
   var host = location.hostname.toLowerCase();
   var LIVE = /(^|\.)wagyunational\.com$/.test(host) || /(^|\.)texaswagyu(association)?\.(org|com)$/.test(host);
   if (LIVE) return;
+  // On by default only on the HerdYard preview (no database there). Elsewhere it must be switched on with ?test=on.
+  var PREVIEW = /(^|\.)herdyardsite\.com$/.test(host);
   var q = new URLSearchParams(location.search);
   try {
-    if (q.get('test') === 'off') localStorage.setItem('twa-test-off', '1');
-    if (q.get('test') === 'on') localStorage.removeItem('twa-test-off');
+    if (q.get('test') === 'off') { localStorage.setItem('twa-test-off', '1'); localStorage.removeItem('twa-test-on'); }
+    if (q.get('test') === 'on') { localStorage.removeItem('twa-test-off'); localStorage.setItem('twa-test-on', '1'); }
     if (localStorage.getItem('twa-test-off') === '1') return;
-  } catch (e) {}
+    if (!PREVIEW && localStorage.getItem('twa-test-on') !== '1') return;
+  } catch (e) { if (!PREVIEW) return; }
   window.TWA_TEST = true;
 
   var KEY = 'twa-test-db-v1';
@@ -65,6 +68,7 @@
         ] }
     ];
     return { members: members, partners: partners, me: 1,
+      memberOut: false, staffOut: false,
       staff: [{ id: 1, name: 'Test Admin', email: 'admin@example.com', created_at: '2026-11-30T12:00:00Z' }], invites: [], nextStaff: 2, nextInvite: 1 };
   }
   var db;
@@ -100,7 +104,9 @@
     if (seg[0] === 'logo') return [404, { error: 'No logo' }];
     // ---- staff
     if (seg[0] === 'admin') {
-      if (path === '/api/admin/me') return [200, db.staff[0]];
+      if (path === '/api/admin/me') return db.staffOut ? [401, { error: 'Not signed in' }] : [200, db.staff[0]];
+      if (path === '/api/admin/logout') { db.staffOut = true; save(); return [200, { ok: true }]; }
+      if (path === '/api/admin/login') { db.staffOut = false; save(); return [200, { ok: true }]; }
       if (path === '/api/admin/setup') return method === 'GET' ? [200, { needsSetup: false }] : [200, { ok: true }];
       if (path === '/api/admin/login' || path === '/api/admin/logout' || path === '/api/admin/password') return [200, { ok: true }];
       if (path === '/api/admin/members') return [200, db.members.map(adminM)];
@@ -125,13 +131,15 @@
         save(); return [200, { ok: true }]; }
     }
     // ---- members
-    if (path === '/api/member/me') return [200, prof(me())];
+    if (path === '/api/member/me') return db.memberOut ? [401, { error: 'Not signed in' }] : [200, prof(me())];
+    if (path === '/api/member/logout') { db.memberOut = true; save(); return [200, { ok: true }]; }
+    if (path === '/api/member/login') { db.memberOut = false; save(); return [200, { ok: true }]; }
     if (path === '/api/member/login' || path === '/api/member/logout' || path === '/api/member/password') { if (path === '/api/member/password') { me().hasPassword = true; save(); } return [200, { ok: true }]; }
     if (path === '/api/member/invite') { var t = url.searchParams.get('t') || ''; m = db.members.filter(function (x) { return x.inviteToken === t; })[0] || me(); return [200, prof(m)]; }
     if (path === '/api/member/activate') { m = db.members.filter(function (x) { return x.inviteToken === body.t; })[0] || me();
       ['name', 'company', 'address1', 'address2', 'city', 'state', 'zip', 'email', 'phone'].forEach(function (k) { if (body[k] !== undefined) m[k] = String(body[k]); });
       m.listed = body.listed !== false; m.contact = m.listed && body.contact !== false; m.statusAnswer = body.statusAnswer || ''; m.activatedAt = m.activatedAt || new Date().toISOString();
-      if (body.password) m.hasPassword = true; db.me = m.id; save(); return [200, prof(m)]; }
+      if (body.password) m.hasPassword = true; db.me = m.id; db.memberOut = false; save(); return [200, prof(m)]; }
     if (seg[0] === 'partner') {
       var mm = me(), mp = mine();
       if (path === '/api/partner/mine' && method === 'GET') return [200, { member: { id: mm.id, name: mm.name, company: mm.company, email: mm.email }, partner: mp }];
