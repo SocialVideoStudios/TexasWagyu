@@ -78,7 +78,7 @@
         '<div class="hy-wrap"><div class="hy-left"><div class="hy-lockup"><img class="hy-logo" src="assets/herdyard-logo.png" alt="Herd Yard"><span class="hy-plus" aria-hidden="true">+</span><img class="hy-twa" src="assets/twa-texas-logo.png" alt="Texas Wagyu Association"></div>' +
           '<div class="hy-kicker">Exclusive TWA offer</div>' +
           '<h2 id="hy-title">Your ranch deserves a <em>bigger market.</em></h2>' +
-          '<p class="hy-lead">Sell your cattle, beef and genetics with Herd Yard. When you list registered cattle, beef or genetics on Herd Yard, they\'re automatically listed here on the TWA site as well.</p>' +
+          '<p class="hy-lead">Sell on Herd Yard and reach TWA members too. Registered listings post here automatically.</p>' +
           '<div class="hy-deal"><div class="hy-free-big">3 months free</div><div class="hy-then"><s>$99/mo</s> <b>$79/mo</b> thereafter.</div><div class="hy-save">Save $477 in your first year.</div></div>' +
           '<a class="hy-yes" id="hy-yes" href="#">Activate My Membership <span aria-hidden="true">→</span></a>' +
           '<p class="hy-guar"><span aria-hidden="true">✓</span> 100% first-year money-back guarantee. Terms apply.</p>' +
