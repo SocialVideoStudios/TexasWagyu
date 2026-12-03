@@ -82,7 +82,32 @@
       .catch(function (x) { err.textContent = x.message; go.disabled = false; go.textContent = who === 'admin' ? 'Log in as admin' : 'Log in as member'; });
   });
 
+  // Signed in? Header "Log in" links become "Log out" (footer links stay as they are).
+  var signedIn = { member: false, admin: false };
+  function headerLinks() { return [].slice.call(document.querySelectorAll('[data-login]')).filter(function (a) { return !a.closest('footer'); }); }
+  function check(kind) { return fetch('/api/' + kind + '/me', { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { signedIn[kind] = r.ok; }).catch(function () {}); }
+  Promise.all([check('member'), check('admin')]).then(function () {
+    if (!signedIn.member && !signedIn.admin) return;
+    headerLinks().forEach(function (a) {
+      a.textContent = 'Log out'; a.setAttribute('data-logout', ''); a.setAttribute('href', '#');
+      if (a.classList.contains('nav-login') && !document.querySelector('.nav-account')) {
+        var acct = document.createElement('a'); acct.className = a.className.replace('nav-login', 'nav-login nav-account');
+        acct.href = signedIn.member ? 'member-dashboard.html' : 'admin-dashboard.html'; acct.textContent = 'My account';
+        acct.style.marginRight = '18px'; a.parentNode.insertBefore(acct, a);
+      }
+    });
+  });
+  function logout(a) {
+    a.textContent = 'Logging out…';
+    var jobs = [];
+    if (signedIn.member) jobs.push(fetch('/api/member/logout', { method: 'POST' }));
+    if (signedIn.admin) jobs.push(fetch('/api/admin/logout', { method: 'POST' }));
+    Promise.all(jobs).catch(function () {}).then(function () { location.reload(); });
+  }
+
   document.addEventListener('click', function (e) {
+    var out = e.target.closest('[data-logout]');
+    if (out) { e.preventDefault(); logout(out); return; }
     var a = e.target.closest('[data-login]'); if (!a) return;
     e.preventDefault();
     var panel = document.querySelector('.mobile-panel.open'); if (panel) { var t = document.querySelector('.menu-toggle'); if (t) t.click(); }
