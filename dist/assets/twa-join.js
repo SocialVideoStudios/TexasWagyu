@@ -30,20 +30,20 @@
     '.tj-perks{list-style:none;margin:18px 0 22px;padding:16px 0 0;border-top:1px solid #eee8dc;display:grid;gap:10px;flex:1}.tj-perks li{position:relative;padding-left:28px;color:#3d4d58;font-size:14px;line-height:1.4}.tj-perks li:before{content:"✓";position:absolute;left:0;top:-1px;width:19px;height:19px;border-radius:50%;background:#e9f1e8;color:#2f6b3a;font-size:12px;font-weight:900;display:grid;place-items:center}' +
     '.tj-go{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:999px;background:#09225a;color:#fff!important;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;transition:background .18s ease}.tj-go:hover{background:#12347f}.tj-plan.feat .tj-go{background:#af102c;box-shadow:0 10px 24px rgba(175,16,44,.35)}.tj-plan.feat .tj-go:hover{background:#c41434}' +
     '.tj-foot{margin-top:22px;text-align:center;color:#68747a;font-size:14px}.tj-foot a{color:#09225a;font-weight:700}.tj-alert{margin:0 auto 22px;max-width:640px;padding:10px 16px;border-radius:10px;background:#fff6df;border:1px solid #ead6a1;color:#554a34;font-size:14px;text-align:center}' +
-    '.tj-pane.gone{height:0;overflow:hidden}'+'.tj-clip{overflow:hidden;margin:0 -30px -24px;padding:16px 30px 24px}.tj-track{display:flex;align-items:flex-start;width:200%;transition:transform .45s cubic-bezier(.65,0,.25,1)}.tj-pane{width:50%;flex:none;padding:0 2px}.tj-box.step2 .tj-track{transform:translateX(-50%)}.tj-box.step2:before{background:linear-gradient(90deg,#257b5a 0 70%,#2e2e2e 70%)}' +
-    '.tj-back{border:0;background:none;color:#257b5a;font:700 14px "DM Sans",Arial,sans-serif;cursor:pointer;padding:4px 0;margin-bottom:10px}.tj-back:hover{text-decoration:underline}' +
-    '.hy-wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:clamp(24px,4vw,48px);align-items:center;font-family:"Poppins","DM Sans",Arial,sans-serif}' +
+    '.tj-hy{display:flex;flex-direction:column}.tj-hy .hy-wrap{flex:1}'+'.tj-clip{overflow:hidden;margin:0 0 -24px;padding:16px 0 24px}.tj-track{display:flex;align-items:stretch;width:200%;transition:transform .45s cubic-bezier(.65,0,.25,1)}.tj-pane{width:50%;flex:none;padding:0 2px}.tj-box.step2 .tj-track{transform:translateX(-50%)}.tj-box.step2:before{background:linear-gradient(90deg,#257b5a 0 70%,#2e2e2e 70%)}' +
+    '.tj-back{align-self:flex-start;border:0;background:none;color:#257b5a;font:700 14px "DM Sans",Arial,sans-serif;cursor:pointer;padding:4px 0;margin-bottom:10px}.tj-back:hover{text-decoration:underline}' +
+    '.hy-wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);gap:clamp(24px,4vw,48px);align-items:center;font-family:"Poppins","DM Sans",Arial,sans-serif}' +
     '.hy-logo{display:block;width:180px;height:auto;margin-bottom:18px}.hy-kicker{color:#257b5a;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}' +
     '.tj-hy h2{margin:10px 0 12px;color:#2e2e2e;font:800 clamp(30px,3.6vw,44px)/1.05 "Poppins","DM Sans",Arial,sans-serif;letter-spacing:-.03em}.tj-hy h2 em{font-style:normal;color:#257b5a}' +
     '.hy-lead{margin:0 0 18px;color:#4b5560;font-size:16px;line-height:1.55}.hy-points{list-style:none;margin:0;padding:0;display:grid;gap:10px}.hy-points li{position:relative;padding-left:30px;color:#2e2e2e;font-size:15px;font-weight:600}.hy-points li:before{content:"✓";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:#257b5a;color:#fff;font-size:12px;display:grid;place-items:center}' +
-    '.hy-card{position:relative;padding:34px 26px 22px;border-radius:18px;background:#fff;border:2px solid #257b5a;text-align:center;box-shadow:0 20px 44px rgba(37,123,90,.18)}' +
+    '.hy-card{position:relative;padding:32px 24px 20px;border-radius:18px;background:#fff;border:2px solid #257b5a;text-align:center;box-shadow:0 20px 44px rgba(37,123,90,.18)}' +
     '.hy-flag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);padding:7px 16px;border-radius:999px;background:#2e2e2e;color:#fff;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}' +
-    '.hy-was{display:flex;justify-content:center;align-items:baseline;gap:8px;color:#8a949b}.hy-was s{font-size:24px;font-weight:700;text-decoration-color:#c0392b;text-decoration-thickness:3px}.hy-was span{font-size:12px;text-transform:uppercase;letter-spacing:.1em}' +
-    '.hy-now{margin:4px 0 8px;color:#257b5a;font:800 58px/1 "Poppins","DM Sans",Arial,sans-serif;letter-spacing:-.03em}' +
-    '.hy-terms{margin:0 0 20px;color:#4b5560;font-size:15px;line-height:1.6}.hy-terms b{color:#2e2e2e}' +
+    '.hy-rows{display:grid;gap:0;margin:6px 0 14px;text-align:left}.hy-row>span:last-child{white-space:nowrap}.hy-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-bottom:1px dashed #d9e6df;color:#2e2e2e;font-size:15px;font-weight:600}.hy-row s{color:#9aa3a8;font-weight:600;text-decoration-color:#c0392b;text-decoration-thickness:2px}.hy-row b{color:#257b5a;font-size:19px;font-weight:800}.hy-free{padding:3px 10px;border-radius:999px;background:#257b5a;color:#fff;font-size:13px;font-weight:800;letter-spacing:.1em}' +
+    '.hy-save{display:flex;align-items:center;justify-content:space-between;margin:0 0 18px;padding:14px 16px;border-radius:12px;background:#eaf4ef}.hy-save small{color:#257b5a;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.hy-save b{color:#257b5a;font:800 34px/1 "Poppins","DM Sans",Arial,sans-serif;letter-spacing:-.02em}' +
+    '.hy-seal{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border:1px solid #e3e8e5;border-radius:12px;text-align:left;color:#4b5560;font-size:12.5px;line-height:1.4}.hy-seal b{display:block;color:#2e2e2e;font-size:14px}.hy-seal-badge{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#2e2e2e;color:#fff;font-size:14px;font-weight:900;box-shadow:inset 0 0 0 3px #2e2e2e,inset 0 0 0 5px #fff}' +
     '.hy-yes{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:999px;background:#257b5a;color:#fff!important;font-size:15px;font-weight:800;text-decoration:none;box-shadow:0 10px 24px rgba(37,123,90,.35);transition:background .18s ease,transform .18s ease}.hy-yes:hover{background:#1e6a4d;transform:translateY(-2px)}' +
     '.hy-no{display:inline-block;margin-top:14px;color:#68747a!important;font-size:14px;text-decoration:underline}.hy-no:hover{color:#2e2e2e!important}.hy-fine{margin:14px 0 0;color:#8a949b;font-size:11px;line-height:1.45}' +
-    '@media(max-width:820px){.hy-wrap{grid-template-columns:1fr}.hy-logo{width:150px}}' +
+    '@media(max-width:820px){.hy-row{font-size:14px}.hy-row b{font-size:17px}.hy-save small{max-width:110px;text-align:left;line-height:1.3}.hy-save b{font-size:30px}.hy-wrap{grid-template-columns:1fr}.hy-logo{width:150px}}' +
     'body.tj-open{overflow:hidden}' +
     '@media(max-width:820px){.tj-ov{padding:0;align-items:stretch}.tj-box{max-height:none;height:100%;border-radius:0;padding-top:56px}.tj-box:before{border-radius:0}.tj-grid{grid-template-columns:1fr;gap:22px}.tj-plan{padding:24px 20px 20px}}';
 
@@ -51,9 +51,7 @@
   function checkoutUrl(site) { return 'membership-checkout.html?plan=' + chosen + (mode ? '&mode=' + mode : '') + (site ? '&hysite=1' : ''); }
   function slide(n) {
     var p1 = ov.querySelector('#tj-p1'), p2 = ov.querySelector('#tj-p2'), show = n === 2 ? p2 : p1, hide = n === 2 ? p1 : p2;
-    show.classList.remove('gone'); clearTimeout(slide.t);
     ov.querySelector('.tj-box').classList.toggle('step2', n === 2);
-    slide.t = setTimeout(function () { hide.classList.add('gone'); }, 460);
     if (n === 2) { p1.setAttribute('inert', ''); p2.removeAttribute('inert'); } else { p2.setAttribute('inert', ''); p1.removeAttribute('inert'); }
     ov.querySelector('.tj-box').scrollTop = 0;
     setTimeout(function () { (n === 2 ? ov.querySelector('#hy-yes') : ov.querySelector('.tj-go[data-plan="' + chosen + '"]')).focus({ preventScroll: true }); }, 380);
@@ -78,14 +76,18 @@
           '<div class="hy-kicker">Herd Yard Sites · Sign up today</div>' +
           '<h2 id="hy-title">Put your store right on <em>your site.</em></h2>' +
           '<p class="hy-lead">Get a website for your ranch with your Herd Yard store built in, so buyers can shop your cattle, beef and genetics on your own site.</p>' +
-          '<ul class="hy-points"><li>A custom website for your ranch</li><li>Your Herd Yard store built right into your site</li><li>Hosting for $150 a month</li></ul></div>' +
-        '<div class="hy-card"><span class="hy-flag">Half off · today only</span>' +
-          '<div class="hy-was"><s>$5,000</s><span>regular price</span></div>' +
-          '<div class="hy-now">$2,500</div>' +
-          '<div class="hy-terms"><b>$150 / month</b> toward your website<br><b>+ $150 / month</b> hosting</div>' +
-          '<a class="hy-yes" id="hy-yes" href="#">Yes, add Herd Yard Sites →</a>' +
+          '<ul class="hy-points"><li>A custom website for your ranch</li><li>Your Herd Yard store built right into your site</li><li>First 3 months free, then $79 a month</li></ul></div>' +
+        '<div class="hy-card"><span class="hy-flag">TWA sign-up offer · today only</span>' +
+          '<div class="hy-rows">' +
+            '<div class="hy-row"><span>Herd Yard membership</span><span><s>$99</s> <b>$79</b>/mo</span></div>' +
+            '<div class="hy-row"><span>First 3 months</span><span class="hy-free">FREE</span></div>' +
+            '<div class="hy-row"><span>Herd Yard Sites website</span><span><s>$5,000</s> <b>$2,500</b></span></div>' +
+          '</div>' +
+          '<div class="hy-save"><small>You save in year one</small><b>$2,977</b></div>' +
+          '<a class="hy-yes" id="hy-yes" href="#">Yes, claim my offer →</a>' +
+          '<div class="hy-seal"><span class="hy-seal-badge" aria-hidden="true">100%</span><span><b>Money-back guarantee</b>Not happy in your first year? Get 100% of your money back.</span></div>' +
           '<a class="hy-no" id="hy-no" href="#">No thanks, continue to checkout</a>' +
-          '<p class="hy-fine">Half-price offer is for TWA members who sign up today. Herd Yard Sites is provided by Herd Yard.</p></div></div>' +
+          '<p class="hy-fine">Year-one savings: $477 on membership ($1,188 at $99/mo vs. 9 months at $79) plus $2,500 off the website. Offer for new TWA members who sign up today. Herd Yard Sites is provided by Herd Yard.</p></div></div>' +
       '</section></div></div></div>';
     document.body.appendChild(ov);
     ov.querySelector('.tj-x').addEventListener('click', close);
