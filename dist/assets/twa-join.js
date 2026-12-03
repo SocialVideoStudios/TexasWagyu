@@ -30,7 +30,7 @@
     '.tj-perks{list-style:none;margin:18px 0 22px;padding:16px 0 0;border-top:1px solid #eee8dc;display:grid;gap:10px;flex:1}.tj-perks li{position:relative;padding-left:28px;color:#3d4d58;font-size:14px;line-height:1.4}.tj-perks li:before{content:"✓";position:absolute;left:0;top:-1px;width:19px;height:19px;border-radius:50%;background:#e9f1e8;color:#2f6b3a;font-size:12px;font-weight:900;display:grid;place-items:center}' +
     '.tj-go{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:999px;background:#09225a;color:#fff!important;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;transition:background .18s ease}.tj-go:hover{background:#12347f}.tj-plan.feat .tj-go{background:#af102c;box-shadow:0 10px 24px rgba(175,16,44,.35)}.tj-plan.feat .tj-go:hover{background:#c41434}' +
     '.tj-foot{margin-top:22px;text-align:center;color:#68747a;font-size:14px}.tj-foot a{color:#09225a;font-weight:700}.tj-alert{margin:0 auto 22px;max-width:640px;padding:10px 16px;border-radius:10px;background:#fff6df;border:1px solid #ead6a1;color:#554a34;font-size:14px;text-align:center}' +
-    '.tj-hy{display:flex;flex-direction:column}.tj-hy .hy-wrap{flex:1}'+'.tj-clip{overflow:hidden;margin:0 0 -24px;padding:16px 0 24px}.tj-track{display:flex;align-items:stretch;width:200%;transition:transform .45s cubic-bezier(.65,0,.25,1)}.tj-pane{width:50%;flex:none;padding:0 2px}.tj-box.step2 .tj-track{transform:translateX(-50%)}.tj-box.step2:before{background:linear-gradient(90deg,#257b5a 0 70%,#2e2e2e 70%)}' +
+    '.tj-hy{display:flex;flex-direction:column}.tj-hy .hy-wrap{flex:1}'+'.tj-clip{overflow:hidden;margin:0 0 -24px;padding:16px 0 24px}.tj-track{display:flex;align-items:stretch;width:300%;transition:transform .45s cubic-bezier(.65,0,.25,1)}.tj-pane{width:33.3333%;flex:none;padding:0 2px}.tj-box.step2 .tj-track{transform:translateX(-33.3333%)}.tj-box.step3 .tj-track{transform:translateX(-66.6667%)}.tj-box.step2:before{background:linear-gradient(90deg,#257b5a 0 70%,#2e2e2e 70%)}' +
     '.tj-back{align-self:flex-start;border:0;background:none;color:#257b5a;font:700 14px "DM Sans",Arial,sans-serif;cursor:pointer;padding:0;margin:-6px 0 8px}.tj-back:hover{text-decoration:underline}' +
     '.tj-hy{display:flex;flex-direction:column}.tj-box{transition:transform .2s ease,background-color .45s ease}.tj-box.step2{background:radial-gradient(circle at 100% 0,#d7ece0 0,rgba(215,236,224,0) 50%),linear-gradient(180deg,#f1f8f4,#e6f2eb)}.tj-box.step2 .tj-x{background:#fff}' +
     '.hy-panel{flex:1;display:flex;flex-direction:column;gap:14px;padding:6px 0 0;font-family:"Poppins","DM Sans",Arial,sans-serif}' +
@@ -62,18 +62,82 @@
     '.hy-phone{position:absolute;right:0;bottom:-6px;width:30%;padding:2px;border-radius:7px;background:#1d1f21;box-shadow:0 6px 12px rgba(0,0,0,.25)}.hy-phone img{display:block;width:100%;aspect-ratio:390/800;object-fit:cover;object-position:top;border-radius:5px}' +
     '.hy-web h3{margin:0 0 2px;color:#2e2e2e;font:800 15px/1.25 "Poppins",Arial,sans-serif}.hy-web p{margin:0;color:#5b6a72;font-size:12.5px;line-height:1.45}' +
     '.hy-check{display:inline-flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer;color:#2e2e2e;font-size:13px;font-weight:700}.hy-check:hover span{color:#257b5a}.hy-check input{width:18px;height:18px;accent-color:#257b5a;flex:none}' +
-    '@media(max-width:820px){.tj-track{align-items:flex-start}.tj-box.step2 #tj-p1,.tj-box:not(.step2) #tj-p2{height:0;overflow:hidden}.hy-panel{flex:none;padding:4px 0 0;gap:14px}.hy-main{grid-template-columns:1fr}.hy-flow{height:290px}.hy-free-big{font-size:24px}.hy-then b{font-size:19px}.hy-save{font-size:10px;letter-spacing:.06em}.hy-web{grid-template-columns:96px minmax(0,1fr)}.hy-seal{width:74px;height:74px}.hy-seal b{font-size:17px}.hy-seal span{font-size:7px}.hy-deal{padding:16px}.hy-logo{width:90px}.hy-twa{width:42px;height:42px}.hy-root{width:92%}.hy-kids{gap:10px}.hy-chip{font-size:8.5px;left:8px}.hy-mini img{width:36px;height:30px}.hy-flow-tag{display:none}}' +
+    '@media(max-width:820px){.tj-track{align-items:flex-start}.tj-box:not(.step1) #tj-p1,.tj-box:not(.step2) #tj-p2,.tj-box:not(.step3) #tj-p3{height:0;overflow:hidden}.hy-panel{flex:none;padding:4px 0 0;gap:14px}.hy-main{grid-template-columns:1fr}.hy-flow{height:290px}.hy-free-big{font-size:24px}.hy-then b{font-size:19px}.hy-save{font-size:10px;letter-spacing:.06em}.hy-web{grid-template-columns:96px minmax(0,1fr)}.hy-seal{width:74px;height:74px}.hy-seal b{font-size:17px}.hy-seal span{font-size:7px}.hy-deal{padding:16px}.hy-logo{width:90px}.hy-twa{width:42px;height:42px}.hy-root{width:92%}.hy-kids{gap:10px}.hy-chip{font-size:8.5px;left:8px}.hy-mini img{width:36px;height:30px}.hy-flow-tag{display:none}}' +
+    '.tj-co{display:flex;flex-direction:column}.co-wrap{flex:1;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(18px,3vw,34px);align-items:stretch;font-family:"DM Sans",Arial,sans-serif}' +
+    '.co-sum{display:flex;flex-direction:column;padding:22px;border-radius:18px;background:#09225a;color:#fff;box-shadow:0 18px 40px rgba(9,34,90,.25)}' +
+    '.co-brand{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.15)}.co-brand img{width:40px;height:40px;object-fit:contain;padding:3px;border-radius:9px;background:#fff}.co-brand b{display:block;font:400 18px/1.1 "DM Serif Display",Georgia,serif}.co-brand small{color:#e0c27f;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}' +
+    '.co-lab{margin:16px 0 8px;color:rgba(255,255,255,.6);font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}' +
+    '.co-line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.16);font-size:14px}.co-line b{display:block;font-size:15px}.co-line small{display:block;margin-top:2px;color:rgba(255,255,255,.65);font-size:12px;line-height:1.35}.co-line strong{white-space:nowrap;font-size:15px}.co-line .free{color:#8fe0b5}' +
+    '.co-hy b{display:flex;align-items:center;gap:6px}.co-hy b img{width:12px;height:auto;filter:brightness(0) invert(1)}' +
+    '.co-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:auto;padding-top:16px}.co-total span{color:rgba(255,255,255,.75);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.co-total b{font:400 38px/1 "DM Serif Display",Georgia,serif}' +
+    '.co-renew{margin:6px 0 0;color:rgba(255,255,255,.6);font-size:12px;text-align:right}' +
+    '.co-pay{display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:18px;background:#fff;border:1px solid #e6dfd1;box-shadow:0 14px 34px rgba(16,43,96,.08)}' +
+    '.co-pay h3{margin:0;color:#09225a;font:400 24px/1.1 "DM Serif Display",Georgia,serif}.co-note{margin:0;padding:8px 10px;border-radius:8px;background:#fff6df;border:1px solid #ead6a1;color:#5b4a22;font-size:12px}' +
+    '.co-f label{display:block;margin-bottom:4px;color:#3d4d58;font-size:12px;font-weight:700}.co-in{width:100%;box-sizing:border-box;min-height:42px;padding:9px 12px;border:1px solid #d9d4c8;border-radius:8px;background:#fff;color:#1d2a35;font:500 15px "DM Sans",Arial,sans-serif;outline:none;transition:border-color .15s ease,box-shadow .15s ease}.co-in:focus{border-color:#09225a;box-shadow:0 0 0 3px rgba(9,34,90,.14)}.co-in.bad{border-color:#af102c;box-shadow:0 0 0 3px rgba(175,16,44,.12)}' +
+    '.co-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.co-card{border:1px solid #d9d4c8;border-radius:8px;overflow:hidden}.co-card .co-in{border:0;border-radius:0;box-shadow:none}.co-card .co-in:focus{box-shadow:inset 0 0 0 2px #09225a}.co-card-row{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #d9d4c8}.co-card-row .co-in+.co-in{border-left:1px solid #d9d4c8}.co-num{position:relative}.co-brands{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;gap:4px;pointer-events:none}.co-brands i{display:grid;place-items:center;width:30px;height:19px;border-radius:3px;background:#f1f3f5;color:#5b6a72;font:800 7.5px Arial,sans-serif;font-style:normal;letter-spacing:.02em}' +
+    '.co-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;margin-top:4px;border:0;border-radius:999px;background:#af102c;color:#fff;font:800 15px "DM Sans",Arial,sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 12px 26px rgba(175,16,44,.32);transition:background .18s ease,transform .18s ease}.co-btn:hover{background:#c41434;transform:translateY(-2px)}.co-btn:focus-visible{outline:3px solid #09225a;outline-offset:3px}' +
+    '.co-secure{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;color:#68747a;font-size:12px}.co-secure b{color:#635bff;font-weight:800;letter-spacing:-.01em}.co-err{min-height:16px;margin:0;color:#af102c;font-size:12px;font-weight:700}' +
+    '.co-pay[hidden],.co-sum[hidden]{display:none}.co-done{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}.co-done[hidden]{display:none}.co-check{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:#e8f3ed;color:#257b5a;font-size:36px;font-weight:900}.co-done h3{margin:16px 0 8px;color:#09225a;font:400 34px/1.1 "DM Serif Display",Georgia,serif}.co-done p{max-width:480px;margin:0 0 6px;color:#4b5560;font-size:15px;line-height:1.55}.co-done .tj-go{margin-top:18px;padding:0 28px}' +
+    '@media(max-width:820px){.co-wrap{grid-template-columns:1fr}.co-sum,.co-pay{padding:18px}.co-total b{font-size:32px}}' +
     'body.tj-open{overflow:hidden}' +
     '@media(max-width:820px){.tj-ov{padding:0;align-items:stretch}.tj-box{max-height:none;height:100%;border-radius:0;padding-top:56px}.tj-box:before{border-radius:0}.tj-grid{grid-template-columns:1fr;gap:22px}.tj-plan{padding:24px 20px 20px}}';
 
   var ov, lastFocus, mode = '', chosen = 'preferred';
-  function checkoutUrl(activate) { var web = ov.querySelector('#hy-web').checked; try { localStorage.setItem('twa-hy-web-interest', web ? '1' : '0'); } catch (e) {} return 'membership-checkout.html?plan=' + chosen + (mode ? '&mode=' + mode : '') + '&hy=' + (activate ? '1' : '0') + (web ? '&hyweb=1' : ''); }
+  var hyOn = false;
+  function money2(n) { return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function slide(n) {
-    var p1 = ov.querySelector('#tj-p1'), p2 = ov.querySelector('#tj-p2'), show = n === 2 ? p2 : p1, hide = n === 2 ? p1 : p2;
-    ov.querySelector('.tj-box').classList.toggle('step2', n === 2);
-    if (n === 2) { p1.setAttribute('inert', ''); p2.removeAttribute('inert'); } else { p2.setAttribute('inert', ''); p1.removeAttribute('inert'); }
-    ov.querySelector('.tj-box').scrollTop = 0;
-    setTimeout(function () { (n === 2 ? ov.querySelector('#hy-yes') : ov.querySelector('.tj-go[data-plan="' + chosen + '"]')).focus({ preventScroll: true }); }, 380);
+    var box = ov.querySelector('.tj-box');
+    box.classList.remove('step1', 'step2', 'step3'); box.classList.add('step' + n);
+    [1, 2, 3].forEach(function (i) { var p = ov.querySelector('#tj-p' + i); if (i === n) p.removeAttribute('inert'); else p.setAttribute('inert', ''); });
+    box.scrollTop = 0;
+    setTimeout(function () {
+      var f = n === 1 ? ov.querySelector('.tj-go[data-plan="' + chosen + '"]') : n === 2 ? ov.querySelector('#hy-yes') : ov.querySelector('#co-name');
+      if (f) f.focus({ preventScroll: true });
+    }, 380);
+  }
+  function toCheckout(activate) {
+    hyOn = activate;
+    var web = ov.querySelector('#hy-web').checked;
+    try { localStorage.setItem('twa-hy-web-interest', web ? '1' : '0'); } catch (e) {}
+    var plan = PLANS.filter(function (p) { return p.key === chosen; })[0] || PLANS[0];
+    var start = new Date(); start.setMonth(start.getMonth() + 3);
+    var startTxt = start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    var verb = mode === 'renew' ? 'Renewing' : mode === 'return' ? 'Rejoining' : 'Joining';
+    ov.querySelector('#co-sum').innerHTML =
+      '<div class="co-brand"><img src="assets/twa-texas-logo.png" alt=""><div><b>Texas Wagyu Association</b><small>Secure checkout</small></div></div>' +
+      '<div class="co-lab">' + verb + ' the TWA</div>' +
+      '<div class="co-line"><div><b>' + esc(plan.name) + ' membership</b><small>' + (plan.key === 'lifetime' ? 'One-time payment · member for life' : 'Billed yearly') + '</small></div><strong>' + money2(plan.price) + '</strong></div>' +
+      (activate ? '<div class="co-line co-hy"><div><b><img src="assets/herdyard-pin.png" alt="">Herd Yard membership</b><small>3 months free, then $79/mo starting ' + esc(startTxt) + '. 100% first-year money-back guarantee.</small></div><strong class="free">$0.00</strong></div>' : '') +
+      (web ? '<div class="co-line"><div><b>Herd Yard Sites</b><small>Interested in member pricing. Herd Yard will follow up after registration.</small></div><strong>No charge</strong></div>' : '') +
+      '<div class="co-total"><span>Due today</span><b>' + money2(plan.price) + '</b></div>' +
+      '<p class="co-renew">' + (plan.key === 'lifetime' ? 'No renewals.' : 'TWA membership renews yearly.') + (activate ? ' Herd Yard billed separately after your free months.' : '') + '</p>';
+    ov.querySelector('#co-btn').textContent = 'Pay ' + money2(plan.price);
+    ov.querySelector('#co-form').hidden = false; ov.querySelector('#co-sum').hidden = false; ov.querySelector('.co-back').hidden = false; ov.querySelector('#co-done').hidden = true; ov.querySelector('#co-err').textContent = '';
+    slide(3);
+  }
+  function wireCheckout() {
+    var $ = function (id) { return ov.querySelector('#' + id); };
+    $('co-num').addEventListener('input', function () { var v = this.value.replace(/\D/g, '').slice(0, 16); this.value = v.replace(/(\d{4})(?=\d)/g, '$1 '); });
+    $('co-exp').addEventListener('input', function () { var v = this.value.replace(/\D/g, '').slice(0, 4); this.value = v.length > 2 ? v.slice(0, 2) + ' / ' + v.slice(2) : v; });
+    $('co-cvc').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 4); });
+    $('co-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var bad = [], chk = function (id, ok) { $(id).classList.toggle('bad', !ok); if (!ok) bad.push(id); };
+      chk('co-name', $('co-name').value.trim().length > 1);
+      chk('co-email', /^\S+@\S+\.\S+$/.test($('co-email').value.trim()));
+      chk('co-num', $('co-num').value.replace(/\D/g, '').length >= 15);
+      chk('co-exp', /^\d{2} \/ \d{2}$/.test($('co-exp').value));
+      chk('co-cvc', $('co-cvc').value.length >= 3);
+      chk('co-zip', $('co-zip').value.trim().length >= 3);
+      if (bad.length) { $('co-err').textContent = 'Please complete the highlighted fields.'; $(bad[0]).focus(); return; }
+      var first = $('co-name').value.trim().split(/\s+/)[0], email = $('co-email').value.trim();
+      // Preview only: never keep card details.
+      ['co-num', 'co-exp', 'co-cvc'].forEach(function (id) { $(id).value = ''; });
+      $('co-done-msg').textContent = 'Thanks, ' + first + '. Your receipt and membership details will go to ' + email + '.';
+      $('co-form').hidden = true; $('co-sum').hidden = true; ov.querySelector('.co-back').hidden = true; $('co-done').hidden = false; $('co-close').focus();
+    });
+    $('co-close').addEventListener('click', close);
+    ov.querySelector('.co-back').addEventListener('click', function () { slide(2); });
   }
   function build() {
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -112,6 +176,21 @@
             '<div><h3>Get a Herd Yard Site with your store built in.</h3><p>Unlock exclusive member pricing on a custom website with your Herd Yard store built in.</p>' +
             '<label class="hy-check"><input type="checkbox" id="hy-web"> <span>I\'m interested in learning more.</span></label></div></div>' +
         '</div>' +
+      '</section>' +
+      '<section class="tj-pane tj-co" id="tj-p3" aria-labelledby="co-title" inert>' +
+        '<button class="tj-back co-back" type="button">← Back</button>' +
+        '<div class="co-wrap"><div class="co-sum" id="co-sum"></div>' +
+          '<form class="co-pay" id="co-form" novalidate autocomplete="off"><h3 id="co-title">Complete your membership</h3>' +
+            '<p class="co-note"><b>Preview:</b> payments aren\'t connected yet. Please don\'t enter real card details.</p>' +
+            '<div class="co-two"><div class="co-f"><label for="co-name">Full name</label><input class="co-in" id="co-name" autocomplete="name"></div><div class="co-f"><label for="co-email">Email</label><input class="co-in" id="co-email" type="email" autocomplete="email"></div></div>' +
+            '<div class="co-f"><label for="co-num">Card information</label><div class="co-card"><div class="co-num"><input class="co-in" id="co-num" inputmode="numeric" placeholder="1234 1234 1234 1234" maxlength="19" autocomplete="off"><span class="co-brands" aria-hidden="true"><i>VISA</i><i>MC</i><i>AMEX</i></span></div><div class="co-card-row"><input class="co-in" id="co-exp" inputmode="numeric" placeholder="MM / YY" maxlength="7" autocomplete="off" aria-label="Expiration date"><input class="co-in" id="co-cvc" inputmode="numeric" placeholder="CVC" maxlength="4" autocomplete="off" aria-label="Security code"></div></div></div>' +
+            '<div class="co-two"><div class="co-f"><label for="co-country">Country</label><select class="co-in" id="co-country"><option>United States</option><option>Canada</option><option>Mexico</option><option>Australia</option><option>Other</option></select></div><div class="co-f"><label for="co-zip">ZIP</label><input class="co-in" id="co-zip" inputmode="numeric" maxlength="10" autocomplete="postal-code"></div></div>' +
+            '<p class="co-err" id="co-err" role="alert"></p>' +
+            '<button class="co-btn" id="co-btn" type="submit">Pay</button>' +
+            '<p class="co-secure"><span aria-hidden="true">🔒</span> Payments processed securely by <b>stripe</b></p>' +
+          '</form>' +
+          '<div class="co-done" id="co-done" hidden><div class="co-check" aria-hidden="true">✓</div><h3>Welcome to the TWA!</h3><p id="co-done-msg"></p><p>This is a preview, so no card was charged. When Stripe is connected, this is where payment is taken and a receipt is emailed.</p><button class="tj-go" type="button" id="co-close">Done</button></div>' +
+        '</div>' +
       '</section></div></div></div>';
     document.body.appendChild(ov);
     ov.querySelector('.tj-x').addEventListener('click', close);
@@ -122,9 +201,10 @@
         e.preventDefault(); chosen = a.getAttribute('data-plan'); slide(2);
       });
     });
-    ov.querySelector('.tj-back').addEventListener('click', function () { slide(1); });
-    ov.querySelector('#hy-yes').addEventListener('click', function (e) { e.preventDefault(); location.href = checkoutUrl(true); });
-    ov.querySelector('#hy-no').addEventListener('click', function (e) { e.preventDefault(); location.href = checkoutUrl(false); });
+    ov.querySelector('#tj-p2 .tj-back').addEventListener('click', function () { slide(1); });
+    ov.querySelector('#hy-yes').addEventListener('click', function (e) { e.preventDefault(); toCheckout(true); });
+    ov.querySelector('#hy-no').addEventListener('click', function (e) { e.preventDefault(); toCheckout(false); });
+    wireCheckout();
     document.addEventListener('keydown', function (e) {
       if (ov.hidden) return;
       if (e.key === 'Escape') close();
@@ -137,6 +217,7 @@
     if (!ov) build();
     mode = /^(join|return|renew)$/.test(m || '') ? m : '';
     var w = ov.querySelector('#hy-web'); if (w) w.checked = false;
+    if (ov.querySelector('#co-form')) { ov.querySelector('#co-form').reset(); ov.querySelectorAll('.co-in.bad').forEach(function (x) { x.classList.remove('bad'); }); }
     slide(1); lastFocus = document.activeElement; ov.hidden = false; document.body.classList.add('tj-open');
     requestAnimationFrame(function () { ov.classList.add('on'); }); ov.querySelector('.tj-x').focus();
   }
