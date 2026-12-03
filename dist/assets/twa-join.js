@@ -84,6 +84,7 @@
 
   var ov, lastFocus, mode = '', chosen = 'preferred';
   var hyOn = false;
+  var TEST_PREFILL = true; // pre-fills the preview payment form with test details
   function money2(n) { return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function slide(n) {
     var box = ov.querySelector('.tj-box');
@@ -113,6 +114,11 @@
       '<p class="co-renew">' + (plan.key === 'lifetime' ? 'No renewals.' : 'TWA membership renews yearly.') + (activate ? ' Herd Yard billed separately after your free months.' : '') + '</p>';
     ov.querySelector('#co-btn').textContent = 'Pay ' + money2(plan.price);
     ov.querySelector('#co-form').hidden = false; ov.querySelector('#co-sum').hidden = false; ov.querySelector('.co-back').hidden = false; ov.querySelector('#co-done').hidden = true; ov.querySelector('#co-err').textContent = '';
+    if (TEST_PREFILL) {
+      // Testing only: Stripe's standard test card. Turn off with TEST_PREFILL = false before going live.
+      var v = { 'co-name': 'Test Member', 'co-email': 'test@example.com', 'co-num': '4242 4242 4242 4242', 'co-exp': '12 / 30', 'co-cvc': '123', 'co-zip': '75001' };
+      Object.keys(v).forEach(function (id) { var el = ov.querySelector('#' + id); if (el) { el.value = v[id]; el.classList.remove('bad'); } });
+    }
     slide(3);
   }
   function wireCheckout() {
@@ -182,7 +188,7 @@
         '<button class="tj-back co-back" type="button">← Back</button>' +
         '<div class="co-wrap"><div class="co-sum" id="co-sum"></div>' +
           '<form class="co-pay" id="co-form" novalidate autocomplete="off"><h3 id="co-title">Complete your membership</h3>' +
-            '<p class="co-note"><b>Preview:</b> payments aren\'t connected yet. Please don\'t enter real card details.</p>' +
+            '<p class="co-note"><b>Preview:</b> payments aren\'t connected yet. Test details are filled in. Please don\'t enter real card details.</p>' +
             '<div class="co-two"><div class="co-f"><label for="co-name">Full name</label><input class="co-in" id="co-name" autocomplete="name"></div><div class="co-f"><label for="co-email">Email</label><input class="co-in" id="co-email" type="email" autocomplete="email"></div></div>' +
             '<div class="co-f"><label for="co-num">Card information</label><div class="co-card"><div class="co-num"><input class="co-in" id="co-num" inputmode="numeric" placeholder="1234 1234 1234 1234" maxlength="19" autocomplete="off"><span class="co-brands" aria-hidden="true"><i>VISA</i><i>MC</i><i>AMEX</i></span></div><div class="co-card-row"><input class="co-in" id="co-exp" inputmode="numeric" placeholder="MM / YY" maxlength="7" autocomplete="off" aria-label="Expiration date"><input class="co-in" id="co-cvc" inputmode="numeric" placeholder="CVC" maxlength="4" autocomplete="off" aria-label="Security code"></div></div></div>' +
             '<div class="co-two"><div class="co-f"><label for="co-country">Country</label><select class="co-in" id="co-country"><option>United States</option><option>Canada</option><option>Mexico</option><option>Australia</option><option>Other</option></select></div><div class="co-f"><label for="co-zip">ZIP</label><input class="co-in" id="co-zip" inputmode="numeric" maxlength="10" autocomplete="postal-code"></div></div>' +
