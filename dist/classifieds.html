@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="assets/twa-demo.js"></script><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#09225a">
+<meta charset="utf-8"><script src="assets/twa-demo.js?v=20261203b"></script><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#09225a">
 <meta name="description" content="Browse sample cattle, Wagyu beef, and genetics classifieds from the Texas Wagyu Association community.">
 <title>Browse Classifieds | Texas Wagyu Association</title>
   <meta property="og:type" content="website">
@@ -158,5 +158,5 @@ function renderListing(item,index,type){const [price,unit,title,location,produce
 for(const type of ['cattle','beef','genetics']){document.getElementById(`${type}-listings`).innerHTML=sampleListings[type].map((item,index)=>renderListing(item,index,type)).join('')}
 </script>
 
-<script src="assets/twa-join.js" defer></script>
+<script src="assets/twa-join.js?v=20261203b" defer></script>
 </body></html>

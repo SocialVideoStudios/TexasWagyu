@@ -12,6 +12,8 @@
   // On by default only on the HerdYard preview (no database there). Elsewhere it must be switched on with ?test=on.
   var PREVIEW = /(^|\.)herdyardsite\.com$/.test(host);
   var q = new URLSearchParams(location.search);
+  // Opening the test links page always turns test mode back on.
+  if (/\/test(\.html)?$/.test(location.pathname) && q.get('test') !== 'off') q.set('test', 'on');
   try {
     if (q.get('test') === 'off') { localStorage.setItem('twa-test-off', '1'); localStorage.removeItem('twa-test-on'); }
     if (q.get('test') === 'on') { localStorage.removeItem('twa-test-off'); localStorage.setItem('twa-test-on', '1'); }

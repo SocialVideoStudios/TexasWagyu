@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><script src="assets/twa-demo.js"></script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b60">
+  <meta charset="utf-8"><script src="assets/twa-demo.js?v=20261203b"></script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b60">
   <meta name="description" content="TWA member portal dashboard preview.">
   <title>My TWA Account | Texas Wagyu Association</title>
   <meta property="og:type" content="website">
@@ -128,7 +128,7 @@
     document.getElementById('photo').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{document.getElementById('avatar').innerHTML=`<img src="${reader.result}" alt="Selected profile photo preview">`};reader.readAsDataURL(file)});
     document.querySelectorAll('.side-nav a').forEach(link=>link.addEventListener('click',()=>{document.querySelectorAll('.side-nav a').forEach(a=>a.classList.remove('active'));link.classList.add('active')}));
   </script>
-<script src="assets/twa-benefits.js" data-scope="mine"></script>
+<script src="assets/twa-benefits.js?v=20261203b" data-scope="mine"></script>
 <script>
 (function(){
   if(!window.TWA)return;
@@ -291,6 +291,6 @@
   }).catch(function(){});
 })();
 </script>
-<script src="assets/twa-join.js" defer></script>
+<script src="assets/twa-join.js?v=20261203b" defer></script>
 </body>
 </html>
