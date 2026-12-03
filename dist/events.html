@@ -86,4 +86,4 @@ function showCheckout(form){
     ['ec-num','ec-exp','ec-cvc'].forEach(id=>$(id).value='');const b=e.target.querySelector('.ec-btn');b.disabled=true;b.textContent='Processing…';setTimeout(done,700)};
 }
 function close(){modal.classList.remove('open');var mm=document.querySelector('#modal .modal');if(mm){mm.classList.remove('m-conx','locked');mm.style.height=''}document.querySelector('#modal .eyebrow').textContent='Reserve your place'}document.querySelectorAll('.register').forEach(b=>b.addEventListener('click',()=>openRegistration(b.dataset.event)));document.getElementById('close').addEventListener('click',close);modal.addEventListener('click',e=>{if(e.target===modal)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-</script><script src="assets/twa-event-next.js?v=20261203d"></script></body></html>
+</script><script src="assets/twa-event-next.js?v=20261203e"></script></body></html>
