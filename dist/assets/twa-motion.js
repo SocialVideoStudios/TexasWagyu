@@ -49,6 +49,7 @@
     if (y > h * 1.2) return;
     var p = Math.min(1, y / h);
     hero.style.backgroundPosition = '0 0, center calc(55% + ' + Math.round(y * 0.25) + 'px)';
+    var cue = hero.querySelector('.hero-cue'); if (cue) cue.style.opacity = String(Math.max(0, 1 - p * 4));
     if (inner) { inner.style.transform = 'translateY(' + Math.round(y * 0.18) + 'px)'; inner.style.opacity = String(1 - p * 0.55); }
   }
   window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
