@@ -107,7 +107,7 @@
       '<div class="co-brand"><img src="assets/twa-texas-logo.png" alt=""><div><b>Texas Wagyu Association</b><small>Secure checkout</small></div></div>' +
       '<div class="co-lab">' + verb + ' the TWA</div>' +
       '<div class="co-line"><div><b>' + esc(plan.name) + ' membership</b><small>' + (plan.key === 'lifetime' ? 'One-time payment · member for life' : 'Billed yearly') + '</small></div><strong>' + money2(plan.price) + '</strong></div>' +
-      (activate ? '<div class="co-line co-hy"><div><b><img src="assets/herdyard-pin.png" alt="">Herd Yard membership</b><small>3 months free, then $79/mo starting ' + esc(startTxt) + '. 100% first-year money-back guarantee.</small></div><strong class="free">$0.00</strong></div>' : '') +
+      (activate ? '<div class="co-line co-hy"><div><b><img src="assets/herdyard-pin.png" alt="">Herd Yard membership</b><small>3 months free, then $79/mo starting ' + esc(startTxt) + '. 100% first-year money-back guarantee. Cancel anytime.</small></div><strong class="free">$0.00</strong></div>' : '') +
       (web ? '<div class="co-line"><div><b>Herd Yard Sites</b><small>Interested in member pricing. Herd Yard will follow up after registration.</small></div><strong>No charge</strong></div>' : '') +
       '<div class="co-total"><span>Due today</span><b>' + money2(plan.price) + '</b></div>' +
       '<p class="co-renew">' + (plan.key === 'lifetime' ? 'No renewals.' : 'TWA membership renews yearly.') + (activate ? ' Herd Yard billed separately after your free months.' : '') + '</p>';
@@ -160,7 +160,7 @@
             '<h2 id="hy-title">Your ranch deserves a <em>bigger market.</em></h2>' +
             '<p class="hy-lead">Sell on Herd Yard and reach TWA members too. Your registered Herd Yard listings post here automatically.</p>' +
             '<div class="hy-deal"><div class="hy-deal-copy"><div class="hy-free-big">3 months free</div><div class="hy-then"><s>$99/mo</s> <b>$79/mo</b> thereafter.</div><div class="hy-save">Save $477 in your first year.</div></div>' +
-              '<div class="hy-seal-wrap"><div class="hy-seal" role="img" aria-label="100% first-year money-back guarantee"><div><b>100%</b><span>First-year<br>money-back<br>guarantee</span></div></div><small>Terms apply.</small></div></div>' +
+              '<div class="hy-seal-wrap"><div class="hy-seal" role="img" aria-label="100% first-year money-back guarantee"><div><b>100%</b><span>First-year<br>money-back<br>guarantee</span></div></div><small>Cancel anytime.</small></div></div>' +
             '<a class="hy-yes" id="hy-yes" href="#">Activate My Membership <span aria-hidden="true">→</span></a>' +
             '<a class="hy-no" id="hy-no" href="#">No thanks, continue to checkout</a>' +
           '</div>' +
