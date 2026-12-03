@@ -96,6 +96,7 @@
   function route(method, path, body, url) {
     var m, seg = path.replace(/^\/api\//, '').split('/');
     // ---- public
+    if (path === '/api/subscribe') return [200, { ok: true }];
     if (path === '/api/health') return [200, { server: 'ok', database: 'test mode (sample data)' }];
     if (path === '/api/directory') return [200, db.members.filter(function (x) { return x.listed; }).map(function (x) {
       var live = x.status === 'Active' || x.status === 'Check status', e = { NAME: x.name, COMPANY: x.company, MEMBERSHIP: x.membership, ACTIVE: live };
