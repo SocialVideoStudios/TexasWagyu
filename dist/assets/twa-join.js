@@ -238,4 +238,5 @@
     e.preventDefault(); open(t.getAttribute('data-join'));
   });
   window.TWAJoin = { open: open };
+  try { if (new URLSearchParams(location.search).get('join') === '1') { var go = function () { open(); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); } } catch (e) {}
 })();

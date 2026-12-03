@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><script src="assets/twa-demo.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Test links | Texas Wagyu Association</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3ec;color:#263746;font:15px/1.5 "DM Sans",Arial,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:36px 20px 90px}
+h1{margin:0 0 6px;color:#09225a;font:400 38px/1.1 Georgia,serif}.lead{margin:0 0 22px;color:#5b6a72}
+.off{padding:16px 18px;border-radius:12px;background:#fde8e8;border:1px solid #f3b8b8;color:#7a1d1d}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{padding:18px;border-radius:14px;background:#fff;border:1px solid #e6dfd1}
+.card h2{margin:0 0 4px;color:#09225a;font:400 21px Georgia,serif}.card p{margin:0 0 12px;color:#68747a;font-size:13px}
+.card a,.card button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin-top:6px;padding:11px 13px;border:1px solid #e6dfd1;border-radius:10px;background:#fbfaf6;color:#09225a;font:700 14px "DM Sans",Arial,sans-serif;text-decoration:none;text-align:left;cursor:pointer}
+.card a:hover,.card button:hover{border-color:#c4a66d;background:#fff}.card a small,.card button small{color:#8a949b;font-weight:500;font-size:12px}
+.note{margin-top:22px;padding:14px 16px;border-radius:12px;background:#fff6df;border:1px solid #ead6a1;color:#5b4a22;font-size:13px}
+</style></head>
+<body><div class="wrap">
+<h1>Test the TWA site end to end</h1>
+<p class="lead">Every link below opens straight in. There are no logins, everything uses made-up sample data, and nothing is saved anywhere except this browser.</p>
+<div id="off" class="off" hidden><b>Test mode is off here.</b> It only runs on the preview site, never on wagyunational.com. If you're on the preview, <a href="?test=on">turn test mode back on</a>.</div>
+<div class="grid" id="grid">
+  <div class="card"><h2>Join &amp; checkout</h2><p>The 3-step pop-up: membership → Herd Yard offer → payment (pre-filled test card).</p>
+    <a href="index.html?join=1">Open the Join pop-up <small>Homepage</small></a>
+    <a href="index.html#membership">Homepage Join section <small>Homepage</small></a>
+    <a href="membership-checkout.html">Full-page checkout <small>Older page</small></a></div>
+  <div class="card"><h2>Member</h2><p>Signed in as the sample member Avery Collins (Cedar Creek Wagyu).</p>
+    <a href="member-dashboard.html">Member dashboard <small>Signed in</small></a>
+    <a href="member-dashboard.html#industry-partner">Become an Industry Partner <small>Dashboard</small></a>
+    <a href="member-dashboard.html#signin">Change password <small>Dashboard</small></a>
+    <a href="member-login.html?test=login">Member sign-in page <small>Skips straight in</small></a>
+    <a href="welcome.html?t=test-invite-token-0010-sample">Invitation / welcome page <small>"Check status" member</small></a>
+    <a href="welcome.html?t=test-invite-token-0013-sample">Invitation / welcome page <small>Expired member</small></a></div>
+  <div class="card"><h2>Staff admin</h2><p>Signed in as Test Admin. Status changes and approvals are saved in this browser.</p>
+    <a href="admin-dashboard.html">Admin dashboard <small>Members, map, partners</small></a>
+    <a href="admin-login.html?test=login">Staff sign-in page <small>Skips straight in</small></a>
+    <a href="admin-login.html?invite=test-staff-invite-1-sampletoken">Staff invitation page <small>New staff</small></a></div>
+  <div class="card"><h2>Public pages</h2><p>What visitors see.</p>
+    <a href="index.html">Homepage</a><a href="member-directory.html">Member directory <small>Sample members</small></a>
+    <a href="member-benefits.html">Member benefits <small>Sample partners</small></a><a href="events.html">Events</a>
+    <a href="member-events-sales.html">Member events &amp; sales</a><a href="classifieds.html">Classifieds</a><a href="wagyu-story.html">Wagyu story</a></div>
+  <div class="card"><h2>Reset</h2><p>Put every sample member, partner and setting back to the start.</p>
+    <a href="test.html?test=reset">Reset all sample data <small>This browser</small></a>
+    <a href="index.html?test=off">Turn test mode off <small>See the real sign-in screens</small></a></div>
+</div>
+<p class="note">Test mode only runs on the preview site and on test copies. It never runs on wagyunational.com, so real members always see real sign-in. The sample members, ranches, emails and phone numbers are made up.</p>
+</div>
+<script>if(!window.TWA_TEST){document.getElementById('off').hidden=false;document.getElementById('grid').style.opacity=.45}</script>
+</body></html>

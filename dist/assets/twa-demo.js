@@ -1,0 +1,175 @@
+/* TWA TEST MODE
+   Lets the site be clicked through end to end with no logins and no database.
+   - Runs ONLY on preview/test hosts (never on wagyunational.com).
+   - Answers the site's /api/* calls in the browser with made-up sample data
+     (fictional members and partners, no real member data), saved in this browser only.
+   - Turn off for a browser with ?test=off, back on with ?test=on.
+   Load this before any other site script. */
+(function () {
+  var host = location.hostname.toLowerCase();
+  var LIVE = /(^|\.)wagyunational\.com$/.test(host) || /(^|\.)texaswagyu(association)?\.(org|com)$/.test(host);
+  if (LIVE) return;
+  var q = new URLSearchParams(location.search);
+  try {
+    if (q.get('test') === 'off') localStorage.setItem('twa-test-off', '1');
+    if (q.get('test') === 'on') localStorage.removeItem('twa-test-off');
+    if (localStorage.getItem('twa-test-off') === '1') return;
+  } catch (e) {}
+  window.TWA_TEST = true;
+
+  var KEY = 'twa-test-db-v1';
+  function seed() {
+    var people = [
+      ['Cedar Creek Wagyu', 'Avery Collins', 'Giddings', 'TX', '78942', 30.18, -96.94, 'Active'],
+      ['Lone Oak Cattle Co.', 'Jordan Hale', 'Brenham', 'TX', '77833', 30.17, -96.40, 'Active'],
+      ['Red Mesa Ranch', 'Casey Morgan', 'Fredericksburg', 'TX', '78624', 30.27, -98.87, 'Active'],
+      ['Bluebonnet Fullbloods', 'Riley Parker', 'Waco', 'TX', '76701', 31.55, -97.15, 'Active'],
+      ['Pecan Bottom Wagyu', 'Taylor Brooks', 'Tyler', 'TX', '75701', 32.35, -95.30, 'Active'],
+      ['Silver Spur Genetics', 'Morgan Reed', 'Amarillo', 'TX', '79101', 35.22, -101.83, 'Active'],
+      ['Twin Creeks Cattle', 'Jamie Ellis', 'Weatherford', 'TX', '76086', 32.76, -97.80, 'Active'],
+      ['High Plains Wagyu', 'Drew Foster', 'Lubbock', 'TX', '79401', 33.58, -101.86, 'Active'],
+      ['Gulf Coast Wagyu', 'Sam Rivera', 'Victoria', 'TX', '77901', 28.81, -97.00, 'Active'],
+      ['Hill Country Beef', 'Quinn Hayes', 'Kerrville', 'TX', '78028', 30.05, -99.14, 'Check status'],
+      ['Brazos River Ranch', 'Blake Turner', 'Bryan', 'TX', '77801', 30.67, -96.37, 'Check status'],
+      ['Piney Woods Wagyu', 'Reese Coleman', 'Lufkin', 'TX', '75901', 31.34, -94.73, 'Check status'],
+      ['Mustang Draw Cattle', 'Kendall Price', 'Abilene', 'TX', '79601', 32.45, -99.73, 'Expired'],
+      ['Live Oak Legacy', 'Hayden Ward', 'Seguin', 'TX', '78155', 29.57, -97.96, 'Expired'],
+      ['Caprock Fullblood', 'Peyton Long', 'Post', 'TX', '79356', 33.19, -101.38, 'Expired'],
+      ['Trinity Trail Ranch', 'Rowan Bell', 'Corsicana', 'TX', '75110', 32.10, -96.47, 'Expired'],
+      ['Sabine Valley Wagyu', 'Emerson Gray', 'Marshall', 'TX', '75670', 32.54, -94.37, 'Expired'],
+      ['Red River Genetics', 'Skyler James', 'Gainesville', 'TX', '76240', 33.63, -97.13, 'Active'],
+      ['Oklahoma Black Wagyu', 'Parker Lee', 'Ardmore', 'OK', '73401', 34.17, -97.14, 'Active'],
+      ['Ozark Wagyu Farm', 'Logan Fisher', 'Springfield', 'MO', '65806', 37.21, -93.29, 'Expired']
+    ];
+    var members = people.map(function (p, i) {
+      var first = p[1].split(' ')[0].toLowerCase();
+      return { id: i + 1, company: p[0], name: p[1], address1: (100 + i * 7) + ' Sample Ranch Rd', address2: '', city: p[2], state: p[3], zip: p[4],
+        email: first + '@example.com', phone: '(555) 01' + String(10 + i).slice(-2) + '-' + String(1000 + i * 37).slice(-4), status: p[7], lat: p[5], lng: p[6],
+        membership: i % 5 === 0 ? 'Preferred Plus' : 'Preferred', inviteToken: 'test-invite-token-' + String(i + 1).padStart(4, '0') + '-sample',
+        activatedAt: i < 6 ? '2026-11-2' + (i % 9) + 'T15:00:00Z' : null, listed: true, contact: i % 4 !== 3, statusAnswer: '', hasPassword: i < 6 };
+    });
+    var now = Date.now(), yr = 365 * 864e5;
+    var partners = [
+      { id: 'partner-test-1', memberId: 2, company: 'Lone Star Feed & Supply', logo: '', logoStatus: '', website: 'https://example.com/feed', category: 'Feed & nutrition',
+        ein: '12-3456789', contactName: 'Jordan Hale', email: 'jordan@example.com', phone: '(555) 010-2000', description: 'Custom Wagyu rations and mineral programs.',
+        paidAt: new Date(now - 30 * 864e5).toISOString(), paidUntil: new Date(now + yr - 30 * 864e5).toISOString(), createdAt: new Date(now - 30 * 864e5).toISOString(),
+        offerings: [
+          { id: 'offer-test-1', title: '10% off Wagyu finishing ration', description: 'Our high-marbling finishing ration for Wagyu.', link: 'https://example.com/feed', hasDiscount: true, discountType: 'percent', discountValue: '10', code: 'TWA10', redeem: 'Mention TWA when ordering.', estSavings: '400', expires: '', status: 'approved', inCheckout: true, order: 1, submittedAt: new Date(now - 20 * 864e5).toISOString() },
+          { id: 'offer-test-2', title: 'Free mineral consultation', description: 'One free on-ranch mineral program review.', link: '', hasDiscount: true, discountType: 'free', discountValue: 'Mineral consultation', code: '', redeem: 'Call to book.', estSavings: '150', expires: '', status: 'pending', inCheckout: false, order: 2, submittedAt: new Date(now - 2 * 864e5).toISOString() }
+        ] },
+      { id: 'partner-test-2', memberId: 6, company: 'Prairie Vet Services', logo: '', logoStatus: '', website: 'https://example.com/vet', category: 'Animal health',
+        ein: '98-7654321', contactName: 'Morgan Reed', email: 'morgan@example.com', phone: '(555) 010-3000', description: 'Large-animal veterinary care across the Panhandle.',
+        paidAt: new Date(now - 90 * 864e5).toISOString(), paidUntil: new Date(now + yr - 90 * 864e5).toISOString(), createdAt: new Date(now - 90 * 864e5).toISOString(),
+        offerings: [
+          { id: 'offer-test-3', title: '$50 off herd health visits', description: 'Applies to scheduled herd health and preg-check visits.', link: 'https://example.com/vet', hasDiscount: true, discountType: 'amount', discountValue: '50', code: 'TWAVET', redeem: 'Give code when booking.', estSavings: '200', expires: '', status: 'approved', inCheckout: true, order: 1, submittedAt: new Date(now - 80 * 864e5).toISOString() }
+        ] }
+    ];
+    return { members: members, partners: partners, me: 1,
+      staff: [{ id: 1, name: 'Test Admin', email: 'admin@example.com', created_at: '2026-11-30T12:00:00Z' }], invites: [], nextStaff: 2, nextInvite: 1 };
+  }
+  var db;
+  try { db = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { db = null; }
+  if (!db || !db.members) db = seed();
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
+  if (q.get('test') === 'reset') { db = seed(); save(); }
+
+  function prof(m) {
+    return { id: m.id, status: m.status, name: m.name, company: m.company, address1: m.address1, address2: m.address2, city: m.city, state: m.state, zip: m.zip,
+      email: m.email, phone: m.phone, activatedAt: m.activatedAt, directory: { listed: m.listed, contact: m.contact }, statusAnswer: m.statusAnswer, hasPassword: !!m.hasPassword };
+  }
+  function adminM(m) {
+    return { id: m.id, name: m.name, company: m.company, address1: m.address1, address2: m.address2, city: m.city, state: m.state, zip: m.zip, email: m.email, phone: m.phone,
+      status: m.status, lat: m.lat, lng: m.lng, inviteToken: m.inviteToken,
+      activation: m.activatedAt ? { activatedAt: m.activatedAt, changes: {}, directory: { listed: m.listed, contact: m.contact }, statusAnswer: m.statusAnswer } : null };
+  }
+  function pub(p) { var c = JSON.parse(JSON.stringify(p)); ['ein', 'contactName', 'email', 'phone'].forEach(function (k) { delete c[k]; });
+    c.offerings = c.offerings.filter(function (o) { return o.status === 'approved'; }).map(function (o) { o.code = ''; o.redeem = ''; return o; }); return c; }
+  function me() { return db.members.filter(function (m) { return m.id === db.me; })[0] || db.members[0]; }
+  function mine() { var m = me(); return db.partners.filter(function (p) { return p.memberId === m.id; })[0] || null; }
+
+  function route(method, path, body, url) {
+    var m, seg = path.replace(/^\/api\//, '').split('/');
+    // ---- public
+    if (path === '/api/health') return [200, { server: 'ok', database: 'test mode (sample data)' }];
+    if (path === '/api/directory') return [200, db.members.filter(function (x) { return x.listed; }).map(function (x) {
+      var live = x.status === 'Active' || x.status === 'Check status', e = { NAME: x.name, COMPANY: x.company, MEMBERSHIP: x.membership, ACTIVE: live };
+      if (live) { var city = [x.city, x.state].filter(Boolean).join(', ');
+        Object.assign(e, x.contact ? { ADDRESS1: x.address1, ADDRESS2: x.address2, CITY: city, ZIP: x.zip, EMAIL: x.email, PHONE: x.phone } : { ADDRESS1: '', ADDRESS2: '', CITY: city, ZIP: '', EMAIL: '', PHONE: '' }); }
+      return e; })];
+    if (path === '/api/benefits') return [200, { partners: db.partners.map(pub) }];
+    if (seg[0] === 'logo') return [404, { error: 'No logo' }];
+    // ---- staff
+    if (seg[0] === 'admin') {
+      if (path === '/api/admin/me') return [200, db.staff[0]];
+      if (path === '/api/admin/setup') return method === 'GET' ? [200, { needsSetup: false }] : [200, { ok: true }];
+      if (path === '/api/admin/login' || path === '/api/admin/logout' || path === '/api/admin/password') return [200, { ok: true }];
+      if (path === '/api/admin/members') return [200, db.members.map(adminM)];
+      if (seg[1] === 'members' && seg[2] && method === 'PATCH') { m = db.members.filter(function (x) { return String(x.id) === seg[2]; })[0];
+        if (!m) return [404, { error: 'Member not found' }]; if (body.status) m.status = body.status; save(); return [200, adminM(m)]; }
+      if (path === '/api/admin/staff' && method === 'GET') return [200, { me: 1, staff: db.staff.map(function (s) { return Object.assign({}, s, { isMe: s.id === 1 }); }),
+        invites: db.invites }];
+      if (path === '/api/admin/staff' && method === 'POST') { var inv = { id: db.nextInvite++, email: body.email || 'new@example.com', name: body.name || '', invited_by: 'Test Admin',
+          expires_at: new Date(Date.now() + 7 * 864e5).toISOString(), created_at: new Date().toISOString() };
+        db.invites.push(inv); save(); return [200, { ok: true, token: 'test-staff-invite-' + inv.id + '-sampletoken', email: inv.email, name: inv.name }]; }
+      if (seg[1] === 'staff' && seg[2] === 'invites' && method === 'DELETE') { db.invites = db.invites.filter(function (i) { return String(i.id) !== seg[3]; }); save(); return [200, { ok: true }]; }
+      if (seg[1] === 'staff' && seg[2] && method === 'DELETE') { if (seg[2] === '1') return [400, { error: 'You cannot remove your own account.' }];
+        db.staff = db.staff.filter(function (s) { return String(s.id) !== seg[2]; }); save(); return [200, { ok: true }]; }
+      if (path === '/api/admin/invite') { if (method === 'GET') return [200, { email: 'new.staff@example.com', name: 'New Staff' }];
+        db.staff.push({ id: db.nextStaff++, name: body.name || 'New Staff', email: 'new.staff@example.com', created_at: new Date().toISOString() }); save(); return [200, { ok: true }]; }
+      if (path === '/api/admin/partners') return [200, { partners: db.partners }];
+      if (seg[1] === 'partners' && seg[2]) { var p = db.partners.filter(function (x) { return x.id === seg[2]; })[0]; if (!p) return [404, { error: 'Partner not found' }];
+        if (body.logoStatus) p.logoStatus = body.logoStatus; save(); return [200, { partner: p }]; }
+      if (seg[1] === 'offerings' && seg[2]) { var found = null; db.partners.forEach(function (x) { x.offerings.forEach(function (o) { if (o.id === seg[2]) found = o; }); });
+        if (!found) return [404, { error: 'Offering not found' }];
+        if (body.status !== undefined) found.status = body.status; if (body.inCheckout !== undefined) found.inCheckout = !!body.inCheckout; if (body.order !== undefined) found.order = Number(body.order) || 0;
+        save(); return [200, { ok: true }]; }
+    }
+    // ---- members
+    if (path === '/api/member/me') return [200, prof(me())];
+    if (path === '/api/member/login' || path === '/api/member/logout' || path === '/api/member/password') { if (path === '/api/member/password') { me().hasPassword = true; save(); } return [200, { ok: true }]; }
+    if (path === '/api/member/invite') { var t = url.searchParams.get('t') || ''; m = db.members.filter(function (x) { return x.inviteToken === t; })[0] || me(); return [200, prof(m)]; }
+    if (path === '/api/member/activate') { m = db.members.filter(function (x) { return x.inviteToken === body.t; })[0] || me();
+      ['name', 'company', 'address1', 'address2', 'city', 'state', 'zip', 'email', 'phone'].forEach(function (k) { if (body[k] !== undefined) m[k] = String(body[k]); });
+      m.listed = body.listed !== false; m.contact = m.listed && body.contact !== false; m.statusAnswer = body.statusAnswer || ''; m.activatedAt = m.activatedAt || new Date().toISOString();
+      if (body.password) m.hasPassword = true; db.me = m.id; save(); return [200, prof(m)]; }
+    if (seg[0] === 'partner') {
+      var mm = me(), mp = mine();
+      if (path === '/api/partner/mine' && method === 'GET') return [200, { member: { id: mm.id, name: mm.name, company: mm.company, email: mm.email }, partner: mp }];
+      if (path === '/api/partner/optin') { if (!mp) { mp = { id: 'partner-test-' + Date.now(), memberId: mm.id, company: mm.company, logo: '', logoStatus: '', website: '', category: '', ein: '',
+          contactName: mm.name, email: mm.email, phone: '', description: '', paidAt: new Date().toISOString(), paidUntil: new Date(Date.now() + 365 * 864e5).toISOString(),
+          createdAt: new Date().toISOString(), offerings: [] }; db.partners.push(mp); save(); } return [200, { partner: mp }]; }
+      if (path === '/api/partner/renew') { if (mp) { var base = Math.max(Date.parse(mp.paidUntil) || 0, Date.now()); mp.paidUntil = new Date(base + 365 * 864e5).toISOString(); save(); } return [200, { partner: mp }]; }
+      if (path === '/api/partner/mine' && method === 'PUT') { if (!mp) return [404, { error: 'Become an Industry Partner first.' }];
+        ['company', 'ein', 'website', 'category', 'contactName', 'email', 'phone', 'description'].forEach(function (k) { if (body[k] !== undefined) mp[k] = String(body[k]); });
+        if (typeof body.logo === 'string' && body.logo.indexOf('data:image/') === 0) { mp.logo = body.logo; mp.logoStatus = 'pending'; } else if (body.logo === '') { mp.logo = ''; mp.logoStatus = ''; }
+        if (Array.isArray(body.offerings)) mp.offerings = body.offerings.map(function (o, i) { var cur = mp.offerings.filter(function (x) { return x.id === o.id; })[0];
+          var st = o.status === 'pending' ? 'pending' : 'draft'; if (cur && cur.status === 'approved' && JSON.stringify([cur.title, cur.discountValue, cur.description]) === JSON.stringify([o.title, o.discountValue, o.description])) st = 'approved';
+          return Object.assign({}, o, { id: o.id || 'offer-' + Date.now() + i, status: st, inCheckout: cur ? cur.inCheckout : false, order: cur ? cur.order : i + 1 }); });
+        save(); return [200, { partner: mp }]; }
+    }
+    return [404, { error: 'Not available in test mode' }];
+  }
+
+  var realFetch = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = function (input, init) {
+    var u;
+    try { u = new URL(typeof input === 'string' ? input : input.url, location.href); } catch (e) { return realFetch(input, init); }
+    if (u.origin !== location.origin || u.pathname.indexOf('/api/') !== 0) return realFetch(input, init);
+    var method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase(), body = {};
+    try { if (init && typeof init.body === 'string') body = JSON.parse(init.body); } catch (e) {}
+    var r = route(method, u.pathname.replace(/\/+$/, ''), body, u);
+    return new Promise(function (res) { setTimeout(function () {
+      res(new Response(JSON.stringify(r[1]), { status: r[0], headers: { 'content-type': 'application/json' } })); }, 120); });
+  };
+
+  // Small banner so it's always clear this is test mode
+  function banner() {
+    if (document.getElementById('twa-test-bar')) return;
+    var b = document.createElement('div'); b.id = 'twa-test-bar';
+    b.innerHTML = '<b>TEST MODE</b><span>Sample data · no logins · nothing is saved or charged</span><a href="test.html">All test links</a><a href="?test=reset">Reset data</a>';
+    var st = document.createElement('style');
+    st.textContent = '#twa-test-bar{position:fixed;left:12px;bottom:12px;z-index:2147483000;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100vw - 24px);padding:8px 12px;border-radius:10px;background:#2e2e2e;color:#fff;font:600 12px "DM Sans",Arial,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.3)}#twa-test-bar b{padding:2px 7px;border-radius:5px;background:#f2c66d;color:#2e2e2e;letter-spacing:.08em}#twa-test-bar span{opacity:.8;font-weight:500}#twa-test-bar a{color:#9fe0bf;text-decoration:underline}@media(max-width:600px){#twa-test-bar span{display:none}}';
+    document.head.appendChild(st); document.body.appendChild(b);
+  }
+  if (document.body) banner(); else document.addEventListener('DOMContentLoaded', banner);
+})();
