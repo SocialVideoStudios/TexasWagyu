@@ -3,10 +3,18 @@
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var css = document.createElement('style');
   css.textContent =
-    '.mo{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}' +
+    /* base blocks: a slow, short rise */
+    '.mo{opacity:0;transform:translate3d(0,16px,0);transition:opacity 1.4s cubic-bezier(.25,.6,.3,1),transform 1.6s cubic-bezier(.25,.6,.3,1)}' +
     '.mo.in{opacity:1;transform:none}' +
+    /* cards: glide up a little, ease from 98% scale and come softly into focus */
+    '.mo-card{opacity:0;transform:translate3d(0,20px,0) scale(.98);filter:blur(3px);transform-origin:50% 100%;transition:opacity 1.5s cubic-bezier(.25,.6,.3,1),transform 1.8s cubic-bezier(.25,.6,.3,1),filter 1.4s cubic-bezier(.25,.6,.3,1)}' +
+    '.mo-card.in{opacity:1;transform:none;filter:none}' +
+    /* headings: the label rule draws in, then the title, then the intro */
+    '.mo-head .eyebrow:before{transform:scaleX(0);transform-origin:left;transition:transform 1.4s cubic-bezier(.25,.6,.3,1) .1s}.mo-head.in .eyebrow:before{transform:scaleX(1)}' +
+    '.mo-head h2{opacity:0;transform:translate3d(0,12px,0);transition:opacity 1.4s cubic-bezier(.25,.6,.3,1) .3s,transform 1.6s cubic-bezier(.25,.6,.3,1) .3s}.mo-head.in h2{opacity:1;transform:none}' +
+    '.mo-head .section-intro,.mo-head>p{opacity:0;transition:opacity 1.6s cubic-bezier(.25,.6,.3,1) .6s}.mo-head.in .section-intro,.mo-head.in>p{opacity:1}' +
     '.hero .hero-inner{will-change:transform,opacity}' +
-    '.mo-img{overflow:hidden}.mo-img>img,.mo-img .ct-pic{transform:scale(1.08);transition:transform 1.6s cubic-bezier(.2,.7,.2,1)}.mo-img.in>img,.mo-img.in .ct-pic{transform:scale(1)}';
+    '.mo-img .ct-pic{transform:scale(1.06);transition:transform 2.4s cubic-bezier(.25,.6,.3,1) .15s}.mo-img.in .ct-pic{transform:scale(1)}';
   document.head.appendChild(css);
 
   // What fades up: section headings, cards and blocks below the hero (not the hero itself).
@@ -15,13 +23,19 @@
     '#membership .join-inner > *', '#contact .ct-head', '#contact .ct-tile', '#contact .ct-social', 'footer .footer-main > div'];
   var els = [];
   sel.forEach(function (s) { document.querySelectorAll(s).forEach(function (el) { if (els.indexOf(el) < 0 && !el.closest('.hero')) els.push(el); }); });
-  els.forEach(function (el) { el.classList.add('mo'); });
+  var CARD = '.benefit, .ct-tile, .benefits-deals, .storefront-side, .store-tools';
+  els.forEach(function (el) {
+    if (el.matches('.section-head, .ct-head')) el.classList.add('mo-head');
+    else if (el.matches(CARD)) el.classList.add('mo-card');
+    else el.classList.add('mo');
+  });
   document.querySelectorAll('#contact .ct-tile').forEach(function (el) { el.classList.add('mo-img'); });
 
   var io = new IntersectionObserver(function (es) {
     // stagger siblings that arrive together
     var batch = es.filter(function (e) { return e.isIntersecting; });
-    batch.forEach(function (e, i) { setTimeout(function () { e.target.classList.add('in'); }, i * 90); io.unobserve(e.target); });
+    batch.sort(function (a, b) { return (a.boundingClientRect.top - b.boundingClientRect.top) || (a.boundingClientRect.left - b.boundingClientRect.left); });
+    batch.forEach(function (e, i) { setTimeout(function () { e.target.classList.add('in'); }, i * 180); io.unobserve(e.target); });
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
   els.forEach(function (el) { io.observe(el); });
 
