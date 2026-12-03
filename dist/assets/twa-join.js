@@ -32,23 +32,25 @@
     '.tj-foot{margin-top:22px;text-align:center;color:#68747a;font-size:14px}.tj-foot a{color:#09225a;font-weight:700}.tj-alert{margin:0 auto 22px;max-width:640px;padding:10px 16px;border-radius:10px;background:#fff6df;border:1px solid #ead6a1;color:#554a34;font-size:14px;text-align:center}' +
     '.tj-hy{display:flex;flex-direction:column}.tj-hy .hy-wrap{flex:1}'+'.tj-clip{overflow:hidden;margin:0 0 -24px;padding:16px 0 24px}.tj-track{display:flex;align-items:stretch;width:200%;transition:transform .45s cubic-bezier(.65,0,.25,1)}.tj-pane{width:50%;flex:none;padding:0 2px}.tj-box.step2 .tj-track{transform:translateX(-50%)}.tj-box.step2:before{background:linear-gradient(90deg,#257b5a 0 70%,#2e2e2e 70%)}' +
     '.tj-back{align-self:flex-start;border:0;background:none;color:#257b5a;font:700 14px "DM Sans",Arial,sans-serif;cursor:pointer;padding:4px 0;margin-bottom:10px}.tj-back:hover{text-decoration:underline}' +
-    '.hy-wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);gap:clamp(24px,4vw,48px);align-items:center;font-family:"Poppins","DM Sans",Arial,sans-serif}' +
-    '.hy-logo{display:block;width:180px;height:auto;margin-bottom:18px}.hy-kicker{color:#257b5a;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}' +
+    '.hy-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,1fr);gap:clamp(24px,4vw,48px);align-items:center;font-family:"Poppins","DM Sans",Arial,sans-serif}' +
+    '.hy-logo{display:block;width:150px;height:auto;margin-bottom:18px}.hy-kicker{color:#257b5a;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}' +
     '.tj-hy h2{margin:10px 0 12px;color:#2e2e2e;font:800 clamp(30px,3.6vw,44px)/1.05 "Poppins","DM Sans",Arial,sans-serif;letter-spacing:-.03em}.tj-hy h2 em{font-style:normal;color:#257b5a}' +
     '.hy-lead{margin:0 0 18px;color:#4b5560;font-size:16px;line-height:1.55}.hy-points{list-style:none;margin:0;padding:0;display:grid;gap:10px}.hy-points li{position:relative;padding-left:30px;color:#2e2e2e;font-size:15px;font-weight:600}.hy-points li:before{content:"✓";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:#257b5a;color:#fff;font-size:12px;display:grid;place-items:center}' +
-    '.hy-card{position:relative;padding:32px 24px 20px;border-radius:18px;background:#fff;border:2px solid #257b5a;text-align:center;box-shadow:0 20px 44px rgba(37,123,90,.18)}' +
-    '.hy-flag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);padding:7px 16px;border-radius:999px;background:#2e2e2e;color:#fff;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}' +
-    '.hy-rows{display:grid;gap:0;margin:6px 0 14px;text-align:left}.hy-row>span:last-child{white-space:nowrap}.hy-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-bottom:1px dashed #d9e6df;color:#2e2e2e;font-size:15px;font-weight:600}.hy-row s{color:#9aa3a8;font-weight:600;text-decoration-color:#c0392b;text-decoration-thickness:2px}.hy-row b{color:#257b5a;font-size:19px;font-weight:800}.hy-free{padding:3px 10px;border-radius:999px;background:#257b5a;color:#fff;font-size:13px;font-weight:800;letter-spacing:.1em}' +
-    '.hy-save{display:flex;align-items:center;justify-content:space-between;margin:0 0 18px;padding:14px 16px;border-radius:12px;background:#eaf4ef}.hy-save small{color:#257b5a;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.hy-save b{color:#257b5a;font:800 34px/1 "Poppins","DM Sans",Arial,sans-serif;letter-spacing:-.02em}' +
-    '.hy-seal{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border:1px solid #e3e8e5;border-radius:12px;text-align:left;color:#4b5560;font-size:12.5px;line-height:1.4}.hy-seal b{display:block;color:#2e2e2e;font-size:14px}.hy-seal-badge{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#2e2e2e;color:#fff;font-size:14px;font-weight:900;box-shadow:inset 0 0 0 3px #2e2e2e,inset 0 0 0 5px #fff}' +
-    '.hy-yes{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:999px;background:#257b5a;color:#fff!important;font-size:15px;font-weight:800;text-decoration:none;box-shadow:0 10px 24px rgba(37,123,90,.35);transition:background .18s ease,transform .18s ease}.hy-yes:hover{background:#1e6a4d;transform:translateY(-2px)}' +
-    '.hy-no{display:inline-block;margin-top:14px;color:#68747a!important;font-size:14px;text-decoration:underline}.hy-no:hover{color:#2e2e2e!important}.hy-fine{margin:14px 0 0;color:#8a949b;font-size:11px;line-height:1.45}' +
-    '@media(max-width:820px){.hy-row{font-size:14px}.hy-row b{font-size:17px}.hy-save small{max-width:110px;text-align:left;line-height:1.3}.hy-save b{font-size:30px}.hy-wrap{grid-template-columns:1fr}.hy-logo{width:150px}}' +
+    '.hy-deal{margin:20px 0 22px;padding:20px 22px;border-radius:16px;background:#eaf4ef;border:1px solid #cfe5d9}.hy-free-big{color:#257b5a;font:800 clamp(30px,3.4vw,40px)/1 "Poppins","DM Sans",Arial,sans-serif;letter-spacing:-.02em;text-transform:uppercase}.hy-then{margin-top:8px;color:#2e2e2e;font-size:17px}.hy-then s{color:#8a949b;text-decoration-color:#c0392b;text-decoration-thickness:2px}.hy-then b{color:#257b5a;font-size:19px}.hy-save{display:inline-block;margin-top:12px;padding:6px 12px;border-radius:999px;background:#2e2e2e;color:#fff;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}' +
+    '.hy-yes{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;border-radius:999px;background:#257b5a;color:#fff!important;font-size:16px;font-weight:800;text-decoration:none;box-shadow:0 12px 26px rgba(37,123,90,.35);transition:background .18s ease,transform .18s ease}.hy-yes:hover{background:#1e6a4d;transform:translateY(-2px)}.hy-yes:focus-visible{outline:3px solid #2e2e2e;outline-offset:3px}' +
+    '.hy-no{display:inline-block;margin-top:10px;color:#68747a!important;font-size:14px;text-decoration:underline}.hy-no:hover{color:#2e2e2e!important}' +
+    '.hy-guar{margin:12px 0 0;color:#4b5560;font-size:13px;text-align:center}.hy-guar span{color:#257b5a;font-weight:900}.hy-guar a{color:#4b5560}' +
+    '.hy-left .hy-no{display:block;text-align:center}' +
+    '.hy-web{padding:24px;border-radius:18px;background:#fff;border:1px solid #e3e8e5;box-shadow:0 18px 40px rgba(37,123,90,.12)}.hy-web h3{margin:6px 0 6px;color:#2e2e2e;font:800 20px/1.2 "Poppins","DM Sans",Arial,sans-serif}.hy-web p{margin:0 0 16px;color:#4b5560;font-size:14px;line-height:1.5}' +
+    '.hy-laptop{margin:4px auto 10px;max-width:420px}.hy-screen{padding:10px 10px 12px;border-radius:12px 12px 0 0;background:#1d1f21;box-shadow:inset 0 0 0 2px #3a3d40}.hy-screen img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:3px}.hy-base{position:relative;height:14px;margin:0 -5%;border-radius:0 0 14px 14px;background:linear-gradient(#d7dade,#a9aeb4);box-shadow:0 10px 18px rgba(0,0,0,.18)}.hy-base:before{content:"";position:absolute;left:50%;top:0;width:18%;height:5px;transform:translateX(-50%);border-radius:0 0 6px 6px;background:#8f949a}' +
+    '.hy-example{display:block;text-align:center;color:#9aa3a8;font-size:11px;letter-spacing:.08em;text-transform:uppercase}' +
+    '.hy-check{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #d9e6df;border-radius:12px;cursor:pointer;color:#2e2e2e;font-size:14px;font-weight:600}.hy-check:hover{border-color:#257b5a}.hy-check input{width:20px;height:20px;accent-color:#257b5a;flex:none}' +
+    '@media(max-width:820px){.tj-hy .hy-wrap{flex:none;align-content:start;margin-top:8px}.hy-wrap{grid-template-columns:1fr}.hy-web{padding:18px}.hy-logo{width:130px}.hy-logo{width:150px}}' +
     'body.tj-open{overflow:hidden}' +
     '@media(max-width:820px){.tj-ov{padding:0;align-items:stretch}.tj-box{max-height:none;height:100%;border-radius:0;padding-top:56px}.tj-box:before{border-radius:0}.tj-grid{grid-template-columns:1fr;gap:22px}.tj-plan{padding:24px 20px 20px}}';
 
   var ov, lastFocus, mode = '', chosen = 'preferred';
-  function checkoutUrl(site) { return 'membership-checkout.html?plan=' + chosen + (mode ? '&mode=' + mode : '') + (site ? '&hysite=1' : ''); }
+  function checkoutUrl(activate) { var web = ov.querySelector('#hy-web').checked; try { localStorage.setItem('twa-hy-web-interest', web ? '1' : '0'); } catch (e) {} return 'membership-checkout.html?plan=' + chosen + (mode ? '&mode=' + mode : '') + '&hy=' + (activate ? '1' : '0') + (web ? '&hyweb=1' : ''); }
   function slide(n) {
     var p1 = ov.querySelector('#tj-p1'), p2 = ov.querySelector('#tj-p2'), show = n === 2 ? p2 : p1, hide = n === 2 ? p1 : p2;
     ov.querySelector('.tj-box').classList.toggle('step2', n === 2);
@@ -73,21 +75,17 @@
       '<section class="tj-pane tj-hy" id="tj-p2" aria-labelledby="hy-title" inert>' +
         '<button class="tj-back" type="button">← Change membership</button>' +
         '<div class="hy-wrap"><div class="hy-left"><img class="hy-logo" src="assets/herdyard-logo.png" alt="Herd Yard">' +
-          '<div class="hy-kicker">Herd Yard Sites · Sign up today</div>' +
-          '<h2 id="hy-title">Put your store right on <em>your site.</em></h2>' +
-          '<p class="hy-lead">Get a website for your ranch with your Herd Yard store built in, so buyers can shop your cattle, beef and genetics on your own site.</p>' +
-          '<ul class="hy-points"><li>A custom website for your ranch</li><li>Your Herd Yard store built right into your site</li><li>First 3 months free, then $79 a month</li></ul></div>' +
-        '<div class="hy-card"><span class="hy-flag">TWA sign-up offer · today only</span>' +
-          '<div class="hy-rows">' +
-            '<div class="hy-row"><span>Herd Yard membership</span><span><s>$99</s> <b>$79</b>/mo</span></div>' +
-            '<div class="hy-row"><span>First 3 months</span><span class="hy-free">FREE</span></div>' +
-            '<div class="hy-row"><span>Herd Yard Sites website</span><span><s>$5,000</s> <b>$2,500</b></span></div>' +
-          '</div>' +
-          '<div class="hy-save"><small>You save in year one</small><b>$2,977</b></div>' +
-          '<a class="hy-yes" id="hy-yes" href="#">Yes, claim my offer →</a>' +
-          '<div class="hy-seal"><span class="hy-seal-badge" aria-hidden="true">100%</span><span><b>Money-back guarantee</b>Not happy in your first year? Get 100% of your money back.</span></div>' +
-          '<a class="hy-no" id="hy-no" href="#">No thanks, continue to checkout</a>' +
-          '<p class="hy-fine">Year-one savings: $477 on membership ($1,188 at $99/mo vs. 9 months at $79) plus $2,500 off the website. Offer for new TWA members who sign up today. Herd Yard Sites is provided by Herd Yard.</p></div></div>' +
+          '<div class="hy-kicker">Exclusive TWA offer</div>' +
+          '<h2 id="hy-title">Your ranch deserves a <em>bigger market.</em></h2>' +
+          '<p class="hy-lead">Sell your cattle, beef and genetics with Herd Yard.</p>' +
+          '<div class="hy-deal"><div class="hy-free-big">3 months free</div><div class="hy-then"><s>$99/mo</s> <b>$79/mo</b> thereafter.</div><div class="hy-save">Save $477 in your first year.</div></div>' +
+          '<a class="hy-yes" id="hy-yes" href="#">Activate My Membership <span aria-hidden="true">→</span></a>' +
+          '<p class="hy-guar"><span aria-hidden="true">✓</span> 100% first-year money-back guarantee. Terms apply.</p>' +
+          '<a class="hy-no" id="hy-no" href="#">No thanks, continue to checkout</a></div>' +
+        '<div class="hy-web"><div class="hy-laptop" aria-hidden="true"><div class="hy-screen"><img src="assets/herdyard-site-example.webp" alt="" loading="lazy"></div><div class="hy-base"></div></div>' +
+          '<span class="hy-example">Example ranch website</span>' +
+          '<h3>Need a website for your ranch?</h3><p>Unlock exclusive member pricing on a custom website with your Herd Yard store built in.</p>' +
+          '<label class="hy-check"><input type="checkbox" id="hy-web"> <span>I\'m interested in learning more.</span></label></div></div>' +
       '</section></div></div></div>';
     document.body.appendChild(ov);
     ov.querySelector('.tj-x').addEventListener('click', close);
@@ -112,6 +110,7 @@
   function open(m) {
     if (!ov) build();
     mode = /^(join|return|renew)$/.test(m || '') ? m : '';
+    var w = ov.querySelector('#hy-web'); if (w) w.checked = false;
     slide(1); lastFocus = document.activeElement; ov.hidden = false; document.body.classList.add('tj-open');
     requestAnimationFrame(function () { ov.classList.add('on'); }); ov.querySelector('.tj-x').focus();
   }

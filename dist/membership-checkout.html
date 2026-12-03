@@ -60,7 +60,7 @@
       <aside class="card summary" aria-label="Order summary"><div class="eyebrow">Review</div><h2 id="sum-title">Enrollment summary</h2>
         <div class="sum-row"><span id="sum-plan-label">TWA membership</span><strong id="sum-plan">$150</strong></div>
         <div class="sum-row" id="sum-lock-row"><span>Price lock</span><strong id="sum-lock"></strong></div>
-        <div class="sum-row"><span>Herd Yard</span><strong id="hy-price">3 months included</strong></div><div class="sum-row sum-site" id="sum-site-row" hidden><span>Herd Yard Sites website<small><s>$5,000</s> half off · 100% money-back guarantee, first year · <a href="#" id="site-remove">Remove</a></small></span><strong>$2,500</strong></div>
+        <div class="sum-row"><span>Herd Yard</span><strong id="hy-price">3 months included</strong></div><div class="sum-row sum-site" id="sum-site-row" hidden><span>Herd Yard website<small>Interested in member pricing · Herd Yard will follow up after registration · <a href="#" id="site-remove">Remove</a></small></span><strong>No charge</strong></div>
         <div class="sum-row sum-total"><span>Due today</span><strong id="today-price">$150</strong></div>
         <div class="save-box" id="save-box" hidden><small>Your member savings</small><b id="save-total">$0</b><span id="save-sub">estimated per year from Industry Partners</span><p id="save-msg"></p></div>
         <div class="sum-hy" id="hy-summary"><strong>Herd Yard marketplace access</strong>Share eligible cattle, beef, and genetics listings to the TWA classifieds when your Herd Yard membership is active.</div>
@@ -76,7 +76,11 @@
   const PLAN_INFO={preferred:'Voting privileges, member-only resources and member benefits.','preferred-plus':'Everything in Preferred, plus an Australian Wagyu Association membership.',lifetime:'Voting privileges, member-only resources and member benefits, for life.'};
   let plan=PR.PLANS[params.get('plan')]?params.get('plan'):'preferred',years=1,mode=['join','return','renew'].includes(params.get('mode'))?params.get('mode'):'join';
   const before=PR.beforeIncrease(),deadline=PR.PRICE_CHANGE;
-  if(params.get('hysite')==='1'){$('sum-site-row').hidden=false;$('site-remove').addEventListener('click',e=>{e.preventDefault();$('sum-site-row').hidden=true;params.delete('hysite');history.replaceState(null,'','?'+params.toString())})}
+  // Herd Yard pop-up choices: hy=1 activate / hy=0 no thanks; hyweb=1 website interest (no purchase, follow-up only)
+  if(params.get('hy')==='0')$('hy-toggle').checked=false;
+  if(params.get('hy')==='1')$('hy-toggle').checked=true;
+  let webInterest=params.get('hyweb')==='1';
+  if(webInterest){$('sum-site-row').hidden=false;$('site-remove').addEventListener('click',e=>{e.preventDefault();webInterest=false;$('sum-site-row').hidden=true;params.delete('hyweb');try{localStorage.setItem('twa-hy-web-interest','0')}catch(_){}history.replaceState(null,'','?'+params.toString())})}
   const deadlineText=deadline.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'America/Chicago'});
   const raises=k=>PR.PLANS[k].after>PR.PLANS[k].before;
 
@@ -126,7 +130,7 @@
   if(params.get('email'))$('lk-email').value=params.get('email');
   document.querySelectorAll('input[name="mode"]').forEach(r=>r.addEventListener('change',()=>{mode=r.value;update()}));
   $('hy-toggle').addEventListener('change',update);document.querySelectorAll('input[name="billing"]').forEach(r=>r.addEventListener('change',update));
-  $('continue').addEventListener('click',()=>{$('status').textContent='This checkout is a preview. Payment for '+money(PR.planPrice(plan,years))+' will be taken through Stripe once it is connected. Nothing was charged.'});
+  $('continue').addEventListener('click',()=>{$('status').textContent='This checkout is a preview. Payment for '+money(PR.planPrice(plan,years))+' will be taken through Stripe once it is connected. Nothing was charged.'+(webInterest?' Your interest in a Herd Yard website is noted, and Herd Yard will follow up after registration.':'')});
   window.addEventListener('twa-partners-changed',update);
   update();
 })();
