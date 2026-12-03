@@ -210,7 +210,7 @@
   function banner() {
     if (document.getElementById('twa-test-bar')) return;
     var b = document.createElement('div'); b.id = 'twa-test-bar';
-    b.innerHTML = '<b>TEST MODE</b><span>Sample data · no logins · nothing is saved or charged</span><a href="test.html">All test links</a><a href="?test=reset">Reset data</a>';
+    b.innerHTML = '<b>TEST MODE</b><span>Sample data · no logins · nothing is saved or charged</span><a href="/test.html">All test links</a><a href="?test=reset">Reset data</a>';
     var st = document.createElement('style');
     st.textContent = '#twa-test-bar{position:fixed;left:12px;bottom:12px;z-index:2147483000;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100vw - 24px);padding:8px 12px;border-radius:10px;background:#2e2e2e;color:#fff;font:600 12px "DM Sans",Arial,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.3)}#twa-test-bar b{padding:2px 7px;border-radius:5px;background:#f2c66d;color:#2e2e2e;letter-spacing:.08em}#twa-test-bar span{opacity:.8;font-weight:500}#twa-test-bar a{color:#9fe0bf;text-decoration:underline}@media(max-width:600px){#twa-test-bar span{display:none}}';
     document.head.appendChild(st); document.body.appendChild(b);

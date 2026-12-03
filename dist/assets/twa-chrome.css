@@ -1,0 +1,48 @@
+/* Shared site header + footer (copied from the homepage by scripts/apply-chrome.py). */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=DM+Serif+Display&display=swap');
+.twh,.twh *,.twf,.twf *{box-sizing:border-box}
+.twh-top{display:block;height:31px;line-height:31px;padding:0 16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#071944;color:rgba(255,253,248,.8);font:700 10px/31px 'DM Sans',Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;text-align:center}
+.twh-top span{color:#c8384f}
+header.twh{position:sticky;top:0;z-index:900;display:block;margin:0;padding:0;background:rgba(7,25,68,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.12);box-shadow:0 8px 24px rgba(7,25,68,.08);font-family:'DM Sans',Arial,sans-serif}
+.twh-nav{display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:1180px;height:84px;margin:0 auto;padding:0 28px;background:none}
+.twh-brand{display:flex;align-items:center;gap:13px;text-decoration:none;color:#fff;min-width:0}
+.twh-mark{flex:none;display:grid;place-items:center;width:70px;height:59px;overflow:hidden;background:#fff;border:1px solid rgba(255,255,255,.55);border-radius:11px;box-shadow:0 5px 18px rgba(0,0,0,.12)}
+.twh-mark img{display:block;width:100%;height:100%;max-width:none;object-fit:contain;margin:0;padding:0;border:0;background:none;border-radius:0}
+.twh-name{display:block;line-height:1.13}
+.twh-name strong{display:block;color:#fff;font:700 16px/1.13 Georgia,'Times New Roman',serif;letter-spacing:.02em;text-transform:none}
+.twh-name small{display:block;margin-top:5px;color:rgba(255,255,255,.68);font:400 9px 'DM Sans',Arial,sans-serif;letter-spacing:.17em;text-transform:uppercase}
+.twh-links{display:none}
+.twh-actions{display:flex;align-items:center;gap:10px}
+.twh-login{padding:10px 12px;color:rgba(255,255,255,.9);font:700 12px 'DM Sans',Arial,sans-serif;text-decoration:none;letter-spacing:normal;text-transform:none;background:none;border:0}
+.twh-login:hover{color:#fff}
+.twh-btn{display:inline-flex;align-items:center;gap:8px;padding:14px 23px;border:0;border-radius:999px;background:#af102c;color:#fff!important;font:800 11px 'DM Sans',Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;box-shadow:0 10px 22px rgba(175,16,44,.28);transition:background .2s,transform .2s}
+.twh-btn:hover{background:#8f0c23;transform:translateY(-1px)}
+.twh-toggle{display:none;padding:6px;border:0;background:none;color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.twh-panel{display:none;padding:5px 22px 18px;background:#071944;border-top:1px solid rgba(255,255,255,.12)}
+.twh-panel.open{display:grid}
+.twh-panel a{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.15);color:#f3f5f3;font:800 12px 'DM Sans',Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none}
+.twh-panel .twh-btn{justify-content:center;margin-top:14px;border:0;padding:14px 23px}
+@media(max-width:980px){.twh-actions .twh-login,.twh-actions .twh-btn{display:none}.twh-toggle{display:block}.twh-nav{height:74px;padding:0 18px}.twh-mark{width:57px;height:49px}.twh-name strong{font-size:14px}.twh-name small{font-size:8px}}
+@media(max-width:420px){.twh-top{font-size:8.5px;letter-spacing:.14em}}
+
+footer.twf{display:block;margin:0;position:relative;padding:48px 28px 22px;background:#071944;color:#dfe4ec;font:400 12px/1.6 'DM Sans',Arial,sans-serif;text-align:left;border:0}
+footer.twf:before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#af102c 50%,#c4a66d 50%)}
+.twf-main{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:50px;max-width:1180px;margin:0 auto;padding:0 0 35px}
+.twf-brand{display:flex;align-items:center;gap:13px}
+.twf-brand strong{display:block;color:#fff;font:400 18px/1.15 Georgia,'Times New Roman',serif}
+.twf-brand small{display:block;margin-top:6px;color:rgba(255,255,255,.68);font-size:9px;letter-spacing:.17em;text-transform:uppercase}
+.twf .twh-mark{width:60px;height:50px}
+.twf-copy{max-width:320px;margin:18px 0 0;color:#b9c0cd;font-size:12px;line-height:1.75}
+.twf-social{display:flex;gap:10px;margin-top:16px}
+.twf-soc{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;transition:background .2s,color .2s}
+.twf-soc:hover{background:#fff;color:#071944}.twf-soc svg{width:17px;height:17px;fill:currentColor}
+.twf h4{margin:10px 0 18px;padding:0;color:#e3c887;font:700 10px 'DM Sans',Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;border:0}
+.twf-links{display:grid;gap:11px}
+.twf-links a{display:block;padding:0;color:#dfe4ec;font-size:12px;text-decoration:none}
+.twf-links a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.twf-bottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:1180px;margin:0 auto;padding-top:20px;border-top:1px solid rgba(255,255,255,.12);color:#b9c0cd;font-size:10px}
+@media(max-width:980px){.twf-main{grid-template-columns:1fr 1fr;gap:34px}.twf-main>div:first-child{grid-column:1/-1}}
+@media(max-width:560px){footer.twf{padding:44px 20px 22px}.twf-main{grid-template-columns:1fr}}
+/* sticky sub-bars on content pages sit under the header */
+.chips,.bbar{top:84px!important}@media(max-width:980px){.chips,.bbar{top:74px!important}}
+.mz-toc{top:104px!important}

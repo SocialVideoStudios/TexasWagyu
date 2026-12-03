@@ -80,14 +80,21 @@ footer{background:var(--navy2)}.footer-inner small{color:rgba(255,255,255,.68)}.
 
 </style>
 <!-- Stops the host from adding a second Herd Yard store to pages without the marketplace --><script type="text/plain" data-twa-store-guard src="https://herdyard.com/embed/cart.js#not-on-this-page"></script>
-</head>
-<body>
-<div class="topline"><a href="index.html">Texas Wagyu Association · Connect · Promote · Grow</a></div>
-<header class="header"><nav class="nav" aria-label="Main navigation">
-<a class="brand" href="index.html" aria-label="Texas Wagyu Association home"><span class="brand-mark"><img src="assets/twa-texas-logo.png" alt=""></span><span class="brand-name"><strong>Texas Wagyu<br>Association</strong><small>Connect · Promote · Grow</small></span></a>
-<div class="navlinks"><a href="index.html#about">About TWA</a><a href="index.html#benefits">Member benefits</a><a href="index.html#events">Events</a><a href="member-directory.html">Member directory</a></div><a class="join" data-join href="membership-checkout.html">Join TWA&nbsp; ›</a>
-</nav></header>
-<main>
+<link rel="stylesheet" href="/assets/twa-chrome.css?v=1"></head>
+<body><!--twa-header--><div class="twh-top"><span>Texas Wagyu Association</span> &nbsp;•&nbsp; Raising Wagyu excellence since 2009</div><header class="twh">
+    <nav class="twh-nav" aria-label="Main navigation">
+      <a class="twh-brand" href="/index.html" aria-label="Texas Wagyu Association home">
+        <span class="twh-mark"><img src="/assets/twa-texas-logo.png" alt="Texas outline with a Wagyu bull"></span>
+        <span class="twh-name"><strong>Texas Wagyu<br>Association</strong><small>Connect · Promote · Grow</small></span>
+      </a>
+      <div class="twh-links">
+        <a href="/index.html#about">About TWA</a><a href="/index.html#benefits">Member benefits</a><a href="/events.html">Events</a><a href="/index.html#learn">Learn</a>
+      </div>
+      <div class="twh-actions"><a class="twh-login" href="/member-login.html" data-login>Log in</a><a class="twh-btn" data-join href="/membership-checkout.html">Join TWA <span aria-hidden="true">&gt;</span></a></div>
+      <button class="twh-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="twh-menu">☰</button>
+    </nav>
+    <div class="twh-panel" id="twh-menu"><a href="/index.html#about">About TWA</a><a href="/index.html#benefits">Member benefits</a><a href="/events.html">Events</a><a href="/index.html#learn">Learn</a><a href="/member-directory.html">Member directory</a><a href="/member-login.html" data-login>Log in</a><a class="twh-btn" data-join href="/membership-checkout.html">Join TWA&nbsp; &gt;</a></div>
+  </header><script>(function(){var t=document.querySelector(".twh-toggle"),p=document.getElementById("twh-menu");if(!t||!p)return;t.addEventListener("click",function(){var o=p.classList.toggle("open");t.setAttribute("aria-expanded",String(o));t.textContent=o?"\u2715":"\u2630"});p.addEventListener("click",function(e){if(e.target.closest("a")){p.classList.remove("open");t.setAttribute("aria-expanded","false");t.textContent="\u2630"}})})();</script><!--/twa-header--><main>
 <section class="hero"><div class="hero-inner"><div class="eyebrow">02 / Promote</div><h1>Browse the classifieds.</h1><p>Explore sample listings for Wagyu cattle, beef, and genetics. Each card is a visual example of how producer offers could appear.</p><div class="demo-note"><b>Sample page</b><span>These example listings are illustrative and are not active offers.</span></div></div></section>
 <div class="page">
 <nav class="jump-nav" aria-label="Classified categories"><a href="#cattle">Cattle</a><a href="#beef">Beef</a><a href="#genetics">Genetics</a></nav>
@@ -99,12 +106,12 @@ footer{background:var(--navy2)}.footer-inner small{color:rgba(255,255,255,.68)}.
 <p class="bottom-note"><strong>Sample listings only.</strong> Prices, quantities, producers, and locations on this page are illustrative. The cards and controls are visual examples and do not accept inquiries, payments, favorites, or purchases.</p>
 </div>
 </main>
-<footer><div class="footer-inner"><small>© 2026 Texas Wagyu Association · Raising Wagyu excellence since 2009.</small><div class="footer-links"><a href="index.html">Home</a><a href="member-directory.html">Member directory</a><a href="index.html#contact">Contact TWA</a></div></div></footer>
+
 
 <style>
 .genetics-art>img.dna-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .genetics-art:before{z-index:1;pointer-events:none}.genetics-art:after{z-index:1;pointer-events:none}.genetics-art .sample-label,.genetics-art .twa-badge,.genetics-art .genetics-caption{z-index:3}
-</style>
+</style><!--twa-footer--><footer class="twf"><div class="twf-main"><div><div class="twf-brand"><span class="twh-mark"><img src="/assets/twa-texas-logo.png" alt=""></span><span><strong>Texas Wagyu Association</strong><small>Connect · Promote · Grow</small></span></div><p class="twf-copy">A community for Wagyu producers and the people who help the breed thrive.</p><div class="twf-social"><a class="twf-soc" href="https://www.facebook.com/texaswagyuassociation" target="_blank" rel="noopener" aria-label="TWA on Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v9h4v-9h3l.5-4h-3.5V8.9c0-.6.4-.9 1-.9z"/></svg></a><a class="twf-soc" href="https://www.instagram.com/texaswagyu/" target="_blank" rel="noopener" aria-label="TWA on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.3A4.7 4.7 0 1 0 12 16.7 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM12 2.2c-2.7 0-3 0-4 .1-3.6.2-5.6 2.1-5.8 5.8-.1 1-.1 1.3-.1 4s0 3 .1 4c.2 3.6 2.2 5.6 5.8 5.8 1 .1 1.3.1 4 .1s3 0 4-.1c3.6-.2 5.6-2.2 5.8-5.8.1-1 .1-1.3.1-4s0-3-.1-4c-.2-3.6-2.2-5.6-5.8-5.8-1-.1-1.3-.1-4-.1zm0 1.8c2.6 0 2.9 0 4 .1 2.6.1 3.8 1.4 3.9 3.9.1 1 .1 1.3.1 4s0 2.9-.1 4c-.1 2.5-1.3 3.8-3.9 3.9-1 .1-1.4.1-4 .1s-2.9 0-4-.1c-2.6-.1-3.8-1.4-3.9-3.9-.1-1-.1-1.4-.1-4s0-2.9.1-4C4.2 5.4 5.4 4.2 8 4.1c1-.1 1.4-.1 4-.1z"/></svg></a><a class="twf-soc" href="https://x.com/TexasWagyu" target="_blank" rel="noopener" aria-label="TWA on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.8 8 10.2h-6.3l-4.9-6.4L5.3 21H2.2l7.3-8.3L1.8 3h6.4l4.4 5.9L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg></a></div></div><div><h4>Explore</h4><div class="twf-links"><a href="/events.html">Events</a><a href="/index.html#learn">Education &amp; resources</a></div></div><div><h4>Membership</h4><div class="twf-links"><a href="/benefits-of-membership.html">Benefits of membership</a><a href="/association-bylaws.html">Association bylaws</a><a href="/membership-rules.html">Membership rules</a><a href="/board-of-directors.html">Board of directors</a></div></div><div><h4>Community</h4><div class="twf-links"><a href="/featured-ranches.html">Featured ranches</a><a href="/featured-vendors.html">Featured vendors</a><a href="/blog.html">TWA blog</a><a href="/newsletters.html">Newsletters</a></div></div><div><h4>Get connected</h4><div class="twf-links"><a href="/member-login.html" data-login>Member login</a><a href="/member-directory.html">Member directory</a><a href="/admin-login.html" data-login="admin">Admin login</a><a href="/index.html#contact">Contact TWA</a></div></div></div><div class="twf-bottom"><span>© 2026 Texas Wagyu Association</span><span>Raising Wagyu excellence since 2009.</span></div></footer><!--/twa-footer-->
 <script>
 const sampleListings={
  cattle:[
@@ -160,4 +167,4 @@ for(const type of ['cattle','beef','genetics']){document.getElementById(`${type}
 </script>
 
 <script src="assets/twa-join.js?v=20261203c" defer></script>
-</body></html>
+<script src="/assets/twa-login.js?v=4" defer></script><script src="assets/twa-benefits.js?v=20261203b"></script></body></html>

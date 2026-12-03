@@ -30,14 +30,14 @@
   ov.innerHTML =
     '<div class="tl-box" role="dialog" aria-modal="true" aria-labelledby="tl-title">' +
     '<button class="tl-x" type="button" aria-label="Close">×</button>' +
-    '<div class="tl-brand"><img src="assets/twa-texas-logo.png" alt=""><div><b id="tl-title">Welcome back</b><small>Texas Wagyu Association</small></div></div>' +
+    '<div class="tl-brand"><img src="/assets/twa-texas-logo.png" alt=""><div><b id="tl-title">Welcome back</b><small>Texas Wagyu Association</small></div></div>' +
     '<div class="tl-seg" role="tablist" aria-label="Sign in as"><i aria-hidden="true"></i><button type="button" role="tab" data-who="member" class="on" aria-selected="true">Member</button><button type="button" role="tab" data-who="admin" aria-selected="false">Admin</button></div>' +
     '<p class="tl-note">Staff sign-in for the TWA admin workspace.</p>' +
     '<form novalidate><div class="tl-f"><label for="tl-email">Email</label><input id="tl-email" type="email" autocomplete="username" placeholder="you@example.com" required></div>' +
     '<div class="tl-f"><label for="tl-pw">Password</label><div class="tl-pw"><input id="tl-pw" type="password" autocomplete="current-password" placeholder="Your password" required><button type="button" aria-label="Show password">Show</button></div></div>' +
     '<p class="tl-err" role="alert"></p><button class="tl-go" type="submit">Log in as member</button></form>' +
-    '<p class="tl-help" data-for="member">First time here or forgot your password? <a href="member-login.html">Use your invitation link</a>.<br>Not a member yet? <a href="membership-checkout.html" data-join>Join the TWA</a></p>' +
-    '<p class="tl-help" data-for="admin" hidden>Staff accounts are invitation only. <a href="admin-login.html">Staff sign-in page</a></p>' +
+    '<p class="tl-help" data-for="member">First time here or forgot your password? <a href="/member-login.html">Use your invitation link</a>.<br>Not a member yet? <a href="/membership-checkout.html" data-join>Join the TWA</a></p>' +
+    '<p class="tl-help" data-for="admin" hidden>Staff accounts are invitation only. <a href="/admin-login.html">Staff sign-in page</a></p>' +
     '</div>';
   document.body.appendChild(ov);
 
@@ -53,13 +53,18 @@
     go.textContent = w === 'admin' ? 'Log in as admin' : 'Log in as member';
     err.textContent = '';
   }
-  function open(w) {
+  var required = false; // true on pages that need you signed in: closing goes home
+  function open(w, opts) {
+    required = !!(opts && opts.required);
+    if (document.body.style.visibility === 'hidden') document.body.style.visibility = 'visible';
+    var tx = ov.querySelector('.tl-x'); if (tx) tx.setAttribute('aria-label', required ? 'Close and go to the TWA homepage' : 'Close');
     lastFocus = document.activeElement; setWho(w || 'member');
     ov.classList.add('open'); ov.setAttribute('aria-hidden', 'false'); document.documentElement.style.overflow = 'hidden';
     setTimeout(function () { email.focus(); }, 60);
   }
   function close() {
     ov.classList.remove('open'); ov.setAttribute('aria-hidden', 'true'); document.documentElement.style.overflow = '';
+    if (required) { location.href = '/index.html'; return; }
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
   seg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setWho(b.dataset.who); });
@@ -78,7 +83,7 @@
     var url = who === 'admin' ? '/api/admin/login' : '/api/member/login';
     fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: em, password: p }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.'); }); })
-      .then(function () { go.textContent = 'Signed in ✓'; location.href = who === 'admin' ? 'admin-dashboard.html' : 'member-dashboard.html'; })
+      .then(function () { go.textContent = 'Signed in ✓'; location.reload(); })
       .catch(function (x) { err.textContent = x.message; go.disabled = false; go.textContent = who === 'admin' ? 'Log in as admin' : 'Log in as member'; });
   });
 
@@ -86,31 +91,57 @@
   var signedIn = { member: false, admin: false };
   function headerLinks() { return [].slice.call(document.querySelectorAll('[data-login]')).filter(function (a) { return !a.closest('footer'); }); }
   function check(kind) { return fetch('/api/' + kind + '/me', { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { signedIn[kind] = r.ok; }).catch(function () {}); }
-  Promise.all([check('member'), check('admin')]).then(function () {
+  var ready = Promise.all([check('member'), check('admin')]).then(function () {
+    // Old ?login= links (from earlier sign-outs): open the pop-up here.
+    var want = new URLSearchParams(location.search).get('login');
+    if (want) {
+      var u = new URL(location.href); u.searchParams.delete('login'); history.replaceState(null, '', u.pathname + u.search + u.hash);
+      if (!(want === 'admin' ? signedIn.admin : signedIn.member)) { open(want === 'admin' ? 'admin' : 'member'); return; }
+    }
     if (!signedIn.member && !signedIn.admin) return;
     headerLinks().forEach(function (a) {
       a.textContent = 'Log out'; a.setAttribute('data-logout', ''); a.setAttribute('href', '#');
-      if (a.classList.contains('nav-login') && !document.querySelector('.nav-account')) {
-        var acct = document.createElement('a'); acct.className = a.className.replace('nav-login', 'nav-login nav-account');
-        acct.href = signedIn.member ? 'member-dashboard.html' : 'admin-dashboard.html'; acct.textContent = 'My account';
+      if ((a.classList.contains('nav-login') || a.classList.contains('twh-login')) && !document.querySelector('.nav-account')) {
+        var acct = document.createElement('a'); acct.className = a.className + ' nav-account';
+        acct.removeAttribute('data-login');
+        acct.href = signedIn.member ? '/member-dashboard.html' : '/admin-dashboard.html'; acct.textContent = 'My account';
         acct.style.marginRight = '18px'; a.parentNode.insertBefore(acct, a);
       }
     });
   });
-  function logout(a) {
-    a.textContent = 'Logging out…';
-    var jobs = [];
-    if (signedIn.member) jobs.push(fetch('/api/member/logout', { method: 'POST' }));
-    if (signedIn.admin) jobs.push(fetch('/api/admin/logout', { method: 'POST' }));
-    Promise.all(jobs).catch(function () {}).then(function () { location.reload(); });
+  var PROTECTED = /(member-dashboard|admin-dashboard|member-advertise|member-events-sales)\.html$/.test(location.pathname);
+  function logout(a, kindHint) {
+    if (a) a.textContent = 'Logging out…';
+    ready.then(function () {
+      var jobs = [];
+      if (signedIn.member || kindHint === 'member') jobs.push(fetch('/api/member/logout', { method: 'POST' }).catch(function () {}));
+      if (signedIn.admin || kindHint === 'admin') jobs.push(fetch('/api/admin/logout', { method: 'POST' }).catch(function () {}));
+      var kind = kindHint || (signedIn.admin && !signedIn.member ? 'admin' : 'member');
+      return Promise.all(jobs).then(function () {
+        signedIn = { member: false, admin: false };
+        // Back to "Log in" in the header, then show the pop-up right here.
+        document.querySelectorAll('.nav-account').forEach(function (x) { x.remove(); });
+        document.querySelectorAll('[data-logout]').forEach(function (x) { if (x.hasAttribute('data-login')) { x.removeAttribute('data-logout'); x.textContent = x.closest('footer') ? x.textContent : 'Log in'; x.setAttribute('href', '/member-login.html'); } });
+        open(kind, { required: PROTECTED });
+      });
+    });
   }
+  window.TWALogin = { open: open, logout: logout };
 
+  // Every sign-in / sign-out control on the site opens the pop-up over the current page.
+  var SIGNIN = /(^|\/)(member-login|admin-login)\.html(\?|#|$)/;
   document.addEventListener('click', function (e) {
-    var out = e.target.closest('[data-logout]');
-    if (out) { e.preventDefault(); logout(out); return; }
-    var a = e.target.closest('[data-login]'); if (!a) return;
-    e.preventDefault();
-    var panel = document.querySelector('.mobile-panel.open'); if (panel) { var t = document.querySelector('.menu-toggle'); if (t) t.click(); }
-    open(a.getAttribute('data-login') === 'admin' ? 'admin' : 'member');
-  });
+    if (e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    var out = e.target.closest('[data-logout], #sign-out, #signout, a[href*="logout"]');
+    if (out) { e.preventDefault(); e.stopImmediatePropagation(); logout(out, out.id === 'sign-out' ? 'admin' : out.id === 'signout' ? 'member' : ''); return; }
+    var a = e.target.closest('[data-login], a[href]');
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    var isLogin = a.hasAttribute('data-login') || SIGNIN.test(href);
+    if (!isLogin || /\?invite=|[?&]token=|[?&]reset=/.test(href)) return;   // invite and reset links still go to their page
+    e.preventDefault(); e.stopImmediatePropagation();
+    var panel = document.querySelector('.mobile-panel.open, .twh-panel.open'); if (panel) { var t = document.querySelector('.menu-toggle, .twh-toggle'); if (t) t.click(); }
+    var tj = document.querySelector('.tj-ov.open, .tj-overlay.open'); if (tj) { var x = tj.querySelector('.tj-x, [aria-label="Close"]'); if (x) x.click(); }
+    open(a.getAttribute('data-login') === 'admin' || /admin-login/.test(href) ? 'admin' : 'member');
+  }, true);
 })();
