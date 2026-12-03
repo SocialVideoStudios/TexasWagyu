@@ -143,6 +143,12 @@
       $('co-hyok').hidden = !hyOn;
       $('co-awa').hidden = chosen !== 'preferred-plus';
       $('co-form').hidden = true; $('co-sum').hidden = true; ov.querySelector('.co-back').hidden = true; $('co-done').hidden = false; $('co-close').focus();
+      (function () { // celebrate in TWA colors
+        var C = ['#09225a', '#af102c', '#c4a66d', '#e0c27f', '#ffffff', '#5a7bbf'];
+        function go() { if (window.TWAConfetti) window.TWAConfetti(C); }
+        if (window.TWAConfetti) go();
+        else { var sc = document.createElement('script'); sc.src = 'assets/twa-event-next.js?v=20261203e'; sc.onload = go; document.head.appendChild(sc); }
+      })();
     });
     ov.querySelector('.co-back').addEventListener('click', function () { slide(2); });
   }
