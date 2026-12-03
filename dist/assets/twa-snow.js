@@ -97,19 +97,19 @@
   var css = document.createElement('style');
   css.textContent =
     '.topline{position:relative}' +
-    '.snow-tog{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:7px;height:22px;padding:0 4px 0 9px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.06);color:rgba(255,253,248,.85);font:700 9px "DM Sans",Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;line-height:1}' +
-    '.snow-tog:hover{background:rgba(255,255,255,.12)}.topline .snow-tog span{color:rgba(255,253,248,.88)!important}' +
+    '.snow-tog{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:7px;height:22px;padding:0;border:0;border-radius:999px;background:none;color:rgba(255,253,248,.85);font:700 9px "DM Sans",Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;line-height:1}' +
+    '.snow-tog:hover{opacity:.85}.topline .snow-tog span{color:rgba(255,253,248,.88)!important}' +
     '.snow-tog i{position:relative;display:block;width:26px;height:14px;border-radius:999px;background:rgba(255,255,255,.25);transition:background .25s}' +
     '.snow-tog i:after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:#fff;transition:transform .25s}' +
     '.snow-tog[aria-checked="true"] i{background:#c4a66d}.snow-tog[aria-checked="true"] i:after{transform:translateX(12px)}' +
     '.snow-tog:focus-visible{outline:2px solid #e4c16f;outline-offset:2px}' +
-    '@media(max-width:640px){.snow-tog .snow-lbl{display:none}.snow-tog{right:8px;padding-left:6px}.topline{padding-right:64px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}}';
+    '@media(max-width:640px){.snow-tog .snow-lbl{display:none}.snow-tog{right:10px}.topline{padding-right:52px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}}';
   document.head.appendChild(css);
 
   var strip = document.querySelector('.topline');
   var btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'snow-tog'; btn.setAttribute('role', 'switch');
-  btn.innerHTML = '<span aria-hidden="true">❄</span><span class="snow-lbl">Snow</span><i aria-hidden="true"></i>';
+  btn.innerHTML = '<i aria-hidden="true"></i>';
   function sync() {
     var isOn = !!snow;
     document.documentElement.classList.toggle('twa-xmas-off', !wanted());
