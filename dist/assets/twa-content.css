@@ -84,3 +84,10 @@
 @media(max-width:960px){.feat-issue{grid-template-columns:1fr;gap:30px}.fi-cv{max-width:360px}.rack-g{grid-template-columns:repeat(3,1fr)}.sub{grid-template-columns:1fr}}
 @media(max-width:600px){.rack-g{grid-template-columns:1fr 1fr;gap:24px 14px}.sub form{grid-template-columns:1fr}.mag-top b{font-size:26px}.mag-bot b{font-size:16px}.mag-bot em{display:none}}
 @media(prefers-reduced-motion:reduce){.tl-item{opacity:1;transform:none;transition:none}}
+/* refinements */
+.mz-t h4,.mz-lede h4{margin:14px 0 6px;color:var(--navy);font:400 20px/1.25 var(--serif)}.mz-t ul,.mz-lede ul{margin:0 0 10px;padding-left:20px}
+.mz-story:not(.wide) .mz-img img{aspect-ratio:16/10}.mz-story.wide .mz-t{font-size:16px}
+.mz-ad a,.mz-ad img{display:block}.mz-ad img{max-width:100%;margin:0 auto}
+.mag-bot small{display:block;margin-bottom:4px}.mag-bot em{display:block;font:400 17px/1.2 var(--serif);color:#fff}.mag.big .mag-bot em{font-size:24px}
+.tl-img.noimg{display:none}.tl-start{display:block;margin-bottom:8px;color:var(--gold);font-style:normal;font-size:18px}
+.mz-cover-img img{object-fit:cover}.mz-cover{border-bottom:0}
