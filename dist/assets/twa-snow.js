@@ -112,9 +112,10 @@
   btn.innerHTML = '<span aria-hidden="true">❄</span><span class="snow-lbl">Snow</span><i aria-hidden="true"></i>';
   function sync() {
     var isOn = !!snow;
+    document.documentElement.classList.toggle('twa-xmas-off', !wanted());
     btn.setAttribute('aria-checked', String(isOn));
-    btn.setAttribute('aria-label', isOn ? 'Turn snowfall off' : 'Turn snowfall on');
-    btn.title = (reduce && reduce.matches) ? 'Snowfall is off because your device is set to reduce motion' : (isOn ? 'Turn snow off' : 'Turn snow on');
+    btn.setAttribute('aria-label', isOn ? 'Turn holiday effects off' : 'Turn holiday effects on');
+    btn.title = (reduce && reduce.matches) ? 'Snowfall is off because your device is set to reduce motion' : (isOn ? 'Turn off snow, sleigh and Santa hat' : 'Turn on snow, sleigh and Santa hat');
   }
   btn.addEventListener('click', function () {
     if (snow) { off(); try { localStorage.setItem(KEY, 'off'); } catch (e) {} }

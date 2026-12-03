@@ -83,7 +83,7 @@
   }
 
   function fly() {
-    if (flying) return;
+    if (flying || !allowed()) return;
     flying = true;
     var W = window.innerWidth, H = window.innerHeight;
     var small = W < 820;
@@ -172,7 +172,7 @@
       flying = false;
       schedule(100000 + Math.random() * 40000); // roughly every 2 minutes
     }
-    function abort() { if (!allowed()) finish(); }
+    function abort() { setTimeout(function () { if (!allowed()) finish(); }, 0); }
     document.addEventListener('click', abort, true);
     var cleanup = finish;
     finish = function () { document.removeEventListener('click', abort, true); cleanup(); };
