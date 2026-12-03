@@ -29,7 +29,7 @@
 .bens{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}.bens li{display:grid;grid-template-columns:38px minmax(0,1fr) auto auto 22px;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid #f0ede6}.bens li:first-child{border-top:0}.ben-logo{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;color:var(--navy);font:700 12px var(--serif);background:#fff}.ben-logo img{width:100%;height:100%;object-fit:contain;padding:3px}.ben-main strong{display:block;font-size:13px;color:var(--navy);line-height:1.2}.ben-main small{color:var(--muted);font-size:11px}.ben-deal{padding:4px 8px;border-radius:6px;background:var(--red);color:#fff;font-size:11px;font-weight:800;white-space:nowrap}.ben-save{color:#11693d;font-weight:800;font-size:12px;white-space:nowrap}.ben-check{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:#e6f2e6;color:#256b33;font-size:12px;font-weight:800}.ben-total{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:10px;padding:12px 14px;border-radius:9px;background:#eef7ef;color:#256b33;font-size:12px}.ben-total b{font:24px/1 var(--serif);color:#11693d}.ben-total small{width:100%;color:#3f7a4b}.ben-more{display:inline-block;margin-top:9px;color:var(--navy);font-size:12px;font-weight:700}
 .save-box{margin-top:16px;padding:14px;border-radius:9px;background:#eef7ef;border:1px solid #d2e8d6}.save-box small{display:block;color:#3f7a4b;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}.save-box b{display:block;font:28px/1.1 var(--serif);color:#11693d}.save-box span{color:#3f7a4b;font-size:11px}.save-box p{margin:8px 0 0;font-size:12px;color:var(--ink)}.save-box p b{display:inline;font:800 12px var(--sans);color:#11693d}.terms-note{font-size:11px;color:var(--muted);margin:15px 0 0}.sum-row[hidden]{display:none}
 @media(max-width:760px){.seg,.plans,.terms,.two{grid-template-columns:1fr}.step{grid-template-columns:1fr}.step-n{display:none}.price-alert{flex-wrap:wrap}.pa-count{margin-left:0;border:0;padding:0;text-align:left;display:flex;gap:6px;align-items:baseline}.bens li{grid-template-columns:34px minmax(0,1fr) auto;}.ben-save,.ben-check{display:none}}
-</style>
+.sum-site small{display:block;margin-top:3px;color:var(--muted);font-size:11px;font-weight:500}.sum-site strong{text-align:right}.sum-site a{color:inherit}</style>
 </head>
 <body>
   <header class="topbar"><a class="brand" href="index.html"><img src="assets/twa-texas-logo.png" alt=""><span><strong>Texas Wagyu<br>Association</strong><small>Membership enrollment</small></span></a><a class="back" href="index.html#membership">← Back to membership</a></header>
@@ -60,7 +60,7 @@
       <aside class="card summary" aria-label="Order summary"><div class="eyebrow">Review</div><h2 id="sum-title">Enrollment summary</h2>
         <div class="sum-row"><span id="sum-plan-label">TWA membership</span><strong id="sum-plan">$150</strong></div>
         <div class="sum-row" id="sum-lock-row"><span>Price lock</span><strong id="sum-lock"></strong></div>
-        <div class="sum-row"><span>Herd Yard</span><strong id="hy-price">3 months included</strong></div>
+        <div class="sum-row"><span>Herd Yard</span><strong id="hy-price">3 months included</strong></div><div class="sum-row sum-site" id="sum-site-row" hidden><span>Herd Yard Sites website<small><s>$5,000</s> half off today · <a href="#" id="site-remove">Remove</a></small></span><strong>$2,500<small>$150/mo + $150/mo hosting</small></strong></div>
         <div class="sum-row sum-total"><span>Due today</span><strong id="today-price">$150</strong></div>
         <div class="save-box" id="save-box" hidden><small>Your member savings</small><b id="save-total">$0</b><span id="save-sub">estimated per year from Industry Partners</span><p id="save-msg"></p></div>
         <div class="sum-hy" id="hy-summary"><strong>Herd Yard marketplace access</strong>Share eligible cattle, beef, and genetics listings to the TWA classifieds when your Herd Yard membership is active.</div>
@@ -76,6 +76,7 @@
   const PLAN_INFO={preferred:'Voting privileges, member-only resources and member benefits.','preferred-plus':'Everything in Preferred, plus an Australian Wagyu Association membership.',lifetime:'Voting privileges, member-only resources and member benefits, for life.'};
   let plan=PR.PLANS[params.get('plan')]?params.get('plan'):'preferred',years=1,mode=['join','return','renew'].includes(params.get('mode'))?params.get('mode'):'join';
   const before=PR.beforeIncrease(),deadline=PR.PRICE_CHANGE;
+  if(params.get('hysite')==='1'){$('sum-site-row').hidden=false;$('site-remove').addEventListener('click',e=>{e.preventDefault();$('sum-site-row').hidden=true;params.delete('hysite');history.replaceState(null,'','?'+params.toString())})}
   const deadlineText=deadline.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'America/Chicago'});
   const raises=k=>PR.PLANS[k].after>PR.PLANS[k].before;
 
