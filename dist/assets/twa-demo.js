@@ -77,7 +77,7 @@
   try { db = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { db = null; }
   if (!db || !db.members) db = seed();
   function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
-  if (q.get('test') === 'reset') { db = seed(); save(); }
+  if (q.get('test') === 'reset') { db = seed(); save(); try { localStorage.removeItem('twa-test-subs-v1'); } catch (e) {} }
 
   function prof(m) {
     return { id: m.id, status: m.status, name: m.name, company: m.company, address1: m.address1, address2: m.address2, city: m.city, state: m.state, zip: m.zip,
@@ -114,6 +114,39 @@
       if (path === '/api/admin/members') return [200, db.members.map(adminM)];
       if (seg[1] === 'members' && seg[2] && method === 'PATCH') { m = db.members.filter(function (x) { return String(x.id) === seg[2]; })[0];
         if (!m) return [404, { error: 'Member not found' }]; if (body.status) m.status = body.status; save(); return [200, adminM(m)]; }
+      if (path === '/api/admin/subscribers') {
+        var SK = 'twa-test-subs-v1', subs = null;
+        try { subs = JSON.parse(localStorage.getItem(SK) || 'null'); } catch (e) {}
+        if (!subs) {
+          var fn = ['Avery','Blake','Casey','Dana','Emery','Finley','Gray','Harper','Jordan','Kendall','Logan','Morgan','Parker','Quinn','Reese','Riley','Sawyer','Taylor'];
+          var ln = ['Hale','Brooks','Carter','Dalton','Ellis','Foster','Garrett','Hayes','Irwin','Jensen','Keller','Lawson','Mercer','Nolan'];
+          var src = ['Embed Form','Embed Form','Embed Form','List Import from Copy/Pasted File','API','Admin Add','Hosted Signup Form'];
+          var cc = [['US','TX'],['US','TX'],['US','TX'],['US','OK'],['US','CA'],['AU','QLD'],['CA','AB'],['BR','MG'],['ZA','GP'],['US','VA']];
+          var reasons = ['', '', 'Marked as spam', 'Unsubscribed', 'Said they never signed up'];
+          var camps = ['TWA- Monthly Newsletter: September 2026', 'TWA- Monthly Newsletter: June 2026', 'Wagyu Sale & Networking Reception announcement'];
+          subs = [];
+          for (var i = 0; i < 64; i++) {
+            var st = i % 8 === 6 ? 'unsubscribed' : (i % 8 === 7 ? 'cleaned' : 'subscribed'), named = i % 3 !== 2, c = cc[i % cc.length];
+            var d = new Date(Date.UTC(2021 + (i % 6), (i * 5) % 12, 1 + (i * 7) % 27));
+            subs.push({ id: i + 1, email: (named ? (fn[i % fn.length] + '.' + ln[i % ln.length]) : 'rancher' + (100 + i)).toLowerCase() + '@example.com',
+              first_name: named ? fn[i % fn.length] : '', last_name: named ? ln[i % ln.length] : '', status: st,
+              rating: st === 'cleaned' ? 1 : 1 + (i * 3) % 5, source: src[i % src.length], country: c[0], region: c[1], tags: i % 13 === 0 ? '2025' : '',
+              is_member: i % 9 === 0, opted_in_at: d.toISOString(), status_changed_at: st === 'subscribed' ? null : new Date(d.getTime() + 2e10).toISOString(),
+              reason: st === 'unsubscribed' ? reasons[i % reasons.length] : '', campaign: st === 'subscribed' ? '' : camps[i % camps.length], imported_at: new Date().toISOString() });
+          }
+        }
+        if (method === 'POST') {
+          var counts = { subscribed: 0, unsubscribed: 0, cleaned: 0, skipped: 0 }, byEmail = {};
+          subs.forEach(function (x) { byEmail[x.email] = x; });
+          (body.rows || []).forEach(function (r) { var e = String(r.email || '').trim().toLowerCase();
+            if (!/^\S+@\S+\.\S+$/.test(e) || !counts.hasOwnProperty(r.status)) { counts.skipped++; return; }
+            byEmail[e] = Object.assign({ id: e }, r, { email: e, imported_at: new Date().toISOString() }); counts[r.status]++; });
+          subs = Object.keys(byEmail).map(function (k) { return byEmail[k]; });
+          try { localStorage.setItem(SK, JSON.stringify(subs)); } catch (e) {}
+          return [200, { ok: true, counts: counts }];
+        }
+        return [200, { subscribers: subs, importedAt: subs.length ? subs[0].imported_at : null }];
+      }
       if (path === '/api/admin/staff' && method === 'GET') return [200, { me: 1, staff: db.staff.map(function (s) { return Object.assign({}, s, { isMe: s.id === 1 }); }),
         invites: db.invites }];
       if (path === '/api/admin/staff' && method === 'POST') { var inv = { id: db.nextInvite++, email: body.email || 'new@example.com', name: body.name || '', invited_by: 'Test Admin',
