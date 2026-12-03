@@ -14,8 +14,8 @@
     '.mo-head h2{opacity:0;transform:translate3d(0,12px,0);transition:opacity 1.4s cubic-bezier(.25,.6,.3,1) .3s,transform 1.6s cubic-bezier(.25,.6,.3,1) .3s}.mo-head.in h2{opacity:1;transform:none}' +
     '.mo-head .section-intro,.mo-head>p{opacity:0;transition:opacity 1.6s cubic-bezier(.25,.6,.3,1) .6s}.mo-head.in .section-intro,.mo-head.in>p{opacity:1}' +
     '.hero .hero-inner{will-change:transform,opacity}' +
-    '#benefits .mo-card{transition:opacity 2.2s cubic-bezier(.25,.6,.3,1),transform 2.6s cubic-bezier(.25,.6,.3,1),filter 2s cubic-bezier(.25,.6,.3,1);transform:translate3d(0,28px,0) scale(.975)}#benefits .mo-card.in{transform:none}' +
-    '#benefits .mo-head h2{transition:opacity 2s cubic-bezier(.25,.6,.3,1) .35s,transform 2.2s cubic-bezier(.25,.6,.3,1) .35s}#benefits .mo-head .section-intro{transition:opacity 2.2s cubic-bezier(.25,.6,.3,1) .8s}' +
+    '#benefits .mo-card{transition:opacity 1.6s cubic-bezier(.25,.6,.3,1),transform 1.9s cubic-bezier(.25,.6,.3,1),filter 1.5s cubic-bezier(.25,.6,.3,1);transform:translate3d(0,28px,0) scale(.975)}#benefits .mo-card.in{transform:none}' +
+    '#benefits .mo-head h2{transition:opacity 1.6s cubic-bezier(.25,.6,.3,1) .25s,transform 1.8s cubic-bezier(.25,.6,.3,1) .25s}#benefits .mo-head .section-intro{transition:opacity 1.7s cubic-bezier(.25,.6,.3,1) .55s}' +
     '.mo-img .ct-pic{transform:scale(1.06);transition:transform 2.4s cubic-bezier(.25,.6,.3,1) .15s}.mo-img.in .ct-pic{transform:scale(1)}';
   document.head.appendChild(css);
 
@@ -37,9 +37,9 @@
     // stagger siblings that arrive together
     var batch = es.filter(function (e) { return e.isIntersecting; });
     batch.sort(function (a, b) { return (a.boundingClientRect.top - b.boundingClientRect.top) || (a.boundingClientRect.left - b.boundingClientRect.left); });
-    batch.forEach(function (e, i) { var slow = e.target.closest('#benefits'); setTimeout(function () { e.target.classList.add('in'); }, i * (slow ? 380 : 180)); io.unobserve(e.target); });
+    batch.forEach(function (e, i) { var slow = e.target.closest('#benefits'); setTimeout(function () { e.target.classList.add('in'); }, i * (slow ? 260 : 180)); io.unobserve(e.target); });
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-  var ioSlow = new IntersectionObserver(function (es) { es.filter(function (e) { return e.isIntersecting; }).sort(function (a, b) { return (a.boundingClientRect.top - b.boundingClientRect.top) || (a.boundingClientRect.left - b.boundingClientRect.left); }).forEach(function (e, i) { setTimeout(function () { e.target.classList.add('in'); }, i * 380); ioSlow.unobserve(e.target); }); }, { rootMargin: '0px 0px -22% 0px', threshold: 0.15 });
+  var ioSlow = new IntersectionObserver(function (es) { es.filter(function (e) { return e.isIntersecting; }).sort(function (a, b) { return (a.boundingClientRect.top - b.boundingClientRect.top) || (a.boundingClientRect.left - b.boundingClientRect.left); }).forEach(function (e, i) { setTimeout(function () { e.target.classList.add('in'); }, i * 260); ioSlow.unobserve(e.target); }); }, { rootMargin: '0px 0px -12% 0px', threshold: 0.1 });
   els.forEach(function (el) { (el.closest('#benefits') ? ioSlow : io).observe(el); });
 
   // Hero: the photo drifts a little slower than the page, and the text eases up and softens.
