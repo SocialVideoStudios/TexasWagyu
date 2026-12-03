@@ -83,7 +83,7 @@
     var url = who === 'admin' ? '/api/admin/login' : '/api/member/login';
     fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: em, password: p }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.'); }); })
-      .then(function () { go.textContent = 'Signed in ✓'; location.reload(); })
+      .then(function () { go.textContent = 'Signed in ✓'; location.href = who === 'admin' ? '/admin-dashboard.html' : '/member-dashboard.html'; })
       .catch(function (x) { err.textContent = x.message; go.disabled = false; go.textContent = who === 'admin' ? 'Log in as admin' : 'Log in as member'; });
   });
 
