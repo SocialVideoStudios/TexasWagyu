@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="assets/twa-demo.js?v=20261204d"></script><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#102b60">
+<meta charset="utf-8"><script src="assets/twa-demo.js?v=20261204e"></script><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#102b60">
 <title>Payment | Texas Wagyu Association</title>
 <meta name="description" content="Your Texas Wagyu Association payment."><meta name="robots" content="noindex">
 <meta property="og:title" content="Payment | Texas Wagyu Association"><meta property="og:image" content="https://www.wagyunational.com/assets/og-image.jpg">
@@ -36,7 +36,7 @@
   var box=document.getElementById('pc'),sid=new URLSearchParams(location.search).get('session_id')||'';
   function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function money(n){return '$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
-  var NEXT={membership:['/member-login.html','Go to member sign-in'],event:['/member-dashboard.html','See My Events'],partner:['/member-dashboard.html','Back to my dashboard']};
+  var NEXT={membership:['/member-dashboard.html','Go to my member dashboard'],event:['/member-dashboard.html','See My Events'],partner:['/member-dashboard.html','Back to my dashboard']};
   function show(p){
     var ok=p.status==='paid',first=String(p.name||'').split(/\s+/)[0];
     var title=ok?(p.kind==='membership'?'Welcome to the TWA!':p.kind==='event'?'You\u2019re registered!':'Payment received'):p.status==='pending'?'Almost there':'Payment not completed';
@@ -47,6 +47,7 @@
     box.innerHTML='<div class="pc-icon'+(ok?'':p.status==='pending'?' wait':' bad')+'" aria-hidden="true">'+(ok?'\u2713':p.status==='pending'?'\u2026':'!')+'</div><h1>'+title+'</h1><p>'+msg+'</p>'+
       '<div class="pc-sum"><div class="pc-row"><span>For</span><b>'+esc(p.description)+'</b></div><div class="pc-row"><span>Amount</span><b>'+money(p.amount)+'</b></div>'+(p.ref&&p.kind==='event'?'<div class="pc-row"><span>Reference</span><b>'+esc(p.ref)+'</b></div>':'')+'<div class="pc-row"><span>Status</span><b>'+(ok?'Paid':p.status==='pending'?'Waiting for confirmation':'Not paid')+'</b></div></div>'+
       '<div class="pc-actions"><a class="pc-btn" href="'+nx[0]+'">'+nx[1]+'</a><a class="pc-btn alt" href="/">Homepage</a></div>';
+    if(ok&&p.kind==='membership'&&window.TWASetPassword&&TWASetPassword.pending()){var b0=box.querySelector('.pc-btn');if(b0)b0.addEventListener('click',function(e){e.preventDefault();TWASetPassword.open()})}
     if(ok&&p.kind==='event'){try{var all=JSON.parse(localStorage.getItem('twa-event-regs')||'[]');all.forEach(function(r){if(r.id===p.ref)r.awaitingPayment=false});localStorage.setItem('twa-event-regs',JSON.stringify(all))}catch(e){}}
     if(ok){var s=document.createElement('script');s.src='assets/twa-event-next.js?v=20261203e';s.onload=function(){if(window.TWAConfetti)TWAConfetti(['#09225a','#af102c','#c4a66d','#e0c27f','#ffffff'])};document.head.appendChild(s)}
     return p.status==='pending';
@@ -57,4 +58,4 @@
   if(sid)check();else box.querySelector('h1').textContent='No payment to show';
 })();
 </script>
-<script src="/assets/twa-login.js?v=5" defer></script><script src="assets/twa-benefits.js?v=20261204b"></script><script src="assets/twa-join.js?v=20261204f" defer></script></body></html>
+<script src="/assets/twa-login.js?v=5" defer></script><script src="assets/twa-benefits.js?v=20261204b"></script><script src="assets/twa-join.js?v=20261204i" defer></script><script src="/assets/twa-setpw.js?v=1"></script></body></html>

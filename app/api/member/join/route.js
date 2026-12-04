@@ -1,5 +1,5 @@
 import { headers } from 'next/headers';
-import { q } from '../../../../lib/db.js';
+import { q, token } from '../../../../lib/db.js';
 import { json, fail, readJson, sameOrigin, startSession, hashPassword } from '../../../../lib/auth.js';
 import { handler } from '../../../../lib/handler.js';
 import { blocked, failed } from '../../../../lib/throttle.js';
@@ -17,7 +17,7 @@ export const POST = handler(async (req) => {
   const pw = String(b.password || '');
   if (name.length < 2) return fail('Enter your full name.');
   if (!/^\S+@\S+\.\S+$/.test(email)) return fail('Enter a valid email address.');
-  if (pw.length < 8) return fail('Use at least 8 characters for your password.');
+  if (pw && pw.length < 8) return fail('Use at least 8 characters for your password.');
   if (pw.length > 200) return fail('That password is too long.');
   if (blocked('join', ip)) return fail('Too many sign-ups from here. Please try again in 15 minutes.', 429);
   const plans = membershipPlans(); const plan = plans[b.plan] ? b.plan : '';
@@ -26,10 +26,12 @@ export const POST = handler(async (req) => {
   if (existing.length) return fail('We already have this email on file. Use the invitation link TWA emailed you to set your password, or contact us.', 409);
   failed('join', ip); // counts sign-ups from one address
   const label = plan ? (plans[plan].name || plan) : '';
-  const row = (await q(`INSERT INTO members (name, email, status, membership, activated_at, directory_listed, directory_contact, password_hash, password_set_at, changes)
-      VALUES ($1, $2, 'Check status', $3, now(), FALSE, FALSE, $4, now(), $5) RETURNING id`,
-    [name, email, label, hashPassword(pw), JSON.stringify({ joined: { from: '', to: 'Joined online' + (b.herdyard ? ' + Herd Yard' : '') } })]))[0];
+  // No password yet: the member creates one right after checkout, using this one-time setup code.
+  const setup = pw ? null : token(24);
+  const row = (await q(`INSERT INTO members (name, email, status, membership, activated_at, directory_listed, directory_contact, password_hash, password_set_at, invite_token, changes)
+      VALUES ($1, $2, 'Check status', $3, now(), FALSE, FALSE, $4, $5, $6, $7) RETURNING id`,
+    [name, email, label, pw ? hashPassword(pw) : null, pw ? new Date() : null, setup, JSON.stringify({ joined: { from: '', to: 'Joined online' + (b.herdyard ? ' + Herd Yard' : '') } })]))[0];
   await startSession('member', row.id);
   const cfg = await stripeConfig().catch(() => null);
-  return json({ ok: true, paymentsLive: !!(cfg && cfg.secret) });
+  return json({ ok: true, setup, paymentsLive: !!(cfg && cfg.secret) });
 });

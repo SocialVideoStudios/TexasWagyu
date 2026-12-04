@@ -74,7 +74,16 @@
     '.cx-opt{position:relative;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1.5px solid #e6d7e0;border-radius:12px;background:#fff;cursor:pointer;transition:border-color .15s,box-shadow .15s}.cx-opt:hover{border-color:#c98bb3}.cx-opt input{margin-top:3px;accent-color:#b0167a}.cx-opt:has(input:checked){border-color:#b0167a;box-shadow:0 0 0 3px rgba(176,22,122,.12)}' +
     '.cx-opt b{display:block;color:#09225a;font-size:14px}.cx-opt small{display:block;margin-top:2px;color:#68747a;font-size:12px;line-height:1.35}.cx-opt em{margin-left:auto;flex:none;color:#5a1747;font-style:normal;font-weight:800;font-size:14px}' +
     '.cx-bar{position:sticky;bottom:0;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px;padding:12px 0 4px;background:linear-gradient(rgba(255,253,248,0),#fbf6f1 30%)}.cx-bar .cx-tot{color:#09225a;font-size:14px}.cx-bar .cx-tot b{font-size:20px}.cx-bar .cx-yes{margin:0 0 0 auto;min-width:260px;padding:0 26px}.cx-bar .hy-no{margin:0}' +
-    '.co-cx{display:flex;gap:12px;align-items:center;margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#f7e6f1;color:#5a1747;text-align:left}.co-cx b{display:block;color:#5a1747}.co-cx span{font-size:13px}.co-cx a{flex:none;color:#b0167a;font-weight:800;text-decoration:none}' +
+    '.tj-box .co-done{justify-content:flex-start;padding:34px 24px 26px}.co-done .co-check{width:64px;height:64px;font-size:30px}.co-done h3{margin:14px 0 6px}.co-done #co-done-msg{margin:0 0 22px}' +
+    '.dn-steps{width:100%;max-width:560px;text-align:left}.dn-h{margin:0 0 10px;color:#7a858b;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}' +
+    '.dn-step{display:flex;gap:14px;align-items:flex-start;margin:0 0 10px;padding:14px 16px;border:1px solid #e6e2da;border-radius:14px;background:#fff}.dn-step[hidden]{display:none}' +
+    '.dn-step .dn-ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#eef2f8;color:#09225a;font-size:17px}.dn-step .dn-logo{width:56px;border-radius:10px;background:#fff;border:1px solid #eee}.dn-logo img{width:46px;height:auto}' +
+    '.dn-step b{display:block;margin:1px 0 3px;color:#09225a;font-size:15px}.dn-step div>span{display:block;color:#5b6670;font-size:13.5px;line-height:1.45}' +
+    '.dn-cx{border-color:#ecd3e3;background:#fdf7fb}.dn-cx .dn-ic{background:#b0167a;color:#fff}.dn-cx b{color:#5a1747}.dn-cx a{display:inline-block;margin-top:8px;color:#b0167a;font-size:13px;font-weight:800;text-decoration:none}' +
+    '.dn-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dn-chips i{padding:4px 10px;border-radius:999px;background:#f3dcea;color:#5a1747;font-size:12px;font-style:normal;font-weight:700}' +
+    '.dn-pw{border:1.5px dashed #c8d1e0;background:#f8fafd}.dn-pw .dn-ic{background:#09225a;color:#fff;font-size:15px}' +
+    '.co-done .co-done-btn{margin-top:10px!important;min-height:52px;padding:0 26px!important;font-size:12px!important}.co-done p.co-prev{margin-top:14px;padding:6px 12px;border-radius:999px;background:#f3efe7;font-size:12px}' +
+    '@media(max-width:560px){.dn-step{padding:12px}.co-done .co-done-btn{width:100%;justify-content:center}}' +
     '.hy-check{display:inline-flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer;color:#2e2e2e;font-size:13px;font-weight:700}.hy-check:hover span{color:#257b5a}.hy-check input{width:18px;height:18px;accent-color:#257b5a;flex:none}' +
     '.tj-box.step2{background:radial-gradient(circle at 100% 0,#f6e3ef 0,rgba(246,227,239,0) 50%),linear-gradient(180deg,#fffdf8,#f7f1ea)!important}.tj-box.step2:before{background:linear-gradient(90deg,#b0167a 0 66%,#e8dde3 66%)!important}.tj-hy .tj-back{color:#5a1747!important}' +
     '@media(max-width:820px){.tj-track{align-items:flex-start}.tj-box:not(.step1) #tj-p1,.tj-box:not(.step2) #tj-p2,.tj-box:not(.step3) #tj-p3{height:0;overflow:hidden}.hy-panel{flex:none;padding:4px 0 0;gap:14px}.hy-main{grid-template-columns:1fr}.hy-flow{height:290px}.hy-free-big{font-size:24px}.hy-then b{font-size:19px}.hy-save{font-size:10px;letter-spacing:.06em}.hy-web{grid-template-columns:96px minmax(0,1fr)}.hy-seal{width:74px;height:74px}.hy-seal b{font-size:17px}.hy-seal span{font-size:7px}.hy-deal{padding:16px}.hy-logo{width:90px}.hy-twa{width:42px;height:42px}.hy-root{width:92%}.hy-kids{gap:10px}.hy-chip{font-size:8.5px;left:8px}.hy-mini img{width:36px;height:30px}.hy-flow-tag{display:none}}' +
@@ -173,24 +182,21 @@
   }
   var cxSaved = false;
   function createAccount($) { // saves the member with their own email + password, signs them in
-    return fetch('/api/member/join', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: $('co-name').value.trim(), email: $('co-email').value.trim(), password: $('co-pw').value, plan: chosen, mode: mode || 'join', herdyard: !!hyOn }) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Your account couldn\'t be created. Please try again.'); $('co-pw').value = ''; if (cxOn) return conxSignup($).then(function () { return j; }); return j; }); });
+    return fetch('/api/member/join', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: $('co-name').value.trim(), email: $('co-email').value.trim(), plan: chosen, mode: mode || 'join', herdyard: !!hyOn }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Your account couldn\'t be created. Please try again.'); if (j.setup && window.sessionStorage) { try { sessionStorage.setItem('twa-setpw', JSON.stringify({ t: j.setup, email: $('co-email').value.trim() })); } catch (e) {} } if (cxOn) return conxSignup($).then(function () { return j; }); return j; }); });
   }
   function wireCheckout() {
     var $ = function (id) { return ov.querySelector('#' + id); };
     $('co-num').addEventListener('input', function () { var v = this.value.replace(/\D/g, '').slice(0, 16); this.value = v.replace(/(\d{4})(?=\d)/g, '$1 '); });
     $('co-exp').addEventListener('input', function () { var v = this.value.replace(/\D/g, '').slice(0, 4); this.value = v.length > 2 ? v.slice(0, 2) + ' / ' + v.slice(2) : v; });
     $('co-cvc').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 4); });
-    $('co-pw').addEventListener('input', function () { if (this.value.length >= 8) this.classList.remove('bad'); });
-    $('co-pwshow').addEventListener('click', function () { var i = $('co-pw'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; this.textContent = show ? 'Hide' : 'Show'; });
     $('co-form').addEventListener('submit', function (e) {
       e.preventDefault();
       var bad = [], chk = function (id, ok) { $(id).classList.toggle('bad', !ok); if (!ok) bad.push(id); };
       if (PAY && PAY.enabled) {
         chk('co-name', $('co-name').value.trim().length > 1);
         chk('co-email', /^\S+@\S+\.\S+$/.test($('co-email').value.trim()));
-        chk('co-pw', $('co-pw').value.length >= 8);
-        if (bad.length) { $('co-err').textContent = bad.indexOf('co-pw') > -1 && bad.length === 1 ? 'Create a password of at least 8 characters.' : 'Please enter your name, email and a password.'; $(bad[0]).focus(); return; }
+        if (bad.length) { $('co-err').textContent = 'Please enter your name and email.'; $(bad[0]).focus(); return; }
         var btn = $('co-btn'), was = btn.textContent; btn.disabled = true; btn.textContent = 'Creating your account…'; $('co-err').textContent = '';
         createAccount($).then(function () { btn.textContent = 'Opening secure checkout…'; return fetch('/api/pay/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'membership', plan: chosen, name: $('co-name').value.trim(), email: $('co-email').value.trim(), mode: mode || 'join', herdyard: !!hyOn, herdyardSites: !!(ov.querySelector('#hy-web') || {}).checked, conxRef: cxOn && cxTotal > 0 ? cxRef : '' }) })
           .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.url) throw new Error(j.error || 'The payment page couldn\'t open. Please try again.'); location.href = j.url; }); }); })
@@ -203,8 +209,7 @@
       chk('co-exp', /^\d{2} \/ \d{2}$/.test($('co-exp').value));
       chk('co-cvc', $('co-cvc').value.length >= 3);
       chk('co-zip', $('co-zip').value.trim().length >= 3);
-      chk('co-pw', $('co-pw').value.length >= 8);
-      if (bad.length) { $('co-err').textContent = bad.length === 1 && bad[0] === 'co-pw' ? 'Create a password of at least 8 characters.' : 'Please complete the highlighted fields.'; $(bad[0]).focus(); return; }
+      if (bad.length) { $('co-err').textContent = 'Please complete the highlighted fields.'; $(bad[0]).focus(); return; }
       var cbtn = $('co-btn'), cwas = cbtn.textContent; cbtn.disabled = true; cbtn.textContent = 'Creating your account…'; $('co-err').textContent = '';
       createAccount($).then(function () { cbtn.disabled = false; cbtn.textContent = cwas; finishPreview(); }, function (err) { $('co-err').textContent = err.message; cbtn.disabled = false; cbtn.textContent = cwas; });
     });
@@ -212,10 +217,13 @@
       var first = $('co-name').value.trim().split(/\s+/)[0], email = $('co-email').value.trim();
       // Preview only: never keep card details.
       ['co-num', 'co-exp', 'co-cvc'].forEach(function (id) { $(id).value = ''; });
-      $('co-done-msg').textContent = 'Thanks, ' + first + '. Your receipt and membership details will go to ' + email + '.';
+      var planName = (PLANS.filter(function (p) { return p.key === chosen; })[0] || {}).name || 'TWA';
+      $('co-done-msg').textContent = 'Thanks, ' + first + '. Your ' + planName + ' membership is saved.';
+      $('dn-email').textContent = 'Your receipt and membership details are on their way to ' + email + '.';
+      $('dn-awa').textContent = 'Your AWA membership is included. The Australian Wagyu Association will email ' + email + ' with your membership information and how to finish setting up your AWA account.';
       $('co-hyok').hidden = !hyOn;
       $('co-cx').hidden = !(cxOn && cxSaved);
-      if (cxOn) $('co-cx-s').textContent = cxItems.join(', ') + '. We\'ll email you as soon as registration opens.';
+      if (cxOn) { $('co-cx-s').textContent = 'We\'ll email you as soon as registration opens.'; $('dn-chips').innerHTML = cxItems.map(function (n) { return '<i>' + esc(n) + '</i>'; }).join(''); }
       $('co-awa').hidden = chosen !== 'preferred-plus';
       $('co-form').hidden = true; $('co-sum').hidden = true; ov.querySelector('.co-back').hidden = true; $('co-done').hidden = false; $('co-close').focus();
       (function () { // celebrate in TWA colors
@@ -226,6 +234,13 @@
       })();
     }
     ov.querySelector('.co-back').addEventListener('click', function () { slide(2); });
+    $('co-close').addEventListener('click', function (e) {
+      var info = null; try { info = JSON.parse(sessionStorage.getItem('twa-setpw') || 'null'); } catch (x) {}
+      if (!info) return; // no setup pending: just follow the link
+      e.preventDefault();
+      if (window.TWASetPassword) { TWASetPassword.open(info); return; }
+      var sc = document.createElement('script'); sc.src = '/assets/twa-setpw.js?v=1'; sc.onload = function () { TWASetPassword.open(info); }; document.head.appendChild(sc);
+    });
   }
   function build() {
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -265,14 +280,22 @@
           '<form class="co-pay" id="co-form" novalidate autocomplete="off"><h3 id="co-title">Complete your membership</h3>' +
             '<p class="co-note"><b>Preview:</b> payments aren\'t connected yet. Test details are filled in. Please don\'t enter real card details.</p>' +
             '<div class="co-two"><div class="co-f"><label for="co-name">Full name</label><input class="co-in" id="co-name" autocomplete="name"></div><div class="co-f"><label for="co-email">Email</label><input class="co-in" id="co-email" type="email" autocomplete="email"></div></div>' +
-            '<div class="co-f co-pwf"><label for="co-pw">Create a password <small style="font-weight:400;opacity:.7">for your TWA member login · 8+ characters</small></label><div style="position:relative"><input class="co-in" id="co-pw" type="password" autocomplete="new-password" minlength="8" style="padding-right:64px"><button type="button" id="co-pwshow" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;font:600 12px inherit;color:#09225a;cursor:pointer">Show</button></div></div>' +
             '<div class="co-f"><label for="co-num">Card information</label><div class="co-card"><div class="co-num"><input class="co-in" id="co-num" inputmode="numeric" placeholder="1234 1234 1234 1234" maxlength="19" autocomplete="off"><span class="co-brands" aria-hidden="true"><i>VISA</i><i>MC</i><i>AMEX</i></span></div><div class="co-card-row"><input class="co-in" id="co-exp" inputmode="numeric" placeholder="MM / YY" maxlength="7" autocomplete="off" aria-label="Expiration date"><input class="co-in" id="co-cvc" inputmode="numeric" placeholder="CVC" maxlength="4" autocomplete="off" aria-label="Security code"></div></div></div>' +
             '<div class="co-two"><div class="co-f"><label for="co-country">Country</label><select class="co-in" id="co-country"><option>United States</option><option>Canada</option><option>Mexico</option><option>Australia</option><option>Other</option></select></div><div class="co-f"><label for="co-zip">ZIP</label><input class="co-in" id="co-zip" inputmode="numeric" maxlength="10" autocomplete="postal-code"></div></div>' +
             '<p class="co-err" id="co-err" role="alert"></p>' +
             '<button class="co-btn" id="co-btn" type="submit">Pay</button>' +
             '<p class="co-secure"><span aria-hidden="true">🔒</span> Payments processed securely by <b>stripe</b></p>' +
           '</form>' +
-          '<div class="co-done" id="co-done" hidden><div class="co-check" aria-hidden="true">✓</div><h3>Welcome to the TWA!</h3><p id="co-done-msg"></p><div class="co-hyok" id="co-hyok" hidden><img src="assets/herdyard-pin.png" alt=""><div><b>You now have access to your Herd Yard account.</b><span>Your first 3 months are free. Sign in to start listing your cattle, beef and genetics.</span></div><a href="https://herdyard.com/signin" target="_blank" rel="noopener">Sign in to Herd Yard →</a></div><div class="co-hyok co-awa" id="co-awa" hidden><img src="assets/sponsors/logo-02.png" alt="Australian Wagyu Association"><div><b>Your Australian Wagyu Association membership is included.</b><span>Complete the AWA membership application so the AWA can set up your account.</span></div><a href="https://form.jotform.com/AustralianWagyuAssoc/australian-awa-membership-applicati" target="_blank" rel="noopener">Complete AWA application →</a></div><div class="co-cx" id="co-cx" hidden><div><b id="co-cx-t">You\'re on the WagyuConX 2027 list.</b><span id="co-cx-s">We\'ll email you as soon as registration opens.</span></div><a href="events.html#connection">Event details →</a></div><p class="co-prev">Your TWA member account is saved and you’re signed in. This is a preview, so no card was charged; TWA staff will confirm your membership. When Stripe is connected, this is where payment is taken and a receipt is emailed.</p><a class="tj-go co-done-btn" id="co-close" href="member-dashboard.html">Go to my member dashboard <span aria-hidden="true">→</span></a></div>' +
+          '<div class="co-done" id="co-done" hidden><div class="co-check" aria-hidden="true">✓</div><h3>Welcome to the TWA!</h3><p id="co-done-msg"></p>' +
+            '<div class="dn-steps"><div class="dn-h">What\'s next</div>' +
+              '<div class="dn-step"><span class="dn-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><div><b>Check your email</b><span id="dn-email"></span></div></div>' +
+              '<div class="dn-step dn-awa" id="co-awa" hidden><span class="dn-ic dn-logo"><img src="assets/sponsors/logo-02.png" alt="Australian Wagyu Association"></span><div><b>Watch for your Australian Wagyu Association email</b><span id="dn-awa"></span></div></div>' +
+              '<div class="dn-step dn-cx" id="co-cx" hidden><span class="dn-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><div><b id="co-cx-t">You\'re on the WagyuConX 2027 list</b><span id="co-cx-s"></span><div class="dn-chips" id="dn-chips"></div><a href="events.html#connection">Event details →</a></div></div>' +
+              '<div class="co-hyok" id="co-hyok" hidden></div>' +
+              '<div class="dn-step dn-pw"><span class="dn-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><div><b>Create your member password</b><span>One last step: set a password so you can sign in to your member dashboard.</span></div></div>' +
+            '</div>' +
+            '<a class="tj-go co-done-btn" id="co-close" href="member-dashboard.html">Create my password &amp; go to my dashboard <span aria-hidden="true">→</span></a>' +
+            '<p class="co-prev">Preview: no card was charged. TWA staff will confirm your membership.</p></div>' +
         '</div>' +
       '</section></div></div></div>';
     document.body.appendChild(ov);

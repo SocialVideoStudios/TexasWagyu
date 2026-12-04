@@ -243,7 +243,8 @@
     if (path === '/api/member/me') return db.memberOut ? [401, { error: 'Not signed in' }] : [200, prof(me())];
     if (path === '/api/member/logout') { db.memberOut = true; save(); return [200, { ok: true }]; }
     if (path === '/api/member/login') { db.memberOut = false; save(); return [200, { ok: true }]; }
-    if (path === '/api/member/join') { db.memberOut = false; save(); return [200, { ok: true, paymentsLive: false }]; }
+    if (path === '/api/member/join') { db.memberOut = false; save(); return [200, { ok: true, setup: 'demo-setup', paymentsLive: false }]; }
+    if (path === '/api/member/join/password') { me().hasPassword = true; db.memberOut = false; save(); return [200, { ok: true }]; }
     if (path === '/api/member/login' || path === '/api/member/logout' || path === '/api/member/password') { if (path === '/api/member/password') { me().hasPassword = true; save(); } return [200, { ok: true }]; }
     if (path === '/api/member/invite') { var t = url.searchParams.get('t') || ''; m = db.members.filter(function (x) { return x.inviteToken === t; })[0] || me(); return [200, prof(m)]; }
     if (path === '/api/member/activate') { m = db.members.filter(function (x) { return x.inviteToken === body.t; })[0] || me();
