@@ -4,7 +4,7 @@
   'use strict';
   var KEY = 'twa-snow';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
-  function wanted() { try { return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; } }
+  function wanted() { try { return localStorage.getItem(KEY) === 'on'; } catch (e) { return false; } } // off unless the visitor turns it on
 
   var snow = null;
 
@@ -119,7 +119,7 @@
   }
   btn.addEventListener('click', function () {
     if (snow) { off(); try { localStorage.setItem(KEY, 'off'); } catch (e) {} }
-    else { try { localStorage.setItem(KEY, 'on'); } catch (e) {} on(); }
+    else { try { localStorage.setItem(KEY, 'on'); } catch (e) {} var de = document.documentElement; de.classList.remove('twa-hat-intro'); void de.offsetWidth; de.classList.add('twa-hat-intro'); on(); }
     sync();
   });
   if (strip && !(reduce && reduce.matches)) strip.appendChild(btn);
