@@ -86,6 +86,8 @@
     '@media(max-width:560px){.dn-step{padding:12px}.co-done .co-done-btn{width:100%;justify-content:center}}' +
     '.hy-check{display:inline-flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer;color:#2e2e2e;font-size:13px;font-weight:700}.hy-check:hover span{color:#257b5a}.hy-check input{width:18px;height:18px;accent-color:#257b5a;flex:none}' +
     '.tj-box.step2{background:radial-gradient(circle at 100% 0,#f6e3ef 0,rgba(246,227,239,0) 50%),linear-gradient(180deg,#fffdf8,#f7f1ea)!important}.tj-box.step2:before{background:linear-gradient(90deg,#b0167a 0 66%,#e8dde3 66%)!important}.tj-hy .tj-back{color:#5a1747!important}' +
+    '@media(min-width:821px){.tj-box{height:min(880px,calc(100vh - 40px));max-height:none}}' +
+    '.tj-box .tj-clip{margin-left:calc(-1 * clamp(20px,4vw,44px));margin-right:calc(-1 * clamp(20px,4vw,44px))}.tj-box .tj-pane{box-sizing:border-box;padding:0 clamp(20px,4vw,44px)}' + /* steps (and their shadows) reach the window edge */ /* every step of sign-up is the same size */
     '@media(max-width:820px){.tj-track{align-items:flex-start}.tj-box:not(.step1) #tj-p1,.tj-box:not(.step2) #tj-p2,.tj-box:not(.step3) #tj-p3{height:0;overflow:hidden}.hy-panel{flex:none;padding:4px 0 0;gap:14px}.hy-main{grid-template-columns:1fr}.hy-flow{height:290px}.hy-free-big{font-size:24px}.hy-then b{font-size:19px}.hy-save{font-size:10px;letter-spacing:.06em}.hy-web{grid-template-columns:96px minmax(0,1fr)}.hy-seal{width:74px;height:74px}.hy-seal b{font-size:17px}.hy-seal span{font-size:7px}.hy-deal{padding:16px}.hy-logo{width:90px}.hy-twa{width:42px;height:42px}.hy-root{width:92%}.hy-kids{gap:10px}.hy-chip{font-size:8.5px;left:8px}.hy-mini img{width:36px;height:30px}.hy-flow-tag{display:none}}' +
     '.tj-co{display:flex;flex-direction:column}.co-wrap{flex:1;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(18px,3vw,34px);align-items:stretch;font-family:"DM Sans",Arial,sans-serif}' +
     '.co-sum{display:flex;flex-direction:column;padding:22px;border-radius:18px;background:#09225a;color:#fff;box-shadow:0 18px 40px rgba(9,34,90,.25)}' +
@@ -239,7 +241,7 @@
       if (!info) return; // no setup pending: just follow the link
       e.preventDefault();
       if (window.TWASetPassword) { TWASetPassword.open(info); return; }
-      var sc = document.createElement('script'); sc.src = '/assets/twa-setpw.js?v=1'; sc.onload = function () { TWASetPassword.open(info); }; document.head.appendChild(sc);
+      var sc = document.createElement('script'); sc.src = '/assets/twa-setpw.js?v=2'; sc.onload = function () { TWASetPassword.open(info); }; document.head.appendChild(sc);
     });
   }
   function build() {
