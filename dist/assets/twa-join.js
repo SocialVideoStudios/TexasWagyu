@@ -84,6 +84,8 @@
 
   var ov, lastFocus, mode = '', chosen = 'preferred';
   var hyOn = false;
+  var PAY = null; // { enabled, mode } from /api/pay/config: card payments through Stripe once staff connect it
+  function payCfg() { if (PAY) return Promise.resolve(PAY); return fetch('/api/pay/config', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : { enabled: false }; }).catch(function () { return { enabled: false }; }).then(function (j) { PAY = j; return j; }); }
   var TEST_PREFILL = true; // pre-fills the preview payment form with test details
   function money2(n) { return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function slide(n) {
@@ -97,6 +99,7 @@
     }, 380);
   }
   function toCheckout(activate) {
+    if (!PAY) { payCfg().then(function () { toCheckout(activate); }); return; }
     hyOn = activate;
     var web = ov.querySelector('#hy-web').checked;
     try { localStorage.setItem('twa-hy-web-interest', web ? '1' : '0'); } catch (e) {}
@@ -114,7 +117,11 @@
       '<p class="co-renew">' + (plan.key === 'lifetime' ? 'No renewals.' : 'TWA membership renews yearly.') + (activate ? ' Herd Yard billed separately after your free months.' : '') + '</p>';
     ov.querySelector('#co-btn').textContent = 'Pay ' + money2(plan.price);
     ov.querySelector('#co-form').hidden = false; ov.querySelector('#co-sum').hidden = false; ov.querySelector('.co-back').hidden = false; ov.querySelector('#co-done').hidden = true; ov.querySelector('#co-err').textContent = '';
-    if (TEST_PREFILL) {
+    var live = !!(PAY && PAY.enabled);
+    [ov.querySelector('#co-num'), ov.querySelector('#co-zip')].forEach(function (x) { var box = x && (x.id === 'co-num' ? x.closest('.co-f') : x.closest('.co-two')); if (box) box.hidden = live; });
+    var note = ov.querySelector('.co-note'); if (note) note.innerHTML = live ? (PAY.mode === 'test' ? '<b>Test mode:</b> on the next page use Stripe\'s test card 4242 4242 4242 4242. No real money moves.' : 'You\'ll enter your card on Stripe\'s secure checkout page.') : '<b>Preview:</b> payments aren\'t connected yet. Test details are filled in. Please don\'t enter real card details.';
+    if (live) ov.querySelector('#co-btn').textContent = 'Continue to secure payment · ' + money2(plan.price);
+    if (TEST_PREFILL && !live) {
       // Testing only: Stripe's standard test card. Turn off with TEST_PREFILL = false before going live.
       var v = { 'co-name': 'Test Member', 'co-email': 'test@example.com', 'co-num': '4242 4242 4242 4242', 'co-exp': '12 / 30', 'co-cvc': '123', 'co-zip': '75001' };
       Object.keys(v).forEach(function (id) { var el = ov.querySelector('#' + id); if (el) { el.value = v[id]; el.classList.remove('bad'); } });
@@ -129,6 +136,16 @@
     $('co-form').addEventListener('submit', function (e) {
       e.preventDefault();
       var bad = [], chk = function (id, ok) { $(id).classList.toggle('bad', !ok); if (!ok) bad.push(id); };
+      if (PAY && PAY.enabled) {
+        chk('co-name', $('co-name').value.trim().length > 1);
+        chk('co-email', /^\S+@\S+\.\S+$/.test($('co-email').value.trim()));
+        if (bad.length) { $('co-err').textContent = 'Please enter your name and email.'; $(bad[0]).focus(); return; }
+        var btn = $('co-btn'), was = btn.textContent; btn.disabled = true; btn.textContent = 'Opening secure checkout…'; $('co-err').textContent = '';
+        fetch('/api/pay/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'membership', plan: chosen, name: $('co-name').value.trim(), email: $('co-email').value.trim(), mode: mode || 'join', herdyard: !!hyOn, herdyardSites: !!(ov.querySelector('#hy-web') || {}).checked }) })
+          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.url) throw new Error(j.error || 'The payment page couldn\'t open. Please try again.'); location.href = j.url; }); })
+          .catch(function (err) { $('co-err').textContent = err.message; btn.disabled = false; btn.textContent = was; });
+        return;
+      }
       chk('co-name', $('co-name').value.trim().length > 1);
       chk('co-email', /^\S+@\S+\.\S+$/.test($('co-email').value.trim()));
       chk('co-num', $('co-num').value.replace(/\D/g, '').length >= 15);
@@ -228,6 +245,7 @@
   }
   function open(m) {
     if (!ov) build();
+    payCfg();
     mode = /^(join|return|renew)$/.test(m || '') ? m : '';
     var w = ov.querySelector('#hy-web'); if (w) w.checked = false;
     if (ov.querySelector('#co-form')) { ov.querySelector('#co-form').reset(); ov.querySelectorAll('.co-in.bad').forEach(function (x) { x.classList.remove('bad'); }); }

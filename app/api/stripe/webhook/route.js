@@ -1,0 +1,30 @@
+import { q } from '../../../../lib/db.js';
+import { json, fail } from '../../../../lib/auth.js';
+import { stripeConfig, verifySignature } from '../../../../lib/stripe.js';
+import { markPaid } from '../../../../lib/payments.js';
+export const dynamic = 'force-dynamic';
+
+// Stripe calls this when a Checkout payment finishes. The signature is checked with the webhook signing secret
+// saved in Admin → Settings. Add this URL in Stripe → Developers → Webhooks with the checkout.session.* events.
+export async function POST(req) {
+  const raw = await req.text();
+  let cfg;
+  try { cfg = await stripeConfig(); } catch (e) { return fail('Unavailable', 503); }
+  if (!cfg || !cfg.webhook) return fail('Webhook not set up', 400);
+  if (!verifySignature(raw, req.headers.get('stripe-signature'), cfg.webhook)) return fail('Bad signature', 400);
+  let ev;
+  try { ev = JSON.parse(raw); } catch (e) { return fail('Bad payload', 400); }
+  const s = ev.data && ev.data.object;
+  try {
+    if (s && (ev.type === 'checkout.session.completed' || ev.type === 'checkout.session.async_payment_succeeded')) {
+      const p = (await q('SELECT id FROM payments WHERE stripe_session = $1', [s.id]))[0];
+      const id = p ? p.id : Number.parseInt(s.client_reference_id || (s.metadata && s.metadata.payment_id), 10);
+      if (id && (s.payment_status === 'paid' || s.payment_status === 'no_payment_required')) await markPaid(id, typeof s.payment_intent === 'string' ? s.payment_intent : null);
+    } else if (s && (ev.type === 'checkout.session.expired' || ev.type === 'checkout.session.async_payment_failed')) {
+      await q(`UPDATE payments SET status = $2, updated_at = now() WHERE stripe_session = $1 AND status = 'pending'`, [s.id, ev.type.endsWith('expired') ? 'expired' : 'failed']);
+    } else if (s && ev.type === 'charge.refunded' && s.payment_intent) {
+      await q(`UPDATE payments SET status = 'refunded', updated_at = now() WHERE stripe_payment_intent = $1`, [s.payment_intent]);
+    }
+  } catch (e) { console.error('[stripe webhook]', e); return fail('Error', 500); }
+  return json({ received: true });
+}

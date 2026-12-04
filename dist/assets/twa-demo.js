@@ -121,6 +121,7 @@
     var m, seg = path.replace(/^\/api\//, '').split('/');
     // ---- public
     if (path === '/api/subscribe') return [200, { ok: true }];
+    if (path === '/api/pay/config') return [200, { enabled: false, mode: null }];
     if (seg[0] === 'events' && seg[1]) {
       var E = evDb(), ev0 = E.events.filter(function (x) { return x.key === seg[1]; })[0];
       if (!ev0 || ev0.status === 'draft') return [404, { error: 'Event not found' }];
@@ -146,6 +147,23 @@
     if (seg[0] === 'logo') return [404, { error: 'No logo' }];
     // ---- staff
     if (seg[0] === 'admin') {
+      if (path === '/api/admin/stripe') {
+        var hook = location.origin + '/api/stripe/webhook';
+        if (method === 'PUT') { if (!/^pk_(test|live)_/.test(body.publishableKey || '')) return [400, { error: 'The publishable key should start with pk_live_ or pk_test_.' }];
+          db.stripe = { connected: true, mode: /_live_/.test(body.publishableKey) ? 'live' : 'test', publishableKey: body.publishableKey, secretKey: '…' + String(body.secretKey || 'test').slice(-4), webhookSet: !!body.webhookSecret || !!(db.stripe && db.stripe.webhookSet), account: { id: 'acct_TEST', name: 'Texas Wagyu Association (sample)' }, connectedAt: new Date().toISOString() }; save(); }
+        if (method === 'DELETE') { db.stripe = null; save(); }
+        return [200, Object.assign({ connected: false, mode: null, publishableKey: '', secretKey: '', webhookSet: false, account: null }, db.stripe || {}, { webhookUrl: hook })];
+      }
+      if (path === '/api/admin/payments') {
+        var now = Date.now(), d = function (n) { return new Date(now - n * 864e5).toISOString(); };
+        return [200, { payments: [
+          { id: 6, kind: 'event', ref: 'TWA-TEST2', description: 'WagyuConX 2027 · Delegate registration, Gold annual partner', name: 'Sample Rancher Two', email: 'sample.two@example.com', amount: 10000, status: 'paid', mode: 'test', paymentIntent: 'pi_test_sample6', createdAt: d(2), paidAt: d(2) },
+          { id: 5, kind: 'membership', ref: 'MEM-preferred', description: 'Preferred membership', name: 'Sample Member A', email: 'member.a@example.com', amount: 150, status: 'paid', mode: 'test', paymentIntent: 'pi_test_sample5', createdAt: d(4), paidAt: d(4) },
+          { id: 4, kind: 'membership', ref: 'MEM-lifetime', description: 'Lifetime membership', name: 'Sample Member B', email: 'member.b@example.com', amount: 1500, status: 'pending', mode: 'test', paymentIntent: null, createdAt: d(5), paidAt: null },
+          { id: 3, kind: 'partner', ref: 'PARTNER-12', description: 'TWA Industry Partner · 1 year', name: 'Sample Feed Supply', email: 'partner@example.com', amount: 1000, status: 'paid', mode: 'test', paymentIntent: 'pi_test_sample3', createdAt: d(9), paidAt: d(9) },
+          { id: 2, kind: 'membership', ref: 'MEM-preferred-plus', description: 'Preferred Plus membership', name: 'Sample Member C', email: 'member.c@example.com', amount: 433, status: 'refunded', mode: 'test', paymentIntent: 'pi_test_sample2', createdAt: d(14), paidAt: d(14) },
+          { id: 1, kind: 'event', ref: 'TWA-TEST5', description: 'WagyuConX 2027 · Lounge Partner', name: 'Sample Brand Ltd', email: 'brand@example.com', amount: 6000, status: 'expired', mode: 'test', paymentIntent: null, createdAt: d(20), paidAt: null }] }];
+      }
       if (seg[1] === 'events') {
         var E2 = evDb();
         if (!seg[2]) return [200, { events: E2.events.map(function (e) { var rs = E2.regs.filter(function (r) { return r.event === e.key; });
