@@ -69,6 +69,11 @@
     '.cx-card{border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 16px 36px rgba(9,34,90,.16)}.cx-photo{position:relative;height:190px;background:#2a1426 url(assets/wagyuconx-2027.webp) left center/cover}.cx-photo span{position:absolute;left:14px;bottom:12px;padding:6px 11px;border-radius:8px;background:rgba(9,23,43,.8);color:#fff;font-size:12px;font-weight:700}' +
     '.cx-list{margin:0;padding:16px 18px 18px;list-style:none;display:grid;gap:10px}.cx-list li{display:flex;gap:10px;align-items:flex-start;color:#263746;font-size:13.5px;line-height:1.4}.cx-list li i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#f7e6f1;color:#b0167a;font-style:normal;font-size:12px;font-weight:800}.cx-list b{color:#09225a}' +
     '.cx-by{margin:0;padding:0 18px 16px;color:#68747a;font-size:12px}@media(max-width:820px){.cx-main{grid-template-columns:1fr}.cx-photo{height:150px}}' +
+    '.cx-opts{display:none}.cx-panel.opts .cx-main{display:none}.cx-panel.opts .cx-opts{display:block}.cx-opts h2{margin:0 0 4px;color:#09225a;font:400 clamp(26px,3vw,36px)/1.1 "DM Serif Display",Georgia,serif}.cx-opts>p{margin:0 0 14px;color:#40505a;font-size:14px}' +
+    '.cx-grp{margin:14px 0 6px;color:#5a1747;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.cx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}' +
+    '.cx-opt{position:relative;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1.5px solid #e6d7e0;border-radius:12px;background:#fff;cursor:pointer;transition:border-color .15s,box-shadow .15s}.cx-opt:hover{border-color:#c98bb3}.cx-opt input{margin-top:3px;accent-color:#b0167a}.cx-opt:has(input:checked){border-color:#b0167a;box-shadow:0 0 0 3px rgba(176,22,122,.12)}' +
+    '.cx-opt b{display:block;color:#09225a;font-size:14px}.cx-opt small{display:block;margin-top:2px;color:#68747a;font-size:12px;line-height:1.35}.cx-opt em{margin-left:auto;flex:none;color:#5a1747;font-style:normal;font-weight:800;font-size:14px}' +
+    '.cx-bar{position:sticky;bottom:0;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px;padding:12px 0 4px;background:linear-gradient(rgba(255,253,248,0),#fbf6f1 30%)}.cx-bar .cx-tot{color:#09225a;font-size:14px}.cx-bar .cx-tot b{font-size:20px}.cx-bar .cx-yes{margin:0 0 0 auto;min-width:260px;padding:0 26px}.cx-bar .hy-no{margin:0}' +
     '.co-cx{display:flex;gap:12px;align-items:center;margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#f7e6f1;color:#5a1747;text-align:left}.co-cx b{display:block;color:#5a1747}.co-cx span{font-size:13px}.co-cx a{flex:none;color:#b0167a;font-weight:800;text-decoration:none}' +
     '.hy-check{display:inline-flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer;color:#2e2e2e;font-size:13px;font-weight:700}.hy-check:hover span{color:#257b5a}.hy-check input{width:18px;height:18px;accent-color:#257b5a;flex:none}' +
     '.tj-box.step2{background:radial-gradient(circle at 100% 0,#f6e3ef 0,rgba(246,227,239,0) 50%),linear-gradient(180deg,#fffdf8,#f7f1ea)!important}.tj-box.step2:before{background:linear-gradient(90deg,#b0167a 0 66%,#e8dde3 66%)!important}.tj-hy .tj-back{color:#5a1747!important}' +
@@ -93,7 +98,30 @@
     '@media(max-width:820px){.tj-ov{padding:0;align-items:stretch}.tj-box{max-height:none;height:100%;border-radius:0;padding-top:56px}.tj-box:before{border-radius:0}.tj-grid{grid-template-columns:1fr;gap:22px}.tj-plan{padding:24px 20px 20px}}';
 
   var ov, lastFocus, mode = '', chosen = 'preferred';
-  var hyOn = false, cxOn = false;
+  var hyOn = false, cxOn = false, cxItems = [], cxTotal = 0, cxEvent = null, cxRef = '';
+  function m0(n) { return '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  function cxRender() {
+    var box = ov.querySelector('#cx-list'), o = cxEvent && cxEvent.options; if (!o) return;
+    var row = function (x, type) { return '<label class="cx-opt"><input type="' + type + '" ' + (type === 'radio' ? 'name="cx-adm"' : 'class="cx-chk"') + ' data-name="' + esc(x.name) + '" data-price="' + (Number(x.price) || 0) + '"' + (cxItems.indexOf(x.name) > -1 ? ' checked' : '') + '><span><b>' + esc(x.name) + '</b><small>' + esc(x.details || '') + '</small></span><em>' + (x.price ? m0(x.price) : 'TBA') + '</em></label>'; };
+    var g = function (t, list, type) { return list && list.length ? '<div class="cx-grp">' + t + '</div><div class="cx-grid">' + list.map(function (x) { return row(x, type); }).join('') + '</div>' : ''; };
+    box.innerHTML = g('Registration', o.admissions, 'radio') + g('Add-ons', o.addons, 'checkbox') + g('Conference partnerships', o.sponsors, 'checkbox');
+    if (!box.querySelector('[name=cx-adm]:checked')) { var f = box.querySelector('[name=cx-adm]'); if (f) f.checked = true; }
+    cxSum();
+  }
+  function cxSum() {
+    var picked = [].slice.call(ov.querySelectorAll('#cx-list input:checked'));
+    cxItems = picked.map(function (i) { return i.dataset.name; });
+    cxTotal = picked.reduce(function (t, i) { return t + Number(i.dataset.price || 0); }, 0);
+    ov.querySelector('#cx-total').textContent = m0(cxTotal);
+  }
+  function cxOpen() {
+    ov.querySelector('.cx-panel').classList.add('opts');
+    var pane = ov.querySelector('#tj-p2'); if (pane) pane.scrollTop = 0; var bx = ov.querySelector('.tj-box'); if (bx) bx.scrollTop = 0;
+    if (cxEvent) { cxRender(); return; }
+    fetch('/api/events/connection', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (e) {
+      cxEvent = e || { options: { admissions: [{ name: 'Delegate registration', price: 0, details: 'Pricing and dates to be announced · Notify me when registration opens' }] } }; cxRender();
+    }).catch(function () { ov.querySelector('#cx-list').innerHTML = '<p>Options couldn\'t load. You can still continue and we\'ll add you to the delegate list.</p>'; cxEvent = { options: { admissions: [{ name: 'Delegate registration', price: 0, details: '' }] } }; cxRender(); });
+  }
   var PAY = null; // { enabled, mode } from /api/pay/config: card payments through Stripe once staff connect it
   function payCfg() { if (PAY) return Promise.resolve(PAY); return fetch('/api/pay/config', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : { enabled: false }; }).catch(function () { return { enabled: false }; }).then(function (j) { PAY = j; return j; }); }
   var TEST_PREFILL = true; // pre-fills the preview payment form with test details
@@ -122,16 +150,16 @@
       '<div class="co-lab">' + verb + ' the TWA</div>' +
       '<div class="co-line"><div><b>' + esc(plan.name) + ' membership</b><small>' + (plan.key === 'lifetime' ? 'One-time payment · member for life' : 'Billed yearly') + '</small></div><strong>' + money2(plan.price) + '</strong></div>' +
       (activate ? '<div class="co-line co-hy"><div><b><img src="assets/herdyard-pin.png" alt="">Herd Yard membership</b><small>3 months free, then $79/mo starting ' + esc(startTxt) + '. 100% first-year money-back guarantee. Cancel anytime.</small></div><strong class="free">$0.00</strong></div>' : '') +
-      (cxOn ? '<div class="co-line"><div><b>WagyuConX 2027 delegate registration</b><small>Fort Worth, Texas · pricing and dates to be announced. We\'ll email you when registration opens.</small></div><strong class="free">$0.00</strong></div>' : '') +
+      (cxOn ? cxItems.map(function (n) { var x = [].concat(cxEvent && cxEvent.options ? [].concat(cxEvent.options.admissions || [], cxEvent.options.addons || [], cxEvent.options.sponsors || []) : []).filter(function (y) { return y.name === n; })[0] || { price: 0 }; return '<div class="co-line"><div><b>WagyuConX 2027 · ' + esc(n) + '</b><small>' + (x.price ? 'Fort Worth, Texas · conference partnership' : 'Pricing and dates to be announced. We\'ll email you when registration opens.') + '</small></div><strong' + (x.price ? '' : ' class="free"') + '>' + money2(x.price || 0) + '</strong></div>'; }).join('') : '') +
       (web ? '<div class="co-line"><div><b>Herd Yard Sites</b><small>Interested in member pricing. Herd Yard will follow up after registration.</small></div><strong>No charge</strong></div>' : '') +
-      '<div class="co-total"><span>Due today</span><b>' + money2(plan.price) + '</b></div>' +
+      '<div class="co-total"><span>Due today</span><b>' + money2(plan.price + (cxOn ? cxTotal : 0)) + '</b></div>' +
       '<p class="co-renew">' + (plan.key === 'lifetime' ? 'No renewals.' : 'TWA membership renews yearly.') + (activate ? ' Herd Yard billed separately after your free months.' : '') + '</p>';
-    ov.querySelector('#co-btn').textContent = 'Pay ' + money2(plan.price);
+    ov.querySelector('#co-btn').textContent = 'Pay ' + money2(plan.price + (cxOn ? cxTotal : 0));
     ov.querySelector('#co-form').hidden = false; ov.querySelector('#co-sum').hidden = false; ov.querySelector('.co-back').hidden = false; ov.querySelector('#co-done').hidden = true; ov.querySelector('#co-err').textContent = '';
     var live = !!(PAY && PAY.enabled);
     [ov.querySelector('#co-num'), ov.querySelector('#co-zip')].forEach(function (x) { var box = x && (x.id === 'co-num' ? x.closest('.co-f') : x.closest('.co-two')); if (box) box.hidden = live; });
     var note = ov.querySelector('.co-note'); if (note) note.innerHTML = live ? (PAY.mode === 'test' ? '<b>Test mode:</b> on the next page use Stripe\'s test card 4242 4242 4242 4242. No real money moves.' : 'You\'ll enter your card on Stripe\'s secure checkout page.') : '<b>Preview:</b> payments aren\'t connected yet. Test details are filled in. Please don\'t enter real card details.';
-    if (live) ov.querySelector('#co-btn').textContent = 'Continue to secure payment · ' + money2(plan.price);
+    if (live) ov.querySelector('#co-btn').textContent = 'Continue to secure payment · ' + money2(plan.price + (cxOn ? cxTotal : 0));
     if (TEST_PREFILL && !live) {
       // Testing only: Stripe's standard test card. Turn off with TEST_PREFILL = false before going live.
       var v = { 'co-name': 'Test Member', 'co-email': 'test@example.com', 'co-num': '4242 4242 4242 4242', 'co-exp': '12 / 30', 'co-cvc': '123', 'co-zip': '75001' };
@@ -140,8 +168,8 @@
     slide(3);
   }
   function conxSignup($) { // adds the new member to the WagyuConX 2027 delegate list (no charge; shown in Admin → TWA Events)
-    return fetch('/api/events/connection/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: $('co-name').value.trim(), email: $('co-email').value.trim(), ranch: '', items: ['Delegate registration'] }) })
-      .then(function (r) { cxSaved = r.ok; }, function () { cxSaved = false; });
+    return fetch('/api/events/connection/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: $('co-name').value.trim(), email: $('co-email').value.trim(), ranch: '', items: cxItems.length ? cxItems : ['Delegate registration'] }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { cxSaved = r.ok; cxRef = (r.ok && j.ref) || ''; }); }, function () { cxSaved = false; });
   }
   var cxSaved = false;
   function createAccount($) { // saves the member with their own email + password, signs them in
@@ -164,7 +192,7 @@
         chk('co-pw', $('co-pw').value.length >= 8);
         if (bad.length) { $('co-err').textContent = bad.indexOf('co-pw') > -1 && bad.length === 1 ? 'Create a password of at least 8 characters.' : 'Please enter your name, email and a password.'; $(bad[0]).focus(); return; }
         var btn = $('co-btn'), was = btn.textContent; btn.disabled = true; btn.textContent = 'Creating your account…'; $('co-err').textContent = '';
-        createAccount($).then(function () { btn.textContent = 'Opening secure checkout…'; return fetch('/api/pay/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'membership', plan: chosen, name: $('co-name').value.trim(), email: $('co-email').value.trim(), mode: mode || 'join', herdyard: !!hyOn, herdyardSites: !!(ov.querySelector('#hy-web') || {}).checked }) })
+        createAccount($).then(function () { btn.textContent = 'Opening secure checkout…'; return fetch('/api/pay/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'membership', plan: chosen, name: $('co-name').value.trim(), email: $('co-email').value.trim(), mode: mode || 'join', herdyard: !!hyOn, herdyardSites: !!(ov.querySelector('#hy-web') || {}).checked, conxRef: cxOn && cxTotal > 0 ? cxRef : '' }) })
           .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.url) throw new Error(j.error || 'The payment page couldn\'t open. Please try again.'); location.href = j.url; }); }); })
           .catch(function (err) { $('co-err').textContent = err.message; btn.disabled = false; btn.textContent = was; });
         return;
@@ -187,6 +215,7 @@
       $('co-done-msg').textContent = 'Thanks, ' + first + '. Your receipt and membership details will go to ' + email + '.';
       $('co-hyok').hidden = !hyOn;
       $('co-cx').hidden = !(cxOn && cxSaved);
+      if (cxOn) $('co-cx-s').textContent = cxItems.join(', ') + '. We\'ll email you as soon as registration opens.';
       $('co-awa').hidden = chosen !== 'preferred-plus';
       $('co-form').hidden = true; $('co-sum').hidden = true; ov.querySelector('.co-back').hidden = true; $('co-done').hidden = false; $('co-close').focus();
       (function () { // celebrate in TWA colors
@@ -225,7 +254,10 @@
           '<div class="cx-card"><div class="cx-photo" role="img" aria-label="WagyuConX 2027"><span>Fort Worth, Texas · 2027</span></div>' +
             '<ul class="cx-list"><li><i>◎</i><span><b>Global delegates.</b> The world\'s luxury beef industry under one roof.</span></li><li><i>★</i><span><b>Includes The Big Texas Sale,</b> presented by Stud Wagyu Auction.</span></li><li><i>✓</i><span><b>Delegate registration.</b> Pricing and dates to be announced; we\'ll email you first.</span></li></ul>' +
             '<p class="cx-by">Presented by the Australian Wagyu Association and the Texas Wagyu Association.</p></div>' +
-        '</div></div>' +
+        '</div>' +
+          '<div class="cx-opts" id="cx-opts" aria-live="polite"><h2>Choose your WagyuConX options</h2><p>Delegate registration is free to reserve today; we\'ll email you when pricing and dates are announced. Partnerships are charged with your membership.</p><div id="cx-list"><p class="cx-load">Loading options…</p></div>' +
+            '<div class="cx-bar"><button class="hy-no" id="cx-back" type="button" style="border:0;background:none;cursor:pointer">← Back</button><span class="cx-tot">Added to today: <b id="cx-total">$0</b></span><a class="cx-yes" id="cx-go" href="#">Continue to checkout <span aria-hidden="true">→</span></a></div></div>' +
+        '</div>' +
       '</section>' +
       '<section class="tj-pane tj-co" id="tj-p3" aria-labelledby="co-title" inert>' +
         '<button class="tj-back co-back" type="button">← Back</button>' +
@@ -240,7 +272,7 @@
             '<button class="co-btn" id="co-btn" type="submit">Pay</button>' +
             '<p class="co-secure"><span aria-hidden="true">🔒</span> Payments processed securely by <b>stripe</b></p>' +
           '</form>' +
-          '<div class="co-done" id="co-done" hidden><div class="co-check" aria-hidden="true">✓</div><h3>Welcome to the TWA!</h3><p id="co-done-msg"></p><div class="co-hyok" id="co-hyok" hidden><img src="assets/herdyard-pin.png" alt=""><div><b>You now have access to your Herd Yard account.</b><span>Your first 3 months are free. Sign in to start listing your cattle, beef and genetics.</span></div><a href="https://herdyard.com/signin" target="_blank" rel="noopener">Sign in to Herd Yard →</a></div><div class="co-hyok co-awa" id="co-awa" hidden><img src="assets/sponsors/logo-02.png" alt="Australian Wagyu Association"><div><b>Your Australian Wagyu Association membership is included.</b><span>Complete the AWA membership application so the AWA can set up your account.</span></div><a href="https://form.jotform.com/AustralianWagyuAssoc/australian-awa-membership-applicati" target="_blank" rel="noopener">Complete AWA application →</a></div><div class="co-cx" id="co-cx" hidden><div><b>You\'re on the WagyuConX 2027 list.</b><span>We\'ll email you as soon as registration opens.</span></div><a href="events.html#connection">Event details →</a></div><p class="co-prev">Your TWA member account is saved and you’re signed in. This is a preview, so no card was charged; TWA staff will confirm your membership. When Stripe is connected, this is where payment is taken and a receipt is emailed.</p><a class="tj-go co-done-btn" id="co-close" href="member-dashboard.html">Go to my member dashboard <span aria-hidden="true">→</span></a></div>' +
+          '<div class="co-done" id="co-done" hidden><div class="co-check" aria-hidden="true">✓</div><h3>Welcome to the TWA!</h3><p id="co-done-msg"></p><div class="co-hyok" id="co-hyok" hidden><img src="assets/herdyard-pin.png" alt=""><div><b>You now have access to your Herd Yard account.</b><span>Your first 3 months are free. Sign in to start listing your cattle, beef and genetics.</span></div><a href="https://herdyard.com/signin" target="_blank" rel="noopener">Sign in to Herd Yard →</a></div><div class="co-hyok co-awa" id="co-awa" hidden><img src="assets/sponsors/logo-02.png" alt="Australian Wagyu Association"><div><b>Your Australian Wagyu Association membership is included.</b><span>Complete the AWA membership application so the AWA can set up your account.</span></div><a href="https://form.jotform.com/AustralianWagyuAssoc/australian-awa-membership-applicati" target="_blank" rel="noopener">Complete AWA application →</a></div><div class="co-cx" id="co-cx" hidden><div><b id="co-cx-t">You\'re on the WagyuConX 2027 list.</b><span id="co-cx-s">We\'ll email you as soon as registration opens.</span></div><a href="events.html#connection">Event details →</a></div><p class="co-prev">Your TWA member account is saved and you’re signed in. This is a preview, so no card was charged; TWA staff will confirm your membership. When Stripe is connected, this is where payment is taken and a receipt is emailed.</p><a class="tj-go co-done-btn" id="co-close" href="member-dashboard.html">Go to my member dashboard <span aria-hidden="true">→</span></a></div>' +
         '</div>' +
       '</section></div></div></div>';
     document.body.appendChild(ov);
@@ -253,7 +285,10 @@
       });
     });
     ov.querySelector('#tj-p2 .tj-back').addEventListener('click', function () { slide(1); });
-    ov.querySelector('#hy-yes').addEventListener('click', function (e) { e.preventDefault(); cxOn = true; toCheckout(false); });
+    ov.querySelector('#hy-yes').addEventListener('click', function (e) { e.preventDefault(); cxOpen(); });
+    ov.querySelector('#cx-list').addEventListener('change', cxSum);
+    ov.querySelector('#cx-back').addEventListener('click', function () { ov.querySelector('.cx-panel').classList.remove('opts'); });
+    ov.querySelector('#cx-go').addEventListener('click', function (e) { e.preventDefault(); cxSum(); cxOn = true; toCheckout(false); });
     ov.querySelector('#hy-no').addEventListener('click', function (e) { e.preventDefault(); cxOn = false; toCheckout(false); });
     wireCheckout();
     document.addEventListener('keydown', function (e) {
@@ -269,6 +304,7 @@
     payCfg();
     mode = /^(join|return|renew)$/.test(m || '') ? m : '';
     var w = ov.querySelector('#hy-web'); if (w) w.checked = false;
+    cxOn = false; cxItems = []; cxTotal = 0; cxRef = ''; var cxp = ov.querySelector('.cx-panel'); if (cxp) cxp.classList.remove('opts');
     if (ov.querySelector('#co-form')) { ov.querySelector('#co-form').reset(); ov.querySelectorAll('.co-in.bad').forEach(function (x) { x.classList.remove('bad'); }); }
     slide(1); lastFocus = document.activeElement; ov.hidden = false; document.body.classList.add('tj-open');
     requestAnimationFrame(function () { ov.classList.add('on'); }); ov.querySelector('.tj-x').focus();

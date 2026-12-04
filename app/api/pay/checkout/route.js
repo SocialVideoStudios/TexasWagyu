@@ -22,7 +22,7 @@ export const POST = handler(async (req) => {
   if (blocked('pay:' + ip, 'pay:' + ip)) return fail('Too many tries. Please wait a few minutes.', 429);
   failed('pay:' + ip, 'pay:' + ip);
 
-  let item, name = '', email = '', ref = '', meta = {}, back = '/';
+  let item, name = '', email = '', ref = '', meta = {}, back = '/', extra = null;
   if (b.kind === 'membership') {
     const plan = membershipPlans()[b.plan];
     if (!plan) return fail('Please choose a membership.');
@@ -31,6 +31,13 @@ export const POST = handler(async (req) => {
     item = { name: plan.name, description: plan.note, amount: plan.price };
     meta = { plan: b.plan, mode: clip(b.mode, 20) || 'join', herdyard: !!b.herdyard, herdyardSites: !!b.herdyardSites };
     ref = 'MEM-' + b.plan; back = '/?join=1';
+    if (b.conxRef) { // WagyuConX options picked during joining are paid in the same checkout
+      const r = (await q(`SELECT r.*, e.title FROM event_registrations r JOIN events e ON e.key = r.event_key WHERE r.ref = $1 AND lower(r.email) = $2`, [clip(b.conxRef, 40), email]))[0];
+      if (r && r.payment_status !== 'paid' && r.total_cents > 0) {
+        extra = { name: r.title + ' · ' + (r.items || []).filter((i) => i.price > 0).map((i) => i.name).join(', ').slice(0, 200), description: 'Sign-up ' + r.ref, amount: r.total_cents / 100 };
+        meta.conxRef = r.ref;
+      }
+    }
   } else if (b.kind === 'event') {
     const r = (await q(`SELECT r.*, e.title FROM event_registrations r JOIN events e ON e.key = r.event_key WHERE r.ref = $1`, [clip(b.ref, 40)]))[0];
     if (!r) return fail('That sign-up wasn\'t found.', 404);
@@ -48,12 +55,12 @@ export const POST = handler(async (req) => {
   } else return fail('Unknown payment.');
 
   const pay = (await q(`INSERT INTO payments (kind, ref, description, name, email, amount_cents, mode, meta) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
-    [b.kind, ref, item.name, name, email, Math.round(item.amount * 100), cfg.mode, JSON.stringify(meta)]))[0];
+    [b.kind, ref, item.name + (extra ? ' + ' + extra.name : ''), name, email, Math.round((item.amount + (extra ? extra.amount : 0)) * 100), cfg.mode, JSON.stringify(meta)]))[0];
   const params = {
     mode: 'payment', client_reference_id: String(pay.id), customer_email: email || undefined,
     success_url: site + '/payment-complete.html?session_id={CHECKOUT_SESSION_ID}',
     cancel_url: site + back + (back.includes('?') ? '&' : '?') + 'payment=cancelled',
-    line_items: { 0: { quantity: 1, price_data: { currency: 'usd', unit_amount: Math.round(item.amount * 100), product_data: { name: item.name.slice(0, 250), description: item.description ? item.description.slice(0, 250) : undefined } } } },
+    line_items: Object.assign({}, [item].concat(extra ? [extra] : []).map((it) => ({ quantity: 1, price_data: { currency: 'usd', unit_amount: Math.round(it.amount * 100), product_data: { name: it.name.slice(0, 250), description: it.description ? it.description.slice(0, 250) : undefined } } }))),
     metadata: { payment_id: String(pay.id), kind: b.kind, ref },
     payment_intent_data: { metadata: { payment_id: String(pay.id), kind: b.kind, ref }, description: 'Texas Wagyu Association · ' + item.name.slice(0, 200) },
   };

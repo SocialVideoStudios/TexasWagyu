@@ -55,5 +55,5 @@
       post('/api/admin/setup',{code:$('s-code').value,name:$('s-name').value,email:$('s-email').value,password:$('s-pw').value}).then(({ok,d})=>{if(ok)go();else $('s-status').textContent=d.error||'Could not create the account.'}).catch(()=>$('s-status').textContent='Setup is unavailable. Please try again.')});
   })();
   </script>
-<script src="/assets/twa-login.js?v=5" defer></script><script src="assets/twa-benefits.js?v=20261204b"></script><script src="assets/twa-join.js?v=20261204e" defer></script></body>
+<script src="/assets/twa-login.js?v=5" defer></script><script src="assets/twa-benefits.js?v=20261204b"></script><script src="assets/twa-join.js?v=20261204f" defer></script></body>
 </html>
