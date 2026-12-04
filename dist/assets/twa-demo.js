@@ -93,10 +93,49 @@
   function me() { return db.members.filter(function (m) { return m.id === db.me; })[0] || db.members[0]; }
   function mine() { var m = me(); return db.partners.filter(function (p) { return p.memberId === m.id; })[0] || null; }
 
+  // ---- events (fictional sample sign-ups for test mode)
+  function evSeed() {
+    var sp = [['Lanyard Partner',2000,'Conference partnership · on every delegate'],['Bronze annual partner',4000,'2 registrations, 3-month banner, ¼-page ads'],['Morning Tea Break Partner',5000,'Conference partnership · 5-minute speaking opportunity'],['Lunch Break Partner',5000,'Conference partnership · 5-minute speaking opportunity'],['Charging Station Partner',5000,'Conference partnership · 2 registrations'],['Lounge Partner',6000,'Conference partnership · 2 registrations, 10×10 trade site'],['Silver annual partner',7000,'3 registrations, 10×10 trade site, 6-month banner'],['Gold annual partner',10000,'4 registrations, 10×20 trade site, 12-month banner on WagyuConX, AWA & TWA sites'],['Welcome Function Partner',12000,'Signature partnership · naming rights, welcome address, 4 registrations, Gold benefits'],["Cattleman's Dinner Partner",15000,'Signature partnership · naming rights, VIP table for four, 4 registrations, Gold benefits']];
+    var ev = { key: 'connection', title: 'WagyuConX 2027', tagline: 'Global conference · AWA × TWA', when: '2027 · dates to be announced', startsOn: null, endsOn: null,
+      where: 'Fort Worth, Texas', description: "The global meeting place for the world's luxury beef industry. Breeders, producers, feedlots, brands, processors, chefs, researchers and international buyers come together to connect, exchange ideas, experience the best of Wagyu and shape what's next.",
+      status: 'interest', capacity: null, tba: true, photo: 'assets/wagyuconx-2027.webp', link: 'https://wagyuconx.com',
+      options: { admissions: [{ name: 'Delegate registration', price: 0, details: 'Pricing and dates to be announced · Notify me when registration opens' }], addons: [{ name: "Cattleman's Dinner", price: 0, details: 'Ticketing to be announced · notify me' }],
+        sponsors: sp.map(function (x) { return { name: x[0], price: x[1], details: x[2] }; }) } };
+    var people = [['Sample Rancher One','sample.one@example.com','Example Creek Ranch',['Delegate registration',"Cattleman's Dinner"],'no_charge'],
+      ['Sample Rancher Two','sample.two@example.com','Test Hill Wagyu',['Delegate registration','Gold annual partner'],'paid'],
+      ['Sample Partner Co','partners@example.com','Example Feed Supply',['Lanyard Partner'],'unpaid'],
+      ['Sample Rancher Three','sample.three@example.com','',['Delegate registration'],'no_charge'],
+      ['Sample Brand Ltd','brand@example.com','Example Beef Brand',['Delegate registration','Lounge Partner'],'unpaid'],
+      ['Sample Rancher Four','sample.four@example.com','Fictional Valley Cattle',['Delegate registration',"Cattleman's Dinner Partner"],'paid']];
+    var all = ev.options.admissions.concat(ev.options.addons).map(function (o) { return Object.assign({ group: 'admissions' }, o); }).concat(ev.options.sponsors.map(function (o) { return Object.assign({ group: 'sponsors' }, o); }));
+    var regs = people.map(function (p, i) {
+      var items = p[3].map(function (n) { var o = all.filter(function (x) { return x.name === n; })[0]; return { name: o.name, group: o.group, price: o.price }; });
+      var at = new Date(Date.now() - (i + 1) * 2.7 * 864e5).toISOString();
+      return { id: i + 1, ref: 'TWA-TEST' + (i + 1), event: 'connection', name: p[0], email: p[1], ranch: p[2], items: items, total: items.reduce(function (t, x) { return t + x.price; }, 0),
+        paymentStatus: p[4], paidAt: p[4] === 'paid' ? at : null, notes: '', isMember: i % 2 === 1, createdAt: at, updatedAt: at };
+    });
+    return { events: [ev], regs: regs, next: regs.length + 1 };
+  }
+  function evDb() { if (!db.ev) { db.ev = evSeed(); save(); } return db.ev; }
   function route(method, path, body, url) {
     var m, seg = path.replace(/^\/api\//, '').split('/');
     // ---- public
     if (path === '/api/subscribe') return [200, { ok: true }];
+    if (seg[0] === 'events' && seg[1]) {
+      var E = evDb(), ev0 = E.events.filter(function (x) { return x.key === seg[1]; })[0];
+      if (!ev0 || ev0.status === 'draft') return [404, { error: 'Event not found' }];
+      if (seg[2] === 'register' && method === 'POST') {
+        var opts = ev0.options, pool = [];
+        ['admissions', 'addons', 'sponsors'].forEach(function (g) { (opts[g] || []).forEach(function (o) { pool.push(Object.assign({ group: g }, o)); }); });
+        var its = (body.items || []).map(function (n) { return pool.filter(function (o) { return o.name === n; })[0]; }).filter(Boolean).map(function (o) { return { name: o.name, group: o.group, price: o.price }; });
+        if (!its.length) return [400, { error: 'Please choose at least one option.' }];
+        var tot = its.reduce(function (t, x) { return t + x.price; }, 0), ref = 'TWA-TEST' + E.next;
+        E.regs.unshift({ id: E.next++, ref: ref, event: ev0.key, name: body.name || '', email: body.email || '', ranch: body.ranch || '', items: its, total: tot, paymentStatus: tot ? 'unpaid' : 'no_charge', paidAt: null, notes: '', isMember: false, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+        save(); return [200, { ok: true, ref: ref, total: tot, items: its }];
+      }
+      return [200, ev0];
+    }
+
     if (path === '/api/health') return [200, { server: 'ok', database: 'test mode (sample data)' }];
     if (path === '/api/directory') return [200, db.members.filter(function (x) { return x.listed; }).map(function (x) {
       var live = x.status === 'Active' || x.status === 'Check status', e = { NAME: x.name, COMPANY: x.company, MEMBERSHIP: x.membership, ACTIVE: live };
@@ -107,6 +146,22 @@
     if (seg[0] === 'logo') return [404, { error: 'No logo' }];
     // ---- staff
     if (seg[0] === 'admin') {
+      if (seg[1] === 'events') {
+        var E2 = evDb();
+        if (!seg[2]) return [200, { events: E2.events.map(function (e) { var rs = E2.regs.filter(function (r) { return r.event === e.key; });
+          return Object.assign({}, e, { signups: rs.filter(function (r) { return r.paymentStatus !== 'cancelled'; }).length, paid: rs.filter(function (r) { return r.paymentStatus === 'paid'; }).length,
+            unpaid: rs.filter(function (r) { return r.paymentStatus === 'unpaid'; }).length, collected: rs.filter(function (r) { return r.paymentStatus === 'paid'; }).reduce(function (t, r) { return t + r.total; }, 0) }); }) }];
+        var e2 = E2.events.filter(function (x) { return x.key === seg[2]; })[0];
+        if (!e2) return [404, { error: 'Event not found' }];
+        if (!seg[3]) { if (method === 'PUT') { ['title','tagline','status','when','startsOn','endsOn','where','description','link','options'].forEach(function (k) { if (body[k] !== undefined) e2[k] = body[k] || (k === 'startsOn' || k === 'endsOn' ? null : body[k]); });
+          e2.tba = !!body.tba; e2.capacity = parseInt(body.capacity, 10) || null; save(); } return [200, e2]; }
+        if (seg[3] === 'registrations') {
+          if (method === 'PATCH') { var rr = E2.regs.filter(function (r) { return r.id === body.id; })[0]; if (!rr) return [404, { error: 'Sign-up not found' }];
+            if (body.paymentStatus) { rr.paymentStatus = body.paymentStatus; rr.paidAt = body.paymentStatus === 'paid' ? (rr.paidAt || new Date().toISOString()) : (body.paymentStatus === 'unpaid' || body.paymentStatus === 'no_charge' ? null : rr.paidAt); }
+            if (body.notes != null) rr.notes = body.notes; save(); return [200, rr]; }
+          return [200, { registrations: E2.regs.filter(function (r) { return r.event === e2.key; }) }];
+        }
+      }
       if (path === '/api/admin/me') return db.staffOut ? [401, { error: 'Not signed in' }] : [200, db.staff[0]];
       if (path === '/api/admin/logout') { db.staffOut = true; save(); return [200, { ok: true }]; }
       if (path === '/api/admin/login') { db.staffOut = false; save(); return [200, { ok: true }]; }

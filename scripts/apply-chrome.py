@@ -47,7 +47,7 @@ TOGGLE = ('<script>(function(){var t=document.querySelector(".twh-toggle"),p=doc
           'p.addEventListener("click",function(e){if(e.target.closest("a")){p.classList.remove("open");t.setAttribute("aria-expanded","false");t.textContent="\\u2630"}})})();</script>')
 HEADER = '<!--twa-header-->' + rename(absolutize(top)) + rename(absolutize(hdr)).replace('id="mobile-menu"', 'id="twh-menu"').replace('aria-controls="mobile-menu"', 'aria-controls="twh-menu"') + TOGGLE + '<!--/twa-header-->'
 FOOTER = '<!--twa-footer-->' + rename(absolutize(ftr)) + '<!--/twa-footer-->'
-CSS = '<link rel="stylesheet" href="/assets/twa-chrome.css?v=1">'
+CSS = '<link rel="stylesheet" href="/assets/twa-chrome.css?v=2">'
 SCRIPTS = {'twa-login.js': '<script src="/assets/twa-login.js?v=5" defer></script>'}
 
 def strip_old_top(body):

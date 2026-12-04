@@ -46,3 +46,6 @@ footer.twf:before{content:'';position:absolute;left:0;right:0;top:0;height:4px;b
 /* sticky sub-bars on content pages sit under the header */
 .chips,.bbar{top:84px!important}@media(max-width:980px){.chips,.bbar{top:74px!important}}
 .mz-toc{top:104px!important}
+/* Keep the footer at the bottom of the window on short pages (long pages are unchanged). */
+body{min-height:100vh;min-height:100dvh}
+footer.twf{position:sticky;top:100vh;top:100dvh}
