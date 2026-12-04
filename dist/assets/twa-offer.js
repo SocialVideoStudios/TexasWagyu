@@ -1,5 +1,9 @@
 /* WagyuConX 2027 pop-up: appears once per visit, after the reader scrolls past the "Members save more" banner. */
 (function () {
+  // Switched off on 2026-12-04 at the owner's request. Set ENABLED to true to bring the pop-up back
+  // (or add ?conx=on to the homepage address to preview it).
+  var ENABLED = false;
+  if (!ENABLED && !/[?&]conx=on\b/.test(location.search)) return;
   var KEY = 'twa-conx-offer-seen';
   try { if (sessionStorage.getItem(KEY)) return; } catch (e) {}
   var anchor = document.querySelector('.benefits-deals') || document.getElementById('about');
