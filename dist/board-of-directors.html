@@ -40,7 +40,7 @@
 @media(max-width:1000px){.officers,.directors{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:620px){.hero{padding:70px 20px 120px}.officers,.directors{grid-template-columns:1fr 1fr;gap:12px}.info{padding:12px 12px 14px}.info h3,.directors .info h3{font-size:18px}.ranch{font-size:12.5px}.loc{font-size:12px}.role{left:8px;bottom:8px;font-size:8.5px;padding:5px 8px}.head{flex-direction:column;align-items:flex-start;margin-top:50px}.past{grid-template-columns:1fr}.past .ph{min-height:300px}.past .info{padding:22px}.nav .back span{display:none}}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.person,.ph img{transition:none}}
-</style>
+.team{position:relative;margin:70px 0 0;border-radius:24px;overflow:hidden;box-shadow:0 24px 60px rgba(9,34,90,.16);background:#0a1b30}.team img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}.team figcaption{position:absolute;left:0;right:0;bottom:0;padding:80px 34px 28px;background:linear-gradient(transparent,rgba(9,23,43,.85));color:#fff;display:flex;flex-direction:column;gap:4px}.team .eyebrow{color:#e4c16f}.team strong{font:400 clamp(26px,3.4vw,40px)/1.1 var(--serif)}.team figcaption span:last-child{max-width:560px;color:#e5e7ea;font-size:15px}@media(max-width:700px){.team{border-radius:16px}.team figcaption{position:static;background:#0a1b30;padding:18px 20px 22px}}</style>
 <link rel="stylesheet" href="/assets/twa-chrome.css?v=1"></head>
 <body><!--twa-header--><div class="twh-top"><span>Texas Wagyu Association</span> &nbsp;•&nbsp; Raising Wagyu excellence since 2009</div><header class="twh">
     <nav class="twh-nav" aria-label="Main navigation">
@@ -61,7 +61,7 @@
   <section class="officers" id="officers" aria-label="Officers"></section>
   <div class="head rv"><div><div class="eyebrow">Directors</div><h2>Serving the membership</h2></div><p>Directors represent members across Texas, from the Panhandle to the Gulf Coast, and bring experience from ranching, equipment, genetics and the kitchen.</p></div>
   <section class="directors" id="directors" aria-label="Directors"></section>
-  <div class="head rv"><div><div class="eyebrow">With thanks</div><h2>Past President</h2></div></div>
+  <figure class="team rv"><img src="/assets/board/twa-board-group.webp" width="1800" height="1200" alt="The Texas Wagyu Association board together on a covered porch" loading="lazy" decoding="async"><figcaption><span class="eyebrow">Together</span><strong>One board, one breed.</strong><span>Officers and directors who give their time to grow the Wagyu community in Texas and beyond.</span></figcaption></figure><div class="head rv"><div><div class="eyebrow">With thanks</div><h2>Past President</h2></div></div>
   <section id="past" aria-label="Past President"></section>
 </main>
 
@@ -75,11 +75,11 @@
     {n:'Bryan Milburn',r:'President',c:'Milburn American Wagyu',l:'Arriba, Colorado',p:U+'2026/08/TWA-Headshot-6-1.png',g:'o'},
     {n:'Rusty Morgan',r:'Vice President',c:'Morgan Livestock Equipment',l:'Bowie, Texas',p:U+'2026/08/TWA-Headshot-5.png',g:'o'},
     {n:'Benny Fajkus',r:'Treasurer',c:'Fauna Vista Ranch',l:'Belton, Texas',p:U+'2024/01/benny-fajkus.png',g:'o'},
-    {n:'Luke Brenner',r:'Secretary',c:'Brenner Cattle Company',l:'Austin, Texas',p:U+'2026/08/TWA-Headshot-4.png',g:'o'},
+    {n:'Luke Brenner',r:'Secretary',c:'Brenner Cattle Company',l:'Austin, Texas',p:'/assets/board/luke-brenner.webp',g:'o'},
     {n:'Michael Scott',cred:'CEC, AAC',r:'Director',c:'WAGYU X',l:'Austin, Texas',p:U+'2023/12/michael-scott.png',g:'d'},
     {n:'Brooklyn Broussard',r:'Director',c:'FushimiSake Wagyu',l:'Beaumont, Texas',p:U+'2026/08/TWA-Headshot-2.png',g:'d'},
     {n:'Dustin Borden',r:'Director',c:'Morris Stock Farm',l:'Gruver, Texas',p:U+'2026/08/TWA-Headshot-8.png',g:'d'},
-    {n:'Robert Cullen',r:'Director',c:'Cullen Akaushi Cattle',l:'Harwood, Texas',p:U+'2026/08/TWA-Headshot-3.png',g:'d'},
+    {n:'Robert Cullen',r:'Director',c:'Cullen Akaushi Cattle',l:'Harwood, Texas',p:'/assets/board/robert-cullen.webp',g:'d'},
     {n:'Tina Edwardson',r:'Past President',c:'Branson Wagyu Cattle',l:'Weatherford, Texas',p:U+'2023/12/tina-edwardson.png',g:'p'}
   ];
   var pin='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
