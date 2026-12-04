@@ -90,6 +90,7 @@
     var v = String(o.discountValue || '').trim();
     if (o.discountType === 'percent') return (v ? v.replace(/%$/, '') + '% off' : 'Member discount');
     if (o.discountType === 'amount') return (v ? money(String(v).replace(/[$,]/g, '')) + ' off' : 'Member discount');
+    if (o.discountType === 'trial') return v ? 'First ' + v + ' free' : 'Free trial';
     return v ? 'Free: ' + v : 'Free with membership';
   }
   function savingsOf(o) { var n = Number(String(o && o.estSavings || '').replace(/[$,]/g, '')); return isFinite(n) && n > 0 ? n : 0; }
