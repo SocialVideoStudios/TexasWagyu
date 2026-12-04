@@ -103,7 +103,7 @@ function close(){modal.classList.remove('open');var mm=document.querySelector('#
 </script><script src="assets/twa-event-next.js?v=20261203e"></script><script>(function(){var q=new URLSearchParams(location.search),r=q.get('register'),emb=q.get('embed')==='1';
 if(emb){var m=document.getElementById('modal'),was=false;new MutationObserver(function(){var o=m.classList.contains('open');if(was&&!o)parent.postMessage('twa-embed-close','*');was=o}).observe(m,{attributes:true,attributeFilter:['class']});
 document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(a&&a.getAttribute('href').charAt(0)!=='#'&&!a.target)a.target='_top'},true)}
-if(r&&typeof eventData!=='undefined'&&eventData[r]){if(!emb){var c=document.getElementById(r);if(c)c.scrollIntoView({block:'start'})}setTimeout(function(){openRegistration(r);if(emb)parent.postMessage('twa-embed-ready','*')},emb?60:250)}})();</script><script src="/assets/twa-login.js?v=5" defer></script><script src="assets/twa-benefits.js?v=20261204a"></script><script src="assets/twa-join.js?v=20261204c" defer></script><script>
+if(r&&typeof eventData!=='undefined'&&eventData[r]){if(!emb){var c=document.getElementById(r);if(c)c.scrollIntoView({block:'start'})}setTimeout(function(){openRegistration(r);if(emb)parent.postMessage('twa-embed-ready','*')},emb?60:250)}})();</script><script src="/assets/twa-login.js?v=5" defer></script><script src="assets/twa-benefits.js?v=20261204b"></script><script src="assets/twa-join.js?v=20261204c" defer></script><script>
 /* Event details edited in the admin dashboard replace the built-in copy when the database is reachable. */
 (function(){
   var card=document.getElementById('connection'); if(!card||typeof eventData==='undefined')return;

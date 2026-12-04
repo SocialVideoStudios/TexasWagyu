@@ -50,12 +50,14 @@ export const PUT = handler(async (req) => {
       await q(`UPDATE offerings SET title=$1, description=$2, link=$3, has_discount=$4, discount_type=$5, discount_value=$6, code=$7, redeem=$8, est_savings=$9, expires=$10,
                status=$11, submitted_at=$12, updated_at=now() WHERE id=$13`,
         [v.title, v.description, v.link, v.has_discount, v.discount_type, v.discount_value, v.code, v.redeem, v.est_savings, v.expires, status, submitted, cur.id]);
+      await q('UPDATE offerings SET price=$1, price_period=$2, after_type=$3, after_value=$4 WHERE id=$5', [v.price, v.price_period, v.after_type, v.after_value, cur.id]);
     } else {
       const id = 'offer-' + token(9);
       keep.add(id);
       await q(`INSERT INTO offerings (id, partner_id, title, description, link, has_discount, discount_type, discount_value, code, redeem, est_savings, expires, status, submitted_at)
                VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
         [id, p.id, v.title, v.description, v.link, v.has_discount, v.discount_type, v.discount_value, v.code, v.redeem, v.est_savings, v.expires, wanted, wanted === 'pending' ? new Date() : null]);
+      await q('UPDATE offerings SET price=$1, price_period=$2, after_type=$3, after_value=$4 WHERE id=$5', [v.price, v.price_period, v.after_type, v.after_value, id]);
     }
   }
   const gone = existing.filter((e) => !keep.has(e.id)).map((e) => e.id);

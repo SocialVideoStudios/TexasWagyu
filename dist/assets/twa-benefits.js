@@ -90,9 +90,10 @@
     var v = String(o.discountValue || '').trim();
     if (o.discountType === 'percent') return (v ? v.replace(/%$/, '') + '% off' : 'Member discount');
     if (o.discountType === 'amount') return (v ? money(String(v).replace(/[$,]/g, '')) + ' off' : 'Member discount');
-    if (o.discountType === 'trial') return v ? 'First ' + v + ' free' : 'Free trial';
+    if (o.discountType === 'trial') { var a = String(o.afterValue || '').replace(/[%$,]/g, ''), then = o.afterType && Number(a) > 0 ? (o.afterType === 'percent' ? ', then ' + a + '% off' : ', then ' + money(a) + ' off') : ''; return (v ? 'First ' + v + ' free' : 'Free trial') + then; }
     return v ? 'Free: ' + v : 'Free with membership';
   }
+  function priceLabel(o) { var n = Number(String(o && o.price || '').replace(/[$,]/g, '')); if (!(n > 0)) return ''; var t = '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 }); return o.pricePeriod === 'month' ? t + '/mo' : o.pricePeriod === 'year' ? t + '/yr' : t; }
   function savingsOf(o) { var n = Number(String(o && o.estSavings || '').replace(/[$,]/g, '')); return isFinite(n) && n > 0 ? n : 0; }
   function offerExpired(o, d) { return !!(o.expires && new Date(o.expires + 'T23:59:59') < (d || now())); }
 
@@ -141,7 +142,7 @@
   window.TWA = {
     pricing: { PRICE_CHANGE: PRICE_CHANGE, PLANS: PLANS, PARTNER_FEE: PARTNER_FEE, PARTNER_PRICES: PARTNER_PRICES, partnerFee: partnerFee, offeringPrice: offeringPrice, beforeIncrease: beforeIncrease, yearlyPrice: yearlyPrice, planPrice: planPrice, money: money },
     partners: { all: allPartners, get: getPartner, save: savePartner, updateOffering: updateOffering, myId: myPartnerId, setMyId: setMyPartnerId, optIn: optIn, renew: renew, reload: load, state: state, scope: SCOPE,
-      isActive: partnerActive, create: newPartner, newOffering: newOffering, discountLabel: discountLabel, savingsOf: savingsOf,
+      isActive: partnerActive, create: newPartner, newOffering: newOffering, discountLabel: discountLabel, priceLabel: priceLabel, savingsOf: savingsOf,
       offerExpired: offerExpired, flat: flat, homepageLogos: homepageLogos, publicBenefits: publicBenefits, checkoutBenefits: checkoutBenefits, resizeImage: resizeImage },
     esc: esc,
     CATEGORIES: ['Genetics & semen', 'Feed & nutrition', 'Animal health & vet', 'Equipment & handling', 'Processing & butchery', 'Marketing & media', 'Financial & insurance', 'Software & services', 'Other']
