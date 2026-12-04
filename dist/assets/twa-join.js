@@ -128,21 +128,28 @@
     }
     slide(3);
   }
+  function createAccount($) { // saves the member with their own email + password, signs them in
+    return fetch('/api/member/join', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: $('co-name').value.trim(), email: $('co-email').value.trim(), password: $('co-pw').value, plan: chosen, mode: mode || 'join', herdyard: !!hyOn }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Your account couldn\'t be created. Please try again.'); $('co-pw').value = ''; return j; }); });
+  }
   function wireCheckout() {
     var $ = function (id) { return ov.querySelector('#' + id); };
     $('co-num').addEventListener('input', function () { var v = this.value.replace(/\D/g, '').slice(0, 16); this.value = v.replace(/(\d{4})(?=\d)/g, '$1 '); });
     $('co-exp').addEventListener('input', function () { var v = this.value.replace(/\D/g, '').slice(0, 4); this.value = v.length > 2 ? v.slice(0, 2) + ' / ' + v.slice(2) : v; });
     $('co-cvc').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 4); });
+    $('co-pw').addEventListener('input', function () { if (this.value.length >= 8) this.classList.remove('bad'); });
+    $('co-pwshow').addEventListener('click', function () { var i = $('co-pw'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; this.textContent = show ? 'Hide' : 'Show'; });
     $('co-form').addEventListener('submit', function (e) {
       e.preventDefault();
       var bad = [], chk = function (id, ok) { $(id).classList.toggle('bad', !ok); if (!ok) bad.push(id); };
       if (PAY && PAY.enabled) {
         chk('co-name', $('co-name').value.trim().length > 1);
         chk('co-email', /^\S+@\S+\.\S+$/.test($('co-email').value.trim()));
-        if (bad.length) { $('co-err').textContent = 'Please enter your name and email.'; $(bad[0]).focus(); return; }
-        var btn = $('co-btn'), was = btn.textContent; btn.disabled = true; btn.textContent = 'Opening secure checkout…'; $('co-err').textContent = '';
-        fetch('/api/pay/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'membership', plan: chosen, name: $('co-name').value.trim(), email: $('co-email').value.trim(), mode: mode || 'join', herdyard: !!hyOn, herdyardSites: !!(ov.querySelector('#hy-web') || {}).checked }) })
-          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.url) throw new Error(j.error || 'The payment page couldn\'t open. Please try again.'); location.href = j.url; }); })
+        chk('co-pw', $('co-pw').value.length >= 8);
+        if (bad.length) { $('co-err').textContent = bad.indexOf('co-pw') > -1 && bad.length === 1 ? 'Create a password of at least 8 characters.' : 'Please enter your name, email and a password.'; $(bad[0]).focus(); return; }
+        var btn = $('co-btn'), was = btn.textContent; btn.disabled = true; btn.textContent = 'Creating your account…'; $('co-err').textContent = '';
+        createAccount($).then(function () { btn.textContent = 'Opening secure checkout…'; return fetch('/api/pay/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'membership', plan: chosen, name: $('co-name').value.trim(), email: $('co-email').value.trim(), mode: mode || 'join', herdyard: !!hyOn, herdyardSites: !!(ov.querySelector('#hy-web') || {}).checked }) })
+          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.url) throw new Error(j.error || 'The payment page couldn\'t open. Please try again.'); location.href = j.url; }); }); })
           .catch(function (err) { $('co-err').textContent = err.message; btn.disabled = false; btn.textContent = was; });
         return;
       }
@@ -152,7 +159,12 @@
       chk('co-exp', /^\d{2} \/ \d{2}$/.test($('co-exp').value));
       chk('co-cvc', $('co-cvc').value.length >= 3);
       chk('co-zip', $('co-zip').value.trim().length >= 3);
-      if (bad.length) { $('co-err').textContent = 'Please complete the highlighted fields.'; $(bad[0]).focus(); return; }
+      chk('co-pw', $('co-pw').value.length >= 8);
+      if (bad.length) { $('co-err').textContent = bad.length === 1 && bad[0] === 'co-pw' ? 'Create a password of at least 8 characters.' : 'Please complete the highlighted fields.'; $(bad[0]).focus(); return; }
+      var cbtn = $('co-btn'), cwas = cbtn.textContent; cbtn.disabled = true; cbtn.textContent = 'Creating your account…'; $('co-err').textContent = '';
+      createAccount($).then(function () { cbtn.disabled = false; cbtn.textContent = cwas; finishPreview(); }, function (err) { $('co-err').textContent = err.message; cbtn.disabled = false; cbtn.textContent = cwas; });
+    });
+    function finishPreview() {
       var first = $('co-name').value.trim().split(/\s+/)[0], email = $('co-email').value.trim();
       // Preview only: never keep card details.
       ['co-num', 'co-exp', 'co-cvc'].forEach(function (id) { $(id).value = ''; });
@@ -166,7 +178,7 @@
         if (window.TWAConfetti) go();
         else { var sc = document.createElement('script'); sc.src = 'assets/twa-event-next.js?v=20261203e'; sc.onload = go; document.head.appendChild(sc); }
       })();
-    });
+    }
     ov.querySelector('.co-back').addEventListener('click', function () { slide(2); });
   }
   function build() {
@@ -213,13 +225,14 @@
           '<form class="co-pay" id="co-form" novalidate autocomplete="off"><h3 id="co-title">Complete your membership</h3>' +
             '<p class="co-note"><b>Preview:</b> payments aren\'t connected yet. Test details are filled in. Please don\'t enter real card details.</p>' +
             '<div class="co-two"><div class="co-f"><label for="co-name">Full name</label><input class="co-in" id="co-name" autocomplete="name"></div><div class="co-f"><label for="co-email">Email</label><input class="co-in" id="co-email" type="email" autocomplete="email"></div></div>' +
+            '<div class="co-f co-pwf"><label for="co-pw">Create a password <small style="font-weight:400;opacity:.7">for your TWA member login · 8+ characters</small></label><div style="position:relative"><input class="co-in" id="co-pw" type="password" autocomplete="new-password" minlength="8" style="padding-right:64px"><button type="button" id="co-pwshow" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;font:600 12px inherit;color:#09225a;cursor:pointer">Show</button></div></div>' +
             '<div class="co-f"><label for="co-num">Card information</label><div class="co-card"><div class="co-num"><input class="co-in" id="co-num" inputmode="numeric" placeholder="1234 1234 1234 1234" maxlength="19" autocomplete="off"><span class="co-brands" aria-hidden="true"><i>VISA</i><i>MC</i><i>AMEX</i></span></div><div class="co-card-row"><input class="co-in" id="co-exp" inputmode="numeric" placeholder="MM / YY" maxlength="7" autocomplete="off" aria-label="Expiration date"><input class="co-in" id="co-cvc" inputmode="numeric" placeholder="CVC" maxlength="4" autocomplete="off" aria-label="Security code"></div></div></div>' +
             '<div class="co-two"><div class="co-f"><label for="co-country">Country</label><select class="co-in" id="co-country"><option>United States</option><option>Canada</option><option>Mexico</option><option>Australia</option><option>Other</option></select></div><div class="co-f"><label for="co-zip">ZIP</label><input class="co-in" id="co-zip" inputmode="numeric" maxlength="10" autocomplete="postal-code"></div></div>' +
             '<p class="co-err" id="co-err" role="alert"></p>' +
             '<button class="co-btn" id="co-btn" type="submit">Pay</button>' +
             '<p class="co-secure"><span aria-hidden="true">🔒</span> Payments processed securely by <b>stripe</b></p>' +
           '</form>' +
-          '<div class="co-done" id="co-done" hidden><div class="co-check" aria-hidden="true">✓</div><h3>Welcome to the TWA!</h3><p id="co-done-msg"></p><div class="co-hyok" id="co-hyok" hidden><img src="assets/herdyard-pin.png" alt=""><div><b>You now have access to your Herd Yard account.</b><span>Your first 3 months are free. Sign in to start listing your cattle, beef and genetics.</span></div><a href="https://herdyard.com/signin" target="_blank" rel="noopener">Sign in to Herd Yard →</a></div><div class="co-hyok co-awa" id="co-awa" hidden><img src="assets/sponsors/logo-02.png" alt="Australian Wagyu Association"><div><b>Your Australian Wagyu Association membership is included.</b><span>Complete the AWA membership application so the AWA can set up your account.</span></div><a href="https://form.jotform.com/AustralianWagyuAssoc/australian-awa-membership-applicati" target="_blank" rel="noopener">Complete AWA application →</a></div><p class="co-prev">This is a preview, so no card was charged. When Stripe is connected, this is where payment is taken and a receipt is emailed.</p><a class="tj-go co-done-btn" id="co-close" href="member-login.html">Done, go to my TWA member login <span aria-hidden="true">→</span></a></div>' +
+          '<div class="co-done" id="co-done" hidden><div class="co-check" aria-hidden="true">✓</div><h3>Welcome to the TWA!</h3><p id="co-done-msg"></p><div class="co-hyok" id="co-hyok" hidden><img src="assets/herdyard-pin.png" alt=""><div><b>You now have access to your Herd Yard account.</b><span>Your first 3 months are free. Sign in to start listing your cattle, beef and genetics.</span></div><a href="https://herdyard.com/signin" target="_blank" rel="noopener">Sign in to Herd Yard →</a></div><div class="co-hyok co-awa" id="co-awa" hidden><img src="assets/sponsors/logo-02.png" alt="Australian Wagyu Association"><div><b>Your Australian Wagyu Association membership is included.</b><span>Complete the AWA membership application so the AWA can set up your account.</span></div><a href="https://form.jotform.com/AustralianWagyuAssoc/australian-awa-membership-applicati" target="_blank" rel="noopener">Complete AWA application →</a></div><p class="co-prev">Your TWA member account is saved and you’re signed in. This is a preview, so no card was charged; TWA staff will confirm your membership. When Stripe is connected, this is where payment is taken and a receipt is emailed.</p><a class="tj-go co-done-btn" id="co-close" href="member-dashboard.html">Go to my member dashboard <span aria-hidden="true">→</span></a></div>' +
         '</div>' +
       '</section></div></div></div>';
     document.body.appendChild(ov);
