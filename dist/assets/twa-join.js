@@ -61,7 +61,17 @@
     '.hy-devices{position:relative;padding-right:22px}.hy-screen{padding:4px 4px 5px;border-radius:6px 6px 0 0;background:#1d1f21}.hy-screen img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:2px}.hy-base{height:6px;margin:0 -6%;border-radius:0 0 6px 6px;background:linear-gradient(#d7dade,#a9aeb4)}' +
     '.hy-phone{position:absolute;right:0;bottom:-6px;width:30%;padding:2px;border-radius:7px;background:#1d1f21;box-shadow:0 6px 12px rgba(0,0,0,.25)}.hy-phone img{display:block;width:100%;aspect-ratio:390/800;object-fit:cover;object-position:top;border-radius:5px}' +
     '.hy-web h3{margin:0 0 2px;color:#2e2e2e;font:800 15px/1.25 "Poppins",Arial,sans-serif}.hy-web p{margin:0;color:#5b6a72;font-size:12.5px;line-height:1.45}' +
+    '.cx-panel{flex:1;display:flex;flex-direction:column;gap:16px;padding:6px 0 0}.cx-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.cx-top img{width:54px;height:54px;border-radius:12px;background:#fff;padding:5px;box-shadow:0 4px 12px rgba(9,34,90,.12)}.cx-kick{padding:7px 14px;border-radius:999px;background:#b0167a;color:#fff!important;font:800 11px/1 "DM Sans",Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase}' +
+    '.cx-main{flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,1fr);gap:clamp(20px,3vw,36px);align-items:center}' +
+    '.tj-hy .cx-main h2{margin:0 0 10px;color:#09225a;font:400 clamp(30px,3.6vw,46px)/1.05 "DM Serif Display",Georgia,serif}.tj-hy .cx-main h2 em{font-style:normal;color:#b0167a}.cx-lead{margin:0 0 16px;color:#40505a;font-size:15px;line-height:1.55}' +
+    '.cx-deal{padding:18px 20px;border-radius:16px;background:linear-gradient(135deg,#2a1426,#5a1747 60%,#b0167a);color:#fff;box-shadow:0 14px 30px rgba(90,23,71,.25)}.cx-deal b{display:block;font:400 28px/1.1 "DM Serif Display",Georgia,serif}.cx-deal .cx-when{margin-top:6px;font-size:14px;color:rgba(255,255,255,.9)}.cx-deal .cx-pill{display:inline-block;margin-top:12px;padding:6px 12px;border-radius:999px;background:#fff;color:#5a1747;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}' +
+    '.cx-yes{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;margin-top:16px;border-radius:999px;background:#b0167a;color:#fff!important;font-size:16px;font-weight:800;text-decoration:none;box-shadow:0 10px 22px rgba(176,22,122,.28);transition:transform .15s,background .15s}.cx-yes:hover{background:#8f1163;transform:translateY(-1px)}' +
+    '.cx-card{border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 16px 36px rgba(9,34,90,.16)}.cx-photo{position:relative;height:190px;background:#2a1426 url(assets/wagyuconx-2027.webp) left center/cover}.cx-photo span{position:absolute;left:14px;bottom:12px;padding:6px 11px;border-radius:8px;background:rgba(9,23,43,.8);color:#fff;font-size:12px;font-weight:700}' +
+    '.cx-list{margin:0;padding:16px 18px 18px;list-style:none;display:grid;gap:10px}.cx-list li{display:flex;gap:10px;align-items:flex-start;color:#263746;font-size:13.5px;line-height:1.4}.cx-list li i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#f7e6f1;color:#b0167a;font-style:normal;font-size:12px;font-weight:800}.cx-list b{color:#09225a}' +
+    '.cx-by{margin:0;padding:0 18px 16px;color:#68747a;font-size:12px}@media(max-width:820px){.cx-main{grid-template-columns:1fr}.cx-photo{height:150px}}' +
+    '.co-cx{display:flex;gap:12px;align-items:center;margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#f7e6f1;color:#5a1747;text-align:left}.co-cx b{display:block;color:#5a1747}.co-cx span{font-size:13px}.co-cx a{flex:none;color:#b0167a;font-weight:800;text-decoration:none}' +
     '.hy-check{display:inline-flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer;color:#2e2e2e;font-size:13px;font-weight:700}.hy-check:hover span{color:#257b5a}.hy-check input{width:18px;height:18px;accent-color:#257b5a;flex:none}' +
+    '.tj-box.step2{background:radial-gradient(circle at 100% 0,#f6e3ef 0,rgba(246,227,239,0) 50%),linear-gradient(180deg,#fffdf8,#f7f1ea)!important}.tj-box.step2:before{background:linear-gradient(90deg,#b0167a 0 66%,#e8dde3 66%)!important}.tj-hy .tj-back{color:#5a1747!important}' +
     '@media(max-width:820px){.tj-track{align-items:flex-start}.tj-box:not(.step1) #tj-p1,.tj-box:not(.step2) #tj-p2,.tj-box:not(.step3) #tj-p3{height:0;overflow:hidden}.hy-panel{flex:none;padding:4px 0 0;gap:14px}.hy-main{grid-template-columns:1fr}.hy-flow{height:290px}.hy-free-big{font-size:24px}.hy-then b{font-size:19px}.hy-save{font-size:10px;letter-spacing:.06em}.hy-web{grid-template-columns:96px minmax(0,1fr)}.hy-seal{width:74px;height:74px}.hy-seal b{font-size:17px}.hy-seal span{font-size:7px}.hy-deal{padding:16px}.hy-logo{width:90px}.hy-twa{width:42px;height:42px}.hy-root{width:92%}.hy-kids{gap:10px}.hy-chip{font-size:8.5px;left:8px}.hy-mini img{width:36px;height:30px}.hy-flow-tag{display:none}}' +
     '.tj-co{display:flex;flex-direction:column}.co-wrap{flex:1;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(18px,3vw,34px);align-items:stretch;font-family:"DM Sans",Arial,sans-serif}' +
     '.co-sum{display:flex;flex-direction:column;padding:22px;border-radius:18px;background:#09225a;color:#fff;box-shadow:0 18px 40px rgba(9,34,90,.25)}' +
@@ -83,7 +93,7 @@
     '@media(max-width:820px){.tj-ov{padding:0;align-items:stretch}.tj-box{max-height:none;height:100%;border-radius:0;padding-top:56px}.tj-box:before{border-radius:0}.tj-grid{grid-template-columns:1fr;gap:22px}.tj-plan{padding:24px 20px 20px}}';
 
   var ov, lastFocus, mode = '', chosen = 'preferred';
-  var hyOn = false;
+  var hyOn = false, cxOn = false;
   var PAY = null; // { enabled, mode } from /api/pay/config: card payments through Stripe once staff connect it
   function payCfg() { if (PAY) return Promise.resolve(PAY); return fetch('/api/pay/config', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : { enabled: false }; }).catch(function () { return { enabled: false }; }).then(function (j) { PAY = j; return j; }); }
   var TEST_PREFILL = true; // pre-fills the preview payment form with test details
@@ -101,7 +111,7 @@
   function toCheckout(activate) {
     if (!PAY) { payCfg().then(function () { toCheckout(activate); }); return; }
     hyOn = activate;
-    var web = ov.querySelector('#hy-web').checked;
+    var web = !!(ov.querySelector('#hy-web') || {}).checked;
     try { localStorage.setItem('twa-hy-web-interest', web ? '1' : '0'); } catch (e) {}
     var plan = PLANS.filter(function (p) { return p.key === chosen; })[0] || PLANS[0];
     var start = new Date(); start.setMonth(start.getMonth() + 3);
@@ -112,6 +122,7 @@
       '<div class="co-lab">' + verb + ' the TWA</div>' +
       '<div class="co-line"><div><b>' + esc(plan.name) + ' membership</b><small>' + (plan.key === 'lifetime' ? 'One-time payment · member for life' : 'Billed yearly') + '</small></div><strong>' + money2(plan.price) + '</strong></div>' +
       (activate ? '<div class="co-line co-hy"><div><b><img src="assets/herdyard-pin.png" alt="">Herd Yard membership</b><small>3 months free, then $79/mo starting ' + esc(startTxt) + '. 100% first-year money-back guarantee. Cancel anytime.</small></div><strong class="free">$0.00</strong></div>' : '') +
+      (cxOn ? '<div class="co-line"><div><b>WagyuConX 2027 delegate registration</b><small>Fort Worth, Texas · pricing and dates to be announced. We\'ll email you when registration opens.</small></div><strong class="free">$0.00</strong></div>' : '') +
       (web ? '<div class="co-line"><div><b>Herd Yard Sites</b><small>Interested in member pricing. Herd Yard will follow up after registration.</small></div><strong>No charge</strong></div>' : '') +
       '<div class="co-total"><span>Due today</span><b>' + money2(plan.price) + '</b></div>' +
       '<p class="co-renew">' + (plan.key === 'lifetime' ? 'No renewals.' : 'TWA membership renews yearly.') + (activate ? ' Herd Yard billed separately after your free months.' : '') + '</p>';
@@ -128,9 +139,14 @@
     }
     slide(3);
   }
+  function conxSignup($) { // adds the new member to the WagyuConX 2027 delegate list (no charge; shown in Admin → TWA Events)
+    return fetch('/api/events/connection/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: $('co-name').value.trim(), email: $('co-email').value.trim(), ranch: '', items: ['Delegate registration'] }) })
+      .then(function (r) { cxSaved = r.ok; }, function () { cxSaved = false; });
+  }
+  var cxSaved = false;
   function createAccount($) { // saves the member with their own email + password, signs them in
     return fetch('/api/member/join', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: $('co-name').value.trim(), email: $('co-email').value.trim(), password: $('co-pw').value, plan: chosen, mode: mode || 'join', herdyard: !!hyOn }) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Your account couldn\'t be created. Please try again.'); $('co-pw').value = ''; return j; }); });
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Your account couldn\'t be created. Please try again.'); $('co-pw').value = ''; if (cxOn) return conxSignup($).then(function () { return j; }); return j; }); });
   }
   function wireCheckout() {
     var $ = function (id) { return ov.querySelector('#' + id); };
@@ -170,6 +186,7 @@
       ['co-num', 'co-exp', 'co-cvc'].forEach(function (id) { $(id).value = ''; });
       $('co-done-msg').textContent = 'Thanks, ' + first + '. Your receipt and membership details will go to ' + email + '.';
       $('co-hyok').hidden = !hyOn;
+      $('co-cx').hidden = !(cxOn && cxSaved);
       $('co-awa').hidden = chosen !== 'preferred-plus';
       $('co-form').hidden = true; $('co-sum').hidden = true; ov.querySelector('.co-back').hidden = true; $('co-done').hidden = false; $('co-close').focus();
       (function () { // celebrate in TWA colors
@@ -197,27 +214,18 @@
       '<p class="tj-foot">Already a member? <a href="member-login.html">Sign in</a></p></section>' +
       '<section class="tj-pane tj-hy" id="tj-p2" aria-labelledby="hy-title" inert>' +
         '<button class="tj-back" type="button">← Change membership</button>' +
-        '<div class="hy-panel"><div class="hy-top"><div class="hy-lockup"><img class="hy-logo" src="assets/herdyard-logo.png" alt="Herd Yard"><span class="hy-plus" aria-hidden="true">+</span><img class="hy-twa" src="assets/twa-texas-logo.png" alt="Texas Wagyu Association"></div><div class="hy-kicker">Exclusive TWA offer</div></div>' +
-          '<div class="hy-main"><div class="hy-left">' +
-            '<h2 id="hy-title">Your ranch deserves a <em>bigger market.</em></h2>' +
-            '<p class="hy-lead">Sell on Herd Yard and reach TWA members too. Your registered Herd Yard listings post here automatically.</p>' +
-            '<div class="hy-deal"><div class="hy-deal-copy"><div class="hy-free-big">3 months free</div><div class="hy-then"><s>$99/mo</s> <b>$79/mo</b> thereafter.</div><div class="hy-save">Save $477 in your first year.</div></div>' +
-              '<div class="hy-seal-wrap"><div class="hy-seal" role="img" aria-label="100% first-year money-back guarantee"><div><b>100%</b><span>First-year<br>money-back<br>guarantee</span></div></div><small>Cancel anytime.</small></div></div>' +
-            '<a class="hy-yes" id="hy-yes" href="#">Activate My Membership <span aria-hidden="true">→</span></a>' +
+        '<div class="cx-panel"><div class="cx-top"><img src="assets/twa-texas-logo.png" alt="Texas Wagyu Association"><div class="cx-kick">Global conference · AWA × TWA</div></div>' +
+          '<div class="cx-main"><div class="cx-left">' +
+            '<h2 id="hy-title">Meet the world\'s Wagyu industry <em>in Texas.</em></h2>' +
+            '<p class="cx-lead">WagyuConX 2027 brings breeders, producers, feedlots, brands, processors, chefs, researchers and international buyers together in Fort Worth. Add yourself to the delegate list and be first to know when registration opens.</p>' +
+            '<div class="cx-deal"><b>WagyuConX 2027</b><div class="cx-when">Fort Worth, Texas · Dates to be announced</div><span class="cx-pill">No charge today · Members hear first</span></div>' +
+            '<a class="cx-yes" id="hy-yes" href="#">Sign me up for WagyuConX <span aria-hidden="true">→</span></a>' +
             '<a class="hy-no" id="hy-no" href="#">No thanks, continue to checkout</a>' +
           '</div>' +
-          '<div class="hy-tree" role="img" aria-label="Post a listing on Herd Yard once and it posts on the TWA site and on your own website">' +
-            '<div class="hy-node hy-root"><span class="hy-chip">Post on Herd Yard</span><div class="hy-lcard"><img src="assets/classifieds/cattle-02.webp" alt=""><div><div class="hy-lsrc"><img src="assets/herdyard-pin.png" alt="">Herd Yard listing</div><b>Registered fullblood heifer pair</b><i>$9,500</i></div></div></div>' +
-            '<svg class="hy-lines" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path class="hy-path" d="M200 0 V24 Q200 34 190 34 H110 Q100 34 100 44 V70"/><path class="hy-path" d="M200 24 Q200 34 210 34 H290 Q300 34 300 44 V70"/><circle cx="200" cy="2" r="4"/></svg>' +
-            '<div class="hy-kids">' +
-              '<div class="hy-node hy-kid twa"><span class="hy-chip">Posts on TWA</span><div class="hy-kidhead"><img src="assets/twa-texas-logo.png" alt=""><span>TWA Classifieds</span></div><div class="hy-mini"><img src="assets/classifieds/cattle-02.webp" alt=""><span><b>Fullblood heifer pair</b><i>$9,500</i></span></div></div>' +
-              '<div class="hy-node hy-kid site"><span class="hy-chip">Posts on your website</span><div class="hy-kidhead"><span class="hy-globe" aria-hidden="true"></span><span>yourranch.com</span></div><div class="hy-mini"><img src="assets/classifieds/cattle-02.webp" alt=""><span><b>Fullblood heifer pair</b><i>$9,500</i></span></div></div>' +
-            '</div><span class="hy-flow-tag">List once · seen everywhere</span>' +
-          '</div></div>' +
-          '<div class="hy-web"><div class="hy-devices" aria-hidden="true"><div class="hy-screen"><img src="assets/herdyard-site-example.webp" alt="" loading="lazy"></div><div class="hy-base"></div><div class="hy-phone"><img src="assets/herdyard-site-example-phone.webp" alt="" loading="lazy"></div></div>' +
-            '<div><h3>Get a Herd Yard Site with your store built in.</h3><p>Unlock exclusive member pricing on a custom website with your Herd Yard store built in.</p>' +
-            '<label class="hy-check"><input type="checkbox" id="hy-web"> <span>I\'m interested in learning more.</span></label></div></div>' +
-        '</div>' +
+          '<div class="cx-card"><div class="cx-photo" role="img" aria-label="WagyuConX 2027"><span>Fort Worth, Texas · 2027</span></div>' +
+            '<ul class="cx-list"><li><i>◎</i><span><b>Global delegates.</b> The world\'s luxury beef industry under one roof.</span></li><li><i>★</i><span><b>Includes The Big Texas Sale,</b> presented by Stud Wagyu Auction.</span></li><li><i>✓</i><span><b>Delegate registration.</b> Pricing and dates to be announced; we\'ll email you first.</span></li></ul>' +
+            '<p class="cx-by">Presented by the Australian Wagyu Association and the Texas Wagyu Association.</p></div>' +
+        '</div></div>' +
       '</section>' +
       '<section class="tj-pane tj-co" id="tj-p3" aria-labelledby="co-title" inert>' +
         '<button class="tj-back co-back" type="button">← Back</button>' +
@@ -232,7 +240,7 @@
             '<button class="co-btn" id="co-btn" type="submit">Pay</button>' +
             '<p class="co-secure"><span aria-hidden="true">🔒</span> Payments processed securely by <b>stripe</b></p>' +
           '</form>' +
-          '<div class="co-done" id="co-done" hidden><div class="co-check" aria-hidden="true">✓</div><h3>Welcome to the TWA!</h3><p id="co-done-msg"></p><div class="co-hyok" id="co-hyok" hidden><img src="assets/herdyard-pin.png" alt=""><div><b>You now have access to your Herd Yard account.</b><span>Your first 3 months are free. Sign in to start listing your cattle, beef and genetics.</span></div><a href="https://herdyard.com/signin" target="_blank" rel="noopener">Sign in to Herd Yard →</a></div><div class="co-hyok co-awa" id="co-awa" hidden><img src="assets/sponsors/logo-02.png" alt="Australian Wagyu Association"><div><b>Your Australian Wagyu Association membership is included.</b><span>Complete the AWA membership application so the AWA can set up your account.</span></div><a href="https://form.jotform.com/AustralianWagyuAssoc/australian-awa-membership-applicati" target="_blank" rel="noopener">Complete AWA application →</a></div><p class="co-prev">Your TWA member account is saved and you’re signed in. This is a preview, so no card was charged; TWA staff will confirm your membership. When Stripe is connected, this is where payment is taken and a receipt is emailed.</p><a class="tj-go co-done-btn" id="co-close" href="member-dashboard.html">Go to my member dashboard <span aria-hidden="true">→</span></a></div>' +
+          '<div class="co-done" id="co-done" hidden><div class="co-check" aria-hidden="true">✓</div><h3>Welcome to the TWA!</h3><p id="co-done-msg"></p><div class="co-hyok" id="co-hyok" hidden><img src="assets/herdyard-pin.png" alt=""><div><b>You now have access to your Herd Yard account.</b><span>Your first 3 months are free. Sign in to start listing your cattle, beef and genetics.</span></div><a href="https://herdyard.com/signin" target="_blank" rel="noopener">Sign in to Herd Yard →</a></div><div class="co-hyok co-awa" id="co-awa" hidden><img src="assets/sponsors/logo-02.png" alt="Australian Wagyu Association"><div><b>Your Australian Wagyu Association membership is included.</b><span>Complete the AWA membership application so the AWA can set up your account.</span></div><a href="https://form.jotform.com/AustralianWagyuAssoc/australian-awa-membership-applicati" target="_blank" rel="noopener">Complete AWA application →</a></div><div class="co-cx" id="co-cx" hidden><div><b>You\'re on the WagyuConX 2027 list.</b><span>We\'ll email you as soon as registration opens.</span></div><a href="events.html#connection">Event details →</a></div><p class="co-prev">Your TWA member account is saved and you’re signed in. This is a preview, so no card was charged; TWA staff will confirm your membership. When Stripe is connected, this is where payment is taken and a receipt is emailed.</p><a class="tj-go co-done-btn" id="co-close" href="member-dashboard.html">Go to my member dashboard <span aria-hidden="true">→</span></a></div>' +
         '</div>' +
       '</section></div></div></div>';
     document.body.appendChild(ov);
@@ -245,8 +253,8 @@
       });
     });
     ov.querySelector('#tj-p2 .tj-back').addEventListener('click', function () { slide(1); });
-    ov.querySelector('#hy-yes').addEventListener('click', function (e) { e.preventDefault(); toCheckout(true); });
-    ov.querySelector('#hy-no').addEventListener('click', function (e) { e.preventDefault(); toCheckout(false); });
+    ov.querySelector('#hy-yes').addEventListener('click', function (e) { e.preventDefault(); cxOn = true; toCheckout(false); });
+    ov.querySelector('#hy-no').addEventListener('click', function (e) { e.preventDefault(); cxOn = false; toCheckout(false); });
     wireCheckout();
     document.addEventListener('keydown', function (e) {
       if (ov.hidden) return;
