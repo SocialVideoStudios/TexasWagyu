@@ -99,7 +99,22 @@
       if (!(want === 'admin' ? signedIn.admin : signedIn.member)) { open(want === 'admin' ? 'admin' : 'member'); return; }
     }
     if (!signedIn.member && !signedIn.admin) return;
+    // Signed in: the red "Join TWA" / "Become a member" buttons become "Log out".
+    var swapped = [];
+    document.querySelectorAll('a[data-join]').forEach(function (b) {
+      if (b.closest('.tl-ov') || b.closest('.tj-ov') || !/\b(btn|join-btn|twh-btn)\b/.test(b.className)) return;
+      b.setAttribute('data-join-html', b.innerHTML); b.setAttribute('data-join-href', b.getAttribute('href') || '');
+      b.removeAttribute('data-join'); b.setAttribute('data-logout', ''); b.setAttribute('href', '#');
+      b.innerHTML = 'Log out'; swapped.push(b);
+    });
+    var accountHref = signedIn.member ? '/member-dashboard.html' : '/admin-dashboard.html';
     headerLinks().forEach(function (a) {
+      var bar = a.closest('header, nav, .twh-actions, .nav-actions') || a.parentNode;
+      if (swapped.some(function (b) { return bar.contains(b); })) {
+        // The red button in this header is now "Log out", so this link becomes "My account".
+        a.setAttribute('data-was-login', a.textContent); a.removeAttribute('data-login'); a.classList.add('nav-account-link');
+        a.textContent = 'My account'; a.setAttribute('href', accountHref); return;
+      }
       a.textContent = 'Log out'; a.setAttribute('data-logout', ''); a.setAttribute('href', '#');
       if ((a.classList.contains('nav-login') || a.classList.contains('twh-login')) && !document.querySelector('.nav-account')) {
         var acct = document.createElement('a'); acct.className = a.className + ' nav-account';
@@ -121,6 +136,8 @@
         signedIn = { member: false, admin: false };
         // Back to "Log in" in the header, then show the pop-up right here.
         document.querySelectorAll('.nav-account').forEach(function (x) { x.remove(); });
+        document.querySelectorAll('[data-join-html]').forEach(function (b) { b.innerHTML = b.getAttribute('data-join-html'); b.setAttribute('href', b.getAttribute('data-join-href') || '/membership-checkout.html'); b.removeAttribute('data-join-html'); b.removeAttribute('data-join-href'); b.removeAttribute('data-logout'); b.setAttribute('data-join', ''); });
+        document.querySelectorAll('[data-was-login]').forEach(function (x) { x.textContent = 'Log in'; x.setAttribute('href', '/member-login.html'); x.setAttribute('data-login', ''); x.removeAttribute('data-was-login'); x.classList.remove('nav-account-link'); });
         document.querySelectorAll('[data-logout]').forEach(function (x) { if (x.hasAttribute('data-login')) { x.removeAttribute('data-logout'); x.textContent = x.closest('footer') ? x.textContent : 'Log in'; x.setAttribute('href', '/member-login.html'); } });
         open(kind, { required: PROTECTED });
       });

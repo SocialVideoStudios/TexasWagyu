@@ -48,7 +48,7 @@ TOGGLE = ('<script>(function(){var t=document.querySelector(".twh-toggle"),p=doc
 HEADER = '<!--twa-header-->' + rename(absolutize(top)) + rename(absolutize(hdr)).replace('id="mobile-menu"', 'id="twh-menu"').replace('aria-controls="mobile-menu"', 'aria-controls="twh-menu"') + TOGGLE + '<!--/twa-header-->'
 FOOTER = '<!--twa-footer-->' + rename(absolutize(ftr)) + '<!--/twa-footer-->'
 CSS = '<link rel="stylesheet" href="/assets/twa-chrome.css?v=2">'
-SCRIPTS = {'twa-login.js': '<script src="/assets/twa-login.js?v=5" defer></script>'}
+SCRIPTS = {'twa-login.js': '<script src="/assets/twa-login.js?v=6" defer></script>'}
 
 def strip_old_top(body):
     """Remove the page's own top bar right after <body>: an optional thin strip, then one header/nav bar."""
