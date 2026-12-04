@@ -1,11 +1,14 @@
 /* WagyuConX 2027 pop-up: appears once per visit, after the reader scrolls past the "Members save more" banner. */
 (function () {
-  // Switched off on 2026-12-04 at the owner's request. Set ENABLED to true to bring the pop-up back
-  // (or add ?conx=on to the homepage address to preview it).
-  var ENABLED = false;
-  if (!ENABLED && !/[?&]conx=on\b/.test(location.search)) return;
-  var KEY = 'twa-conx-offer-seen';
-  try { if (sessionStorage.getItem(KEY)) return; } catch (e) {}
+  // Off by default (2026-12-04). The "WagyuConX pop-up" switch in the homepage footer turns it on for that browser;
+  // ?conx=on in the address previews it once.
+  var KEY = 'twa-conx-offer-seen', PREF = 'twa-conx';
+  function enabled() {
+    if (/[?&]conx=on\b/.test(location.search)) return true;
+    try { return localStorage.getItem(PREF) === 'on'; } catch (e) { return false; }
+  }
+  var seen = false;
+  try { seen = !!sessionStorage.getItem(KEY); } catch (e) {}
   var anchor = document.querySelector('.benefits-deals') || document.getElementById('about');
   if (!anchor) return;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -81,9 +84,26 @@
   // Trigger once the banner has scrolled up past the top of the screen, after a short pause.
   var timer = null;
   function check() {
-    if (shown) return;
+    if (shown || seen || !enabled()) return;
     var r = anchor.getBoundingClientRect();
     if (r.bottom < window.innerHeight * 0.15) { if (!timer) timer = setTimeout(open, 700); }
   }
   window.addEventListener('scroll', check, { passive: true });
+
+  // Footer switch
+  var slot = document.getElementById('site-toggles');
+  if (slot) {
+    var tog = document.createElement('button');
+    tog.type = 'button'; tog.className = 'ft-tog'; tog.setAttribute('role', 'switch');
+    tog.innerHTML = '<span>WagyuConX pop-up</span><i aria-hidden="true"></i>';
+    var syncTog = function () { var on = enabled(); tog.setAttribute('aria-checked', String(on)); tog.title = on ? 'Turn off the WagyuConX pop-up' : 'Turn on the WagyuConX pop-up'; };
+    tog.addEventListener('click', function () {
+      var on = !enabled();
+      try { localStorage.setItem(PREF, on ? 'on' : 'off'); } catch (e) {}
+      syncTog();
+      if (on) { seen = false; shown = false; open(); }
+    });
+    syncTog();
+    slot.appendChild(tog);
+  }
 })();

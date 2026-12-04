@@ -1,4 +1,4 @@
-/* Light seasonal snowfall for the homepage, with an on/off toggle in the top strip.
+/* Light seasonal snowfall for the homepage, with a labeled on/off switch in the footer.
    Canvas: fixed, full screen, pointer-events none, z-index 30, aria-hidden. Off for reduced motion. */
 (function () {
   'use strict';
@@ -93,23 +93,22 @@
   function on() { if (!snow && !(reduce && reduce.matches)) snow = new Snowfall(); }
   function off() { if (snow) { snow.destroy(); snow = null; } }
 
-  // Toggle in the top right of the thin top strip.
-  var css = document.createElement('style');
-  css.textContent =
-    '.topline{position:relative}' +
-    '.snow-tog{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:7px;height:22px;padding:0;border:0;border-radius:999px;background:none;color:rgba(255,253,248,.85);font:700 9px "DM Sans",Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;line-height:1}' +
-    '.snow-tog:hover{opacity:.85}.topline .snow-tog span{color:rgba(255,253,248,.88)!important}' +
-    '.snow-tog i{position:relative;display:block;width:26px;height:14px;border-radius:999px;background:rgba(255,255,255,.25);transition:background .25s}' +
-    '.snow-tog i:after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:#fff;transition:transform .25s}' +
-    '.snow-tog[aria-checked="true"] i{background:#c4a66d}.snow-tog[aria-checked="true"] i:after{transform:translateX(12px)}' +
-    '.snow-tog:focus-visible{outline:2px solid #e4c16f;outline-offset:2px}' +
-    '@media(max-width:640px){.snow-tog .snow-lbl{display:none}.snow-tog{right:10px}.topline{padding-right:52px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}}';
-  document.head.appendChild(css);
+  // Labeled switches in the homepage footer (shared style with the WagyuConX switch).
+  var tcss = document.createElement('style');
+  tcss.textContent =
+    '.site-toggles{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;padding:14px 20px 4px;border-top:1px solid rgba(255,255,255,.08)}' +
+    '.ft-tog{display:inline-flex;align-items:center;gap:9px;padding:4px 2px;border:0;background:none;color:rgba(255,253,248,.78);font:600 12px "DM Sans",Arial,sans-serif;letter-spacing:.02em;cursor:pointer;line-height:1}' +
+    '.ft-tog:hover{color:#fff}' +
+    '.ft-tog i{position:relative;display:block;width:30px;height:16px;border-radius:999px;background:rgba(255,255,255,.22);transition:background .25s;flex:none}' +
+    '.ft-tog i:after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .25s}' +
+    '.ft-tog[aria-checked="true"] i{background:#c4a66d}.ft-tog[aria-checked="true"] i:after{transform:translateX(14px)}' +
+    '.ft-tog:focus-visible{outline:2px solid #e4c16f;outline-offset:3px;border-radius:6px}';
+  document.head.appendChild(tcss);
 
-  var strip = document.querySelector('.topline');
+  var strip = document.getElementById('site-toggles');
   var btn = document.createElement('button');
-  btn.type = 'button'; btn.className = 'snow-tog'; btn.setAttribute('role', 'switch');
-  btn.innerHTML = '<i aria-hidden="true"></i>';
+  btn.type = 'button'; btn.className = 'ft-tog snow-tog'; btn.setAttribute('role', 'switch');
+  btn.innerHTML = '<span>Holiday effects</span><i aria-hidden="true"></i>';
   function sync() {
     var isOn = !!snow;
     document.documentElement.classList.toggle('twa-xmas-off', !wanted());
