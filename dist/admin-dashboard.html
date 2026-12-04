@@ -355,7 +355,9 @@ document.querySelectorAll('.side-nav [data-page="team"]').forEach(b=>b.addEventL
   }
   // ---- Edit event ----
   var modal=$('ev-edit'),form=$('ev-form');
-  function optRow(o){return '<div class="ev-orow"><input data-k="name" value="'+esc(o.name)+'" placeholder="Option name" aria-label="Option name"><input data-k="price" type="number" min="0" step="1" value="'+esc(o.price)+'" placeholder="Price $" aria-label="Price in dollars"><input data-k="details" value="'+esc(o.details)+'" placeholder="What\'s included" aria-label="What\'s included"><button type="button" class="ev-rm" aria-label="Remove option">×</button></div>'}
+  function priceTxt(n){n=Math.max(0,Math.round(+String(n==null?0:n).replace(/[^\d.]/g,'')||0));return '$'+n.toLocaleString('en-US')}
+  function priceNum(v){return Math.max(0,parseInt(String(v||'').replace(/[^\d]/g,''),10)||0)}
+  function optRow(o){return '<div class="ev-orow"><input data-k="name" value="'+esc(o.name)+'" placeholder="Option name" aria-label="Option name"><input data-k="price" inputmode="numeric" value="'+priceTxt(o.price)+'" placeholder="$0" aria-label="Price in dollars"><input data-k="details" value="'+esc(o.details)+'" placeholder="What\'s included" aria-label="What\'s included"><button type="button" class="ev-rm" aria-label="Remove option">×</button></div>'}
   function openEdit(){
     var e=cur;$('ev-etitle').textContent=e.title;$('ev-err').textContent='';
     ['title','tagline','status','capacity','when','startsOn','endsOn','where','description','link'].forEach(function(k){form.elements[k].value=e[k]==null?'':e[k]});
@@ -363,6 +365,8 @@ document.querySelectorAll('.side-nav [data-page="team"]').forEach(b=>b.addEventL
     $('ev-opts').innerHTML=GROUPS.map(function(g){return '<div data-group="'+g[0]+'"><h3>'+g[1]+'</h3><p>'+g[2]+'</p><div class="ev-olist">'+((e.options&&e.options[g[0]])||[]).map(optRow).join('')+'</div><button type="button" class="ev-add">+ Add option</button></div>'}).join('');
     modal.hidden=false;form.elements.title.focus();
   }
+  $('ev-opts').addEventListener('input',function(e){var t=e.target;if(t.dataset.k!=='price')return;var digits=t.value.replace(/[^\d]/g,'');t.value=digits?priceTxt(digits):'';t.setSelectionRange(t.value.length,t.value.length)});
+  $('ev-opts').addEventListener('blur',function(e){if(e.target.dataset.k==='price')e.target.value=priceTxt(e.target.value)},true);
   $('ev-opts').addEventListener('click',function(e){
     if(e.target.classList.contains('ev-rm'))e.target.closest('.ev-orow').remove();
     if(e.target.classList.contains('ev-add')){e.target.previousElementSibling.insertAdjacentHTML('beforeend',optRow({name:'',price:0,details:''}));e.target.previousElementSibling.lastElementChild.querySelector('input').focus()}
@@ -373,7 +377,7 @@ document.querySelectorAll('.side-nav [data-page="team"]').forEach(b=>b.addEventL
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.hidden)closeEdit()});
   form.addEventListener('submit',function(ev){ev.preventDefault();
     var f=form.elements;if(!f.title.value.trim()){$('ev-err').textContent='The event needs a title.';return}
-    var options={};GROUPS.forEach(function(g){options[g[0]]=[].map.call(form.querySelectorAll('[data-group="'+g[0]+'"] .ev-orow'),function(r){return{name:r.querySelector('[data-k=name]').value.trim(),price:Math.max(0,Math.round(+r.querySelector('[data-k=price]').value||0)),details:r.querySelector('[data-k=details]').value.trim()}}).filter(function(o){return o.name})});
+    var options={};GROUPS.forEach(function(g){options[g[0]]=[].map.call(form.querySelectorAll('[data-group="'+g[0]+'"] .ev-orow'),function(r){return{name:r.querySelector('[data-k=name]').value.trim(),price:priceNum(r.querySelector('[data-k=price]').value),details:r.querySelector('[data-k=details]').value.trim()}}).filter(function(o){return o.name})});
     var body={title:f.title.value,tagline:f.tagline.value,status:f.status.value,capacity:f.capacity.value,when:f.when.value,startsOn:f.startsOn.value,endsOn:f.endsOn.value,where:f.where.value,description:f.description.value,link:f.link.value,tba:f.tba.checked,options:options};
     var btn=form.querySelector('[type=submit]');btn.disabled=true;$('ev-err').textContent='';
     api('/api/admin/events/'+encodeURIComponent(cur.key),{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(n){
