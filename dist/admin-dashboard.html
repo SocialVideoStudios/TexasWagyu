@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta name="robots" content="noindex,nofollow">
-  <meta charset="utf-8"><script src="assets/twa-demo.js?v=20261204b"></script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b60">
+  <meta charset="utf-8"><script src="assets/twa-demo.js?v=20261204c"></script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b60">
   <meta name="description" content="Texas Wagyu Association administrative dashboard preview.">
   <title>TWA Admin Dashboard | Texas Wagyu Association</title>
   <meta property="og:type" content="website">
@@ -96,7 +96,7 @@
 <div class="st-hook"><b>Webhook</b> (so payments are confirmed automatically): in Stripe go to <a href="https://dashboard.stripe.com/webhooks" target="_blank" rel="noopener">Developers → Webhooks</a> → <i>Add endpoint</i>, paste this address and choose the events <code>checkout.session.completed</code>, <code>checkout.session.async_payment_succeeded</code>, <code>checkout.session.expired</code> and <code>charge.refunded</code>. Then copy the endpoint's <i>Signing secret</i> below.
 <div class="st-url"><input id="st-hookurl" readonly aria-label="Webhook address"><button type="button" class="btn secondary small" id="st-copy">Copy</button></div></div>
 <label>Webhook signing secret<input name="webhookSecret" type="password" placeholder="whsec_…" spellcheck="false" autocomplete="new-password"><small id="st-wh-hint">Optional, but recommended.</small></label>
-<p class="st-err" id="st-err" role="alert"></p>
+<div class="st-steps"><b>Industry Partner payouts:</b> partners connect their own Stripe accounts from their member Settings using <b>Stripe Connect</b>. Turn it on once at <a href="https://dashboard.stripe.com/connect" target="_blank" rel="noopener">dashboard.stripe.com → Connect</a> (choose “Standard” accounts). TWA only stores each partner’s Stripe account ID.</div><p class="st-err" id="st-err" role="alert"></p>
 <div class="st-actions"><button class="btn" type="submit" id="st-save">Connect Stripe</button><button class="btn secondary" type="button" id="st-off" hidden>Disconnect</button></div>
 </form></article></div></div></section>
       <section class="page" id="page-team"><div class="page-header"><div><div class="eyebrow">Access &amp; accountability</div><h1>Staff &amp; activity.</h1><p>Invite staff with their own sign-in. Never share one password between people.</p></div><button class="btn" type="button" id="st-invite-btn">+ Invite staff</button></div>

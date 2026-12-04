@@ -251,6 +251,7 @@
       if (body.password) m.hasPassword = true; db.me = m.id; db.memberOut = false; save(); return [200, prof(m)]; }
     if (seg[0] === 'partner') {
       var mm = me(), mp = mine();
+      if (path === '/api/partner/stripe') { if (method === 'DELETE') { db.pstripe = null; save(); } return [200, Object.assign({ available: false, partner: !!mp, mode: null, connected: false, account: null }, db.pstripe || {})]; }
       if (path === '/api/partner/mine' && method === 'GET') return [200, { member: { id: mm.id, name: mm.name, company: mm.company, email: mm.email }, partner: mp }];
       if (path === '/api/partner/optin') { if (!mp) { mp = { id: 'partner-test-' + Date.now(), memberId: mm.id, company: mm.company, logo: '', logoStatus: '', website: '', category: '', ein: '',
           contactName: mm.name, email: mm.email, phone: '', description: '', paidAt: new Date().toISOString(), paidUntil: new Date(Date.now() + 365 * 864e5).toISOString(),
