@@ -178,11 +178,11 @@
     ov.querySelector('#co-form').hidden = false; ov.querySelector('#co-sum').hidden = false; ov.querySelector('.co-back').hidden = false; ov.querySelector('#co-done').hidden = true; ov.querySelector('#co-err').textContent = '';
     var live = !!(PAY && PAY.enabled);
     [ov.querySelector('#co-num'), ov.querySelector('#co-zip')].forEach(function (x) { var box = x && (x.id === 'co-num' ? x.closest('.co-f') : x.closest('.co-two')); if (box) box.hidden = live; });
-    var note = ov.querySelector('.co-note'); if (note) note.innerHTML = live ? (PAY.mode === 'test' ? '<b>Test mode:</b> on the next page use Stripe\'s test card 4242 4242 4242 4242. No real money moves.' : 'You\'ll enter your card on Stripe\'s secure checkout page.') : '<b>Preview:</b> payments aren\'t connected yet. Test details are filled in. Please don\'t enter real card details.';
+    var note = ov.querySelector('.co-note'); if (note) note.innerHTML = live ? (PAY.mode === 'test' ? '<b>Test mode:</b> on the next page use Stripe\'s test card 4242 4242 4242 4242. No real money moves.' : 'You\'ll enter your card on Stripe\'s secure checkout page.') : '<b>Preview:</b> payments aren\'t connected yet, so no card is charged. A test card is filled in; please don\'t enter real card details.';
     if (live) ov.querySelector('#co-btn').textContent = 'Continue to secure payment · ' + money2(plan.price + (cxOn ? cxTotal : 0));
     if (TEST_PREFILL && !live) {
       // Testing only: Stripe's standard test card. Turn off with TEST_PREFILL = false before going live.
-      var v = { 'co-name': 'Test Member', 'co-email': 'test@example.com', 'co-num': '4242 4242 4242 4242', 'co-exp': '12 / 30', 'co-cvc': '123', 'co-zip': '75001' };
+      var v = { 'co-num': '4242 4242 4242 4242', 'co-exp': '12 / 30', 'co-cvc': '123', 'co-zip': '75001' };
       Object.keys(v).forEach(function (id) { var el = ov.querySelector('#' + id); if (el) { el.value = v[id]; el.classList.remove('bad'); } });
     }
     slide(3);
@@ -236,7 +236,7 @@
       $('co-cx').hidden = !(cxOn && cxSaved);
       if (cxOn) { $('co-cx-s').textContent = 'We\'ll email you as soon as registration opens.'; $('dn-chips').innerHTML = cxItems.map(function (n) { return '<i>' + esc(n) + '</i>'; }).join(''); }
       $('co-awa').hidden = chosen !== 'preferred-plus';
-      $('co-form').hidden = true; $('co-sum').hidden = true; ov.querySelector('.co-back').hidden = true; $('co-done').hidden = false; $('co-close').focus();
+      $('co-form').hidden = true; $('co-sum').hidden = true; ov.querySelector('.co-back').hidden = true; $('co-done').hidden = false; $('co-close').focus({ preventScroll: true }); var bx0 = ov.querySelector('.tj-box'); if (bx0) bx0.scrollTop = 0; var p30 = ov.querySelector('#tj-p3'); if (p30) p30.scrollTop = 0;
       (function () { // celebrate in TWA colors
         var C = ['#09225a', '#af102c', '#c4a66d', '#e0c27f', '#ffffff', '#5a7bbf'];
         function go() { if (window.TWAConfetti) window.TWAConfetti(C); }
@@ -289,7 +289,7 @@
         '<button class="tj-back co-back" type="button">← Back</button>' +
         '<div class="co-wrap"><div class="co-sum" id="co-sum"></div>' +
           '<form class="co-pay" id="co-form" novalidate autocomplete="off"><h3 id="co-title">Complete your membership</h3>' +
-            '<p class="co-note"><b>Preview:</b> payments aren\'t connected yet. Test details are filled in. Please don\'t enter real card details.</p>' +
+            '<p class="co-note"><b>Preview:</b> payments aren\'t connected yet, so no card is charged. A test card is filled in; please don\'t enter real card details.</p>' +
             '<div class="co-two"><div class="co-f"><label for="co-name">Full name</label><input class="co-in" id="co-name" autocomplete="name"></div><div class="co-f"><label for="co-email">Email</label><input class="co-in" id="co-email" type="email" autocomplete="email"></div></div>' +
             '<div class="co-f"><label for="co-num">Card information</label><div class="co-card"><div class="co-num"><input class="co-in" id="co-num" inputmode="numeric" placeholder="1234 1234 1234 1234" maxlength="19" autocomplete="off"><span class="co-brands" aria-hidden="true"><i>VISA</i><i>MC</i><i>AMEX</i></span></div><div class="co-card-row"><input class="co-in" id="co-exp" inputmode="numeric" placeholder="MM / YY" maxlength="7" autocomplete="off" aria-label="Expiration date"><input class="co-in" id="co-cvc" inputmode="numeric" placeholder="CVC" maxlength="4" autocomplete="off" aria-label="Security code"></div></div></div>' +
             '<div class="co-two"><div class="co-f"><label for="co-country">Country</label><select class="co-in" id="co-country"><option>United States</option><option>Canada</option><option>Mexico</option><option>Australia</option><option>Other</option></select></div><div class="co-f"><label for="co-zip">ZIP</label><input class="co-in" id="co-zip" inputmode="numeric" maxlength="10" autocomplete="postal-code"></div></div>' +
