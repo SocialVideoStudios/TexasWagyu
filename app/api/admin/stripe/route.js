@@ -18,7 +18,7 @@ async function status() {
   try { secret = v ? unseal(v.secret) : ''; webhook = v ? unseal(v.webhook) : ''; } catch (e) { secret = ''; }
   return {
     connected: !!secret, mode: v && v.mode || null, publishableKey: v && v.publishable || '', secretKey: last4(secret),
-    webhookSet: !!webhook, account: v && v.account || null, connectedAt: v && v.connectedAt || null,
+    webhookSet: !!webhook, connectWebhookSet: !!(v && v.connectWebhook), account: v && v.account || null, connectedAt: v && v.connectedAt || null,
     webhookUrl: (await origin()) + '/api/stripe/webhook',
   };
 }
@@ -51,6 +51,9 @@ export const PUT = handler(async (req) => {
   let sk = String(b.secretKey || '').trim(), wh = String(b.webhookSecret || '').trim();
   if (!sk && old.secret) { try { sk = unseal(old.secret); } catch (e) { sk = ''; } }
   if (!wh && old.webhook) { try { wh = unseal(old.webhook); } catch (e) { wh = ''; } }
+  let cw = String(b.connectWebhookSecret || '').trim();
+  if (!cw && old.connectWebhook) { try { cw = unseal(old.connectWebhook); } catch (e) { cw = ''; } }
+  if (cw && !/^whsec_[A-Za-z0-9]+$/.test(cw)) return fail('The Connect webhook signing secret should start with whsec_.');
   if (!/^pk_(test|live)_[A-Za-z0-9]+$/.test(pk)) return fail('The publishable key should start with pk_live_ or pk_test_.');
   if (!/^(sk|rk)_(test|live)_[A-Za-z0-9]+$/.test(sk)) return fail('The secret key should start with sk_live_, sk_test_, rk_live_ or rk_test_.');
   if (wh && !/^whsec_[A-Za-z0-9]+$/.test(wh)) return fail('The webhook signing secret should start with whsec_.');
@@ -58,7 +61,7 @@ export const PUT = handler(async (req) => {
   if (!sk.includes('_' + mode + '_')) return fail('The publishable and secret keys are from different modes (one live, one test).');
   let account;
   try { account = await checkKey(sk); } catch (e) { return fail(e.message || 'Couldn\'t reach Stripe with that key.'); }
-  await putSetting('stripe', { publishable: pk, secret: seal(sk), webhook: wh ? seal(wh) : '', mode, account, connectedAt: old.connectedAt || new Date().toISOString(), updatedBy: admin.email }, admin.id);
+  await putSetting('stripe', { publishable: pk, secret: seal(sk), webhook: wh ? seal(wh) : '', connectWebhook: cw ? seal(cw) : '', mode, account, connectedAt: old.connectedAt || new Date().toISOString(), updatedBy: admin.email }, admin.id);
   return json(await status());
 });
 

@@ -11,10 +11,11 @@ export const GET = handler(async () => {
       count(r.id) FILTER (WHERE r.payment_status <> 'cancelled')::int AS signups,
       count(r.id) FILTER (WHERE r.payment_status = 'paid')::int AS paid,
       count(r.id) FILTER (WHERE r.payment_status = 'unpaid')::int AS unpaid,
-      coalesce(sum(r.total_cents) FILTER (WHERE r.payment_status = 'paid'), 0)::int AS collected_cents
+      coalesce(sum(r.total_cents) FILTER (WHERE r.payment_status = 'paid'), 0)::int AS collected_cents,
+      (SELECT coalesce(sum(p.app_fee_cents), 0)::int FROM payments p WHERE p.kind = 'event' AND p.status = 'paid' AND p.meta->>'event' = e.key) AS twa_fee_cents
     FROM events e LEFT JOIN event_registrations r ON r.event_key = e.key
     GROUP BY e.key ORDER BY e.sort_order, e.created_at`);
-  return json({ events: rows.map((r) => Object.assign(eventOut(r), { signups: r.signups, paid: r.paid, unpaid: r.unpaid, collected: r.collected_cents / 100 })) });
+  return json({ events: rows.map((r) => Object.assign(eventOut(r), { signups: r.signups, paid: r.paid, unpaid: r.unpaid, collected: r.collected_cents / 100, payee: r.payee || '', feeType: r.fee_type, feeValue: Number(r.fee_value) || 0, twaShare: r.payee ? r.twa_fee_cents / 100 : r.collected_cents / 100 })) });
 });
 
 // Staff: add a new event. It starts as a draft (not shown on the public events page) until staff open it up.

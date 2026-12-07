@@ -10,8 +10,10 @@ export async function POST(req) {
   const raw = await req.text();
   let cfg;
   try { cfg = await stripeConfig(); } catch (e) { return fail('Unavailable', 503); }
-  if (!cfg || !cfg.webhook) return fail('Webhook not set up', 400);
-  if (!verifySignature(raw, req.headers.get('stripe-signature'), cfg.webhook)) return fail('Bad signature', 400);
+  if (!cfg || !(cfg.webhook || cfg.connectWebhook)) return fail('Webhook not set up', 400);
+  // TWA's own payments are signed with the webhook secret; payments on connected accounts (partners, AuWA) with the Connect webhook secret.
+  const sig = req.headers.get('stripe-signature');
+  if (!verifySignature(raw, sig, cfg.webhook) && !verifySignature(raw, sig, cfg.connectWebhook)) return fail('Bad signature', 400);
   let ev;
   try { ev = JSON.parse(raw); } catch (e) { return fail('Bad payload', 400); }
   const s = ev.data && ev.data.object;
