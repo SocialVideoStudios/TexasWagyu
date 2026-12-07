@@ -25,11 +25,18 @@ export const PUT = handler(async (req, { params }) => {
   const date = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? v : null);
   const cap = Number.parseInt(b.capacity, 10);
   const link = clip(b.link, 300);
+  // Photo: '' removes it; a data:image URL (resized in the browser) replaces it; anything else keeps the current one.
+  let photo = ev.photo;
+  if (b.photo === '') photo = '';
+  else if (typeof b.photo === 'string' && b.photo.startsWith('data:')) {
+    if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b.photo) || b.photo.length > 2800000) return fail('That photo couldn\'t be saved. Try a JPG or PNG under 2 MB.');
+    photo = b.photo;
+  }
   const rows = await q(`UPDATE events SET title=$2, tagline=$3, when_text=$4, starts_on=$5, ends_on=$6, where_text=$7, description=$8,
-      status=$9, capacity=$10, tba=$11, options=$12, link=$13, updated_at=now() WHERE key=$1 RETURNING *`,
+      status=$9, capacity=$10, tba=$11, options=$12, link=$13, photo=$14, updated_at=now() WHERE key=$1 RETURNING *`,
     [ev.key, title, clip(b.tagline, 160), clip(b.when, 160), date(b.startsOn), date(b.endsOn), clip(b.where, 200),
      clip(b.description, 4000), status, Number.isFinite(cap) && cap > 0 ? cap : null, !!b.tba,
-     JSON.stringify(cleanOptions(b.options)), /^https?:\/\//i.test(link) ? link : '']);
+     JSON.stringify(cleanOptions(b.options)), /^https?:\/\//i.test(link) ? link : '', photo]);
   return json(eventOut(rows[0]));
 });
 
