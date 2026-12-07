@@ -4,7 +4,8 @@ import { q } from '../../../../lib/db.js';
 import { json, fail, readJson, sameOrigin, currentAdmin } from '../../../../lib/auth.js';
 import { handler } from '../../../../lib/handler.js';
 import { stripeConfig, stripeApi } from '../../../../lib/stripe.js';
-import { COUNTRIES, refreshAccount, payoutOptions } from '../../../../lib/payouts.js';
+import { COUNTRIES, refreshAccount, payoutOptions, getSplits, putSplits } from '../../../../lib/payouts.js';
+import { membershipPlans } from '../../../../lib/stripe.js';
 export const dynamic = 'force-dynamic';
 async function site() { const h = await headers(); return (h.get('x-forwarded-proto') || 'https').split(',')[0] + '://' + (h.get('x-forwarded-host') || h.get('host')); }
 function out(r, base) {
@@ -23,7 +24,9 @@ export const GET = handler(async () => {
     try { const st = await refreshAccount(cfg.secret, r.stripe_account, stripeApi); r.stripe_state = st; await q(`UPDATE payees SET stripe_state = $2, connected_at = CASE WHEN $3 THEN coalesce(connected_at, now()) ELSE connected_at END WHERE id = $1`, [r.id, JSON.stringify(st), st.chargesEnabled]); } catch (e) {}
   }
   const base = await site();
-  return json({ stripe: !!cfg, mode: cfg ? cfg.mode : null, payees: rows.map((r) => out(r, base)), options: await payoutOptions(), countries: COUNTRIES });
+  const plans = membershipPlans();
+  return json({ stripe: !!cfg, mode: cfg ? cfg.mode : null, payees: rows.map((r) => out(r, base)), options: await payoutOptions(), countries: COUNTRIES,
+    plans: Object.keys(plans).map((k) => ({ key: k, name: plans[k].name, price: plans[k].price })), splits: await getSplits() });
 });
 // Staff: add a payout account. TWA then sends the connect link to that organization.
 export const POST = handler(async (req) => {
@@ -37,4 +40,21 @@ export const POST = handler(async (req) => {
   const country = COUNTRIES[b.country] ? b.country : 'US';
   const r = (await q('INSERT INTO payees (name, email, country, connect_token) VALUES ($1, $2, $3, $4) RETURNING *', [name, email, country, randomBytes(24).toString('base64url')]))[0];
   return json(out(r, await site()));
+});
+
+// Staff: membership splits, e.g. { 'preferred-plus': { payee: 'payee:1', amount: 100 } } (dollars per payment).
+export const PUT = handler(async (req) => {
+  if (!(await sameOrigin())) return fail('Not allowed', 403);
+  const a = await currentAdmin(); if (!a) return fail('Not signed in', 401);
+  const b = await readJson(req), plans = membershipPlans(), opts = (await payoutOptions()).map((o) => o.value), out = {};
+  for (const k of Object.keys(plans)) {
+    const v = (b.splits || {})[k]; if (!v || !v.payee) continue;
+    if (!opts.includes(v.payee)) return fail('Choose a connected payout account for ' + plans[k].name + '.');
+    const amt = Math.round((Number(String(v.amount).replace(/[$,\s]/g, '')) || 0) * 100) / 100;
+    if (!(amt > 0)) return fail('Enter the amount to send for ' + plans[k].name + '.');
+    if (amt >= plans[k].price) return fail('The share for ' + plans[k].name + ' must be less than its price ($' + plans[k].price + ').');
+    out[k] = { payee: v.payee, amount: amt };
+  }
+  await putSplits(out, a.id);
+  return json({ ok: true, splits: out });
 });
