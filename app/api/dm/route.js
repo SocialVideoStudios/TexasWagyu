@@ -25,7 +25,7 @@ export const POST = handler(async (req) => {
     const mid = parseInt(b.to, 10);
     if (!mid || mid === u.member.id) return fail('Choose a member to message.');
     // members can message other current members who are listed in the directory
-    const m = (await q(`SELECT id FROM members WHERE id = $1 AND status IN ('Active', 'Check status') AND directory_listed`, [mid]))[0];
+    const m = (await q(`SELECT id FROM members WHERE id = $1 AND status IN ('Active', 'Check status') AND directory_listed AND archived_at IS NULL`, [mid]))[0];
     if (!m) return fail('That member can\'t receive messages.');
     const a = Math.min(u.member.id, m.id), c = Math.max(u.member.id, m.id);
     t = (await q(`INSERT INTO dm_threads (kind, member_a, member_b) VALUES ('member', $1, $2) ON CONFLICT (member_a, member_b) WHERE kind = 'member' DO UPDATE SET member_a = EXCLUDED.member_a RETURNING *`, [a, c]))[0];

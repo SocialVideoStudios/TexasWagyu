@@ -13,7 +13,7 @@ export const GET = handler(async () => {
   const one = async (sql, p) => ((await q(sql, p))[0] || {}).n || 0;
   const out = {
     partners: await one(`SELECT (SELECT count(*) FROM offerings WHERE status = 'pending') + (SELECT count(*) FROM partners WHERE logo_status = 'pending') AS n`),
-    members: await one(`SELECT count(*)::int AS n FROM members WHERE created_at > $1`, [seen.members]),
+    members: await one(`SELECT count(*)::int AS n FROM members WHERE created_at > $1 AND archived_at IS NULL`, [seen.members]),
     billing: await one(`SELECT count(*)::int AS n FROM payments WHERE status = 'paid' AND coalesce(paid_at, created_at) > $1`, [seen.billing]),
     events: await one(`SELECT count(*)::int AS n FROM event_registrations WHERE created_at > $1`, [seen.events]),
     'email-list': await one(`SELECT count(*)::int AS n FROM email_subscribers WHERE imported_at IS NULL AND coalesce(opted_in_at, updated_at) > $1`, [seen['email-list']]),

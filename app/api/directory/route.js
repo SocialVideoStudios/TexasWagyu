@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 // details they chose to show; expired members show only name and company.
 export const GET = handler(async () => {
   const rows = await q(`SELECT name, company, membership, status, address1, address2, city, state, zip, email, phone, directory_contact, lat, lng
-                        FROM members WHERE directory_listed ORDER BY (status IN ('Active','Check status')) DESC, lower(coalesce(nullif(company,''), name))`);
+                        FROM members WHERE directory_listed AND archived_at IS NULL ORDER BY (status IN ('Active','Check status')) DESC, lower(coalesce(nullif(company,''), name))`);
   const out = rows.map((r) => {
     const live = r.status === 'Active' || r.status === 'Check status';
     const e = { NAME: r.name, COMPANY: r.company, MEMBERSHIP: r.membership, ACTIVE: live };
