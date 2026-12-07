@@ -137,4 +137,32 @@ if(r&&typeof eventData!=='undefined'&&eventData[r]){if(!emb){var c=document.getE
     var reg=q('.btn.register'); if(reg&&ev.status==='closed'){reg.disabled=true;reg.textContent='Sign-ups closed'}
   }).catch(function(){});
 })();
+</script><script>
+/* Events staff add in Admin → TWA Events show here once they're no longer drafts, with the same sign-up window. */
+(function(){
+  var grid=document.querySelector('.event-grid');if(!grid||typeof eventData==='undefined')return;
+  function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function money(n,tba){return n?'$'+Number(n).toLocaleString('en-US'):(tba?'TBA':'Free')}
+  fetch('/api/events',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+    if(!j||!j.events)return;
+    j.events.forEach(function(ev){
+      if(ev.key==='connection'||document.getElementById(ev.key))return;
+      var o=ev.options||{},row=function(x){return[x.name,x.price,x.details]};
+      eventData[ev.key]={title:ev.title,tba:!!ev.tba,when:ev.when,where:ev.where,admissions:(o.admissions||[]).map(row),addons:(o.addons||[]).map(row),sponsors:(o.sponsors||[]).map(row)};
+      var dt=ev.startsOn?new Date(ev.startsOn+'T12:00:00'):null;
+      var badge=dt?'<b>'+dt.getDate()+'</b><span>'+dt.toLocaleString('en-US',{month:'short'})+' · '+dt.getFullYear()+'</span>':'<b>'+esc((String(ev.when||'').match(/\b20\d\d\b/)||['TBA'])[0])+'</b><span>'+(ev.tba?'Dates TBA':'')+'</span>';
+      var list=function(t,a){return a.length?'<div class="subhead">'+t+'</div><div class="price-list">'+a.map(function(x){return '<div class="price-row"><span>'+esc(x.name)+(x.details?' · '+esc(x.details):'')+'</span><b>'+money(x.price,ev.tba)+'</b></div>'}).join('')+'</div>':''};
+      var btn=ev.status==='closed'?'<button class="btn" disabled style="opacity:.6;cursor:default">Registration closed</button>':'<button class="btn register" data-event="'+esc(ev.key)+'">'+(ev.status==='interest'?'Notify me →':'Register →')+'</button>';
+      var a=document.createElement('article');a.className='event-card';a.id=ev.key;
+      a.innerHTML='<div class="event-photo" style="background-image:url(\''+esc(ev.photo||'assets/texas-wagyu-ranch.webp')+'\')"><div class="event-date">'+badge+'</div><div class="location">'+esc(ev.where)+'</div></div>'+
+        '<div class="event-body">'+(ev.tagline?'<span class="tag">'+esc(ev.tagline)+'</span>':'')+'<h3>'+esc(ev.title)+'</h3>'+(ev.description?'<p>'+esc(ev.description)+'</p>':'')+
+        '<div class="details">'+(ev.when?'<span>◷ '+esc(ev.when)+'</span>':'')+(ev.capacity?'<span>◎ Capacity '+esc(ev.capacity)+'</span>':'')+'</div>'+
+        list('Admission & add-ons',(o.admissions||[]).concat(o.addons||[]))+list('Sponsorship opportunities',o.sponsors||[])+
+        '<div class="event-actions">'+btn+(ev.link?'<a class="btn secondary" href="'+esc(ev.link)+'" target="_blank" rel="noopener">Event website ↗</a>':'')+'</div></div>';
+      grid.appendChild(a);
+      var rb=a.querySelector('.register');if(rb)rb.addEventListener('click',function(){openRegistration(ev.key)});
+    });
+    var want=new URLSearchParams(location.search).get('register');if(want&&j.events.some(function(e){return e.key===want&&e.key!=='connection'})){var c=document.getElementById(want);if(c)c.scrollIntoView({block:'start'});setTimeout(function(){openRegistration(want)},200)}
+  }).catch(function(){});
+})();
 </script></body></html>

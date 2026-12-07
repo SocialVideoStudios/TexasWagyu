@@ -32,3 +32,17 @@ export const PUT = handler(async (req, { params }) => {
      JSON.stringify(cleanOptions(b.options)), /^https?:\/\//i.test(link) ? link : '']);
   return json(eventOut(rows[0]));
 });
+
+// Staff: delete an event that nobody has signed up for (WagyuConX can't be deleted).
+export const DELETE = handler(async (req, { params }) => {
+  if (!(await sameOrigin())) return fail('Not allowed', 403);
+  if (!(await currentAdmin())) return fail('Not signed in', 401);
+  const { key } = await params;
+  const ev = await getEvent(key);
+  if (!ev) return fail('Event not found', 404);
+  if (ev.key === 'connection') return fail('WagyuConX can\'t be deleted.', 400);
+  const n = (await q('SELECT count(*)::int AS n FROM event_registrations WHERE event_key = $1', [ev.key]))[0].n;
+  if (n) return fail('People have signed up for this event, so it can\'t be deleted. Set its status to Closed instead.', 409);
+  await q('DELETE FROM events WHERE key = $1', [ev.key]);
+  return json({ ok: true });
+});
