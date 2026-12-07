@@ -244,6 +244,9 @@
     if (path === '/api/member/me') return db.memberOut ? [401, { error: 'Not signed in' }] : [200, prof(me())];
     if (path === '/api/member/logout') { db.memberOut = true; save(); return [200, { ok: true }]; }
     if (path === '/api/member/login') { db.memberOut = false; save(); return [200, { ok: true }]; }
+    if (path === '/api/dm' && method === 'GET') return [200, { threads: [], unread: 0 }];
+    if (path.indexOf('/api/dm') === 0) return method === 'GET' ? [200, { people: [] }] : [400, { error: 'Messages aren\'t available in test mode.' }];
+    if (path === '/api/admin/badges') return [200, method === 'GET' ? { partners: 0, members: 0, billing: 0, events: 0, 'email-list': 0, messages: 0 } : { ok: true }];
     if (path === '/api/me/roles') return [200, { admin: true, member: true, memberAccount: true, adminAccount: true }];
     if (path === '/api/admin/member-view') { db.memberOut = false; save(); return [200, { ok: true }]; }
     if (path === '/api/member/join') { db.memberOut = false; save(); return [200, { ok: true, setup: 'demo-setup', paymentsLive: false }]; }
