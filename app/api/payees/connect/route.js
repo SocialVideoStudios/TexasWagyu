@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 // (Stripe's links expire within minutes), creating their Standard Stripe account the first time.
 export const GET = handler(async (req) => {
   const t = new URL(req.url).searchParams.get('t') || '';
-  const page = (msg) => new Response('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Texas Wagyu Association</title><body style="font-family:system-ui,sans-serif;max-width:520px;margin:12vh auto;padding:0 20px;color:#14213d"><h1 style="font-weight:600">Texas Wagyu Association</h1><p>' + msg + '</p></body>', { status: 400, headers: { 'content-type': 'text/html; charset=utf-8' } });
+  const page = (msg) => new Response('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Texas Wagyu Association</title><link rel="icon" href="/favicon.ico"><body style="font-family:system-ui,sans-serif;max-width:520px;margin:12vh auto;padding:0 20px;color:#14213d"><h1 style="font-weight:600">Texas Wagyu Association</h1><p>' + msg + '</p></body>', { status: 400, headers: { 'content-type': 'text/html; charset=utf-8' } });
   const p = /^[A-Za-z0-9_-]{20,}$/.test(t) ? (await q('SELECT * FROM payees WHERE connect_token = $1', [t]))[0] : null;
   if (!p) return page('This connect link isn’t valid. Please ask the Texas Wagyu Association for a new one.');
   const cfg = await stripeConfig();
