@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 // Public member directory. Active members (and those being confirmed) are listed with the
 // details they chose to show; expired members show only name and company.
 export const GET = handler(async () => {
-  const rows = await q(`SELECT name, company, membership, status, address1, address2, city, state, zip, email, phone, directory_contact
+  const rows = await q(`SELECT name, company, membership, status, address1, address2, city, state, zip, email, phone, directory_contact, lat, lng
                         FROM members WHERE directory_listed ORDER BY (status IN ('Active','Check status')) DESC, lower(coalesce(nullif(company,''), name))`);
   const out = rows.map((r) => {
     const live = r.status === 'Active' || r.status === 'Check status';
@@ -16,6 +16,8 @@ export const GET = handler(async () => {
         ? { ADDRESS1: r.address1, ADDRESS2: r.address2, CITY: city, ZIP: r.zip, EMAIL: r.email, PHONE: r.phone }
         : { ADDRESS1: '', ADDRESS2: '', CITY: city, ZIP: '', EMAIL: '', PHONE: '' });
     }
+    // Public map: Active members only, ZIP-area location rounded to ~1 km (never the street address).
+    if (r.status === 'Active' && r.lat != null && r.lng != null) { e.LAT = Math.round(r.lat * 100) / 100; e.LNG = Math.round(r.lng * 100) / 100; }
     return e;
   });
   return Response.json(out, { headers: { 'cache-control': 'public, max-age=60' } });

@@ -142,6 +142,7 @@
       var live = x.status === 'Active' || x.status === 'Check status', e = { NAME: x.name, COMPANY: x.company, MEMBERSHIP: x.membership, ACTIVE: live };
       if (live) { var city = [x.city, x.state].filter(Boolean).join(', ');
         Object.assign(e, x.contact ? { ADDRESS1: x.address1, ADDRESS2: x.address2, CITY: city, ZIP: x.zip, EMAIL: x.email, PHONE: x.phone } : { ADDRESS1: '', ADDRESS2: '', CITY: city, ZIP: '', EMAIL: '', PHONE: '' }); }
+      if (x.status === 'Active' && x.lat != null && x.lng != null) { e.LAT = Math.round(x.lat * 100) / 100; e.LNG = Math.round(x.lng * 100) / 100; }
       return e; })];
     if (path === '/api/benefits') return [200, { partners: db.partners.map(pub) }];
     if (seg[0] === 'logo') return [404, { error: 'No logo' }];

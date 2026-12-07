@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta name="robots" content="noindex,nofollow">
-  <meta charset="utf-8"><script src="assets/twa-demo.js?v=20261204f"></script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b60">
+  <meta charset="utf-8"><script src="assets/twa-demo.js?v=20261207a"></script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b60">
   <meta name="description" content="Texas Wagyu Association administrative dashboard preview.">
   <title>TWA Admin Dashboard | Texas Wagyu Association</title>
   <meta property="og:type" content="website">
@@ -592,6 +592,12 @@ document.querySelectorAll('.side-nav [data-page="team"]').forEach(b=>b.addEventL
   var n=0;(function wait(){if(document.body.style.visibility!=='hidden'&&document.readyState==='complete'){setTimeout(go,150);return}if(++n<100)setTimeout(wait,100)})();
   window.addEventListener('hashchange',go);
   document.querySelectorAll('.side-nav [data-page]').forEach(function(b){b.addEventListener('click',function(){var h='#'+b.dataset.page;if(location.hash!==h&&b.dataset.page!=='overview')history.replaceState(null,'',h);else if(b.dataset.page==='overview'&&location.hash)history.replaceState(null,'',location.pathname+location.search)})});
+})();
+</script><script>
+/* Members page: the map is open by default (All tab = Active, Check status and Expired). If staff hide it, that's remembered in this browser. */
+(function(){var b=document.getElementById('member-map-btn');if(!b)return;var pref=null;try{pref=localStorage.getItem('twa-admin-map')}catch(e){}
+  b.addEventListener('click',function(){try{localStorage.setItem('twa-admin-map',b.getAttribute('aria-pressed')==='true'?'on':'off')}catch(e){}});
+  if(pref!=='off'&&b.getAttribute('aria-pressed')!=='true'){var sv=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(){};try{b.click()}finally{Element.prototype.scrollIntoView=sv}}
 })();
 </script><script src="/assets/twa-roles.js?v=1" defer></script></body>
 </html>
