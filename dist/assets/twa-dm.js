@@ -3,8 +3,9 @@
    staff see every member's conversation with the TWA Office. Refreshes every 12 seconds while open. */
 (function () {
   var css = '.dm{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:560px;height:min(72vh,720px);border:1px solid #e3ded3;border-radius:16px;background:#fff;overflow:hidden;font-family:"DM Sans",Arial,sans-serif}' +
-    '.dm-side{display:flex;flex-direction:column;min-height:0;border-right:1px solid #ece7dc;background:#fbfaf6}.dm-sh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 14px 10px}.dm-sh b{color:#09225a;font-size:15px}' +
-    '.dm-new{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border:0;border-radius:999px;background:#af102c;color:#fff;font:800 12px "DM Sans",Arial,sans-serif;cursor:pointer}.dm-new:hover{background:#930d25}' +
+    '.dm-side{display:flex;flex-direction:column;min-height:0;border-right:1px solid #ece7dc;background:#fbfaf6}.dm-sh{display:flex;flex-direction:column;gap:10px;padding:14px 12px 10px}' +
+    '.dm-new{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:42px;padding:0 14px;border:0;border-radius:11px;background:#af102c;color:#fff;font:800 13.5px "DM Sans",Arial,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 6px 14px rgba(175,16,44,.2);transition:background .15s,transform .15s}.dm-new:hover{background:#930d25;transform:translateY(-1px)}' +
+    '.dm-find{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:1px solid #e3ded3;border-radius:10px;background:#fff;color:#8a9399}.dm-find:focus-within{border-color:#09225a}.dm-find input{flex:1;min-width:0;border:0;outline:0;background:none;font:14px "DM Sans",Arial,sans-serif;color:#14213d}' +
     '.dm-list{flex:1;min-height:0;overflow-y:auto;padding:0 8px 10px}.dm-empty{padding:26px 16px;color:#7a858b;font-size:13px;line-height:1.5;text-align:center}' +
     '.dm-it{display:flex;gap:10px;align-items:flex-start;width:100%;margin:0 0 4px;padding:10px;border:0;border-radius:12px;background:none;text-align:left;cursor:pointer;font:inherit}.dm-it:hover{background:#f1ede4}.dm-it.on{background:#e8edf6}' +
     '.dm-av{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#09225a;color:#fff;font-size:13px;font-weight:800}.dm-av.office{background:#af102c}' +
@@ -31,20 +32,25 @@
   function mount(root, opt) {
     var as = opt.as === 'admin' ? 'admin' : 'member', API = '/api/dm', qs = '?as=' + as;
     var threads = [], cur = null, lastId = 0, timer = null, busy = false;
-    root.innerHTML = '<div class="dm"><div class="dm-side"><div class="dm-sh"><b>' + (as === 'admin' ? 'Member conversations' : 'Conversations') + '</b><button class="dm-new" type="button">+ New message</button></div><div class="dm-list" role="list"></div></div><div class="dm-main"></div></div>';
-    var box = root.querySelector('.dm'), list = root.querySelector('.dm-list'), main = root.querySelector('.dm-main');
+    root.innerHTML = '<div class="dm"><div class="dm-side"><div class="dm-sh"><button class="dm-new" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>New message</button>' +
+      '<label class="dm-find"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search conversations" aria-label="Search conversations"></label></div><div class="dm-list" role="list"></div></div><div class="dm-main"></div></div>';
+    var box = root.querySelector('.dm'), list = root.querySelector('.dm-list'), main = root.querySelector('.dm-main'), find = root.querySelector('.dm-find input');
+    find.addEventListener('input', function () { drawList(); });
     function get(u) { return fetch(u, { cache: 'no-store' }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Couldn’t load messages.'); return j; }); }); }
     function post(u, b) { return fetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Couldn’t send.'); return j; }); }); }
     function blank() {
       main.innerHTML = '<div class="dm-blank"><div><b>' + (threads.length ? 'Pick a conversation' : 'No messages yet') + '</b>' +
-        (as === 'admin' ? 'Messages members send to the TWA Office show up here. Start one with “+ New message”.' : 'Message the TWA Office or another TWA member with “+ New message”.') + '</div></div>';
+        (as === 'admin' ? 'Messages members send to the TWA Office show up here. Start one with “New message”.' : 'Message the TWA Office or another TWA member with “New message”.') + '</div></div>';
       box.classList.remove('open');
     }
     function drawList() {
       var total = threads.reduce(function (n, t) { return n + t.unread; }, 0);
       try { window.dispatchEvent(new CustomEvent('twa-dm-unread', { detail: { as: as, n: total } })); } catch (e) {}
       if (!threads.length) { list.innerHTML = '<div class="dm-empty">No conversations yet.</div>'; return; }
-      list.innerHTML = threads.map(function (t) {
+      var f = (find.value || '').trim().toLowerCase();
+      var shown = f ? threads.filter(function (t) { return (t.with + ' ' + t.place + ' ' + t.preview).toLowerCase().indexOf(f) > -1; }) : threads;
+      if (!shown.length) { list.innerHTML = '<div class="dm-empty">No conversations match \u201c' + esc(find.value.trim()) + '\u201d.</div>'; return; }
+      list.innerHTML = shown.map(function (t) {
         var office = as !== 'admin' && t.kind === 'staff';
         return '<button class="dm-it' + (cur && cur.id === t.id ? ' on' : '') + (t.unread ? ' unread' : '') + '" data-id="' + t.id + '" role="listitem"><span class="dm-av' + (office ? ' office' : '') + '">' + (office ? 'TWA' : esc(ini(t.with))) + '</span><div><b><span>' + esc(t.with) + '</span><small>' + esc(when(t.lastAt)) + '</small></b><p>' + esc(t.preview || 'No messages yet') + '</p></div>' + (t.unread ? '<span class="dm-n">' + t.unread + '</span>' : '') + '</button>';
       }).join('');
