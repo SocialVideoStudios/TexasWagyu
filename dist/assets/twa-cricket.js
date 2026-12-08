@@ -116,7 +116,7 @@
   /* ---------- Batsman: side-on, faces right (mirrored on screen to face the bowler), feet at (0,0).
      Helmet, pads, gloves and a proper bat. Q = { a: bat angle from straight down (+ forward), stride, crouch 0..1 } */
   function bShoulder(Q) { return { x: 6 + Q.crouch * 3, y: -80 + Q.crouch * 6 }; }
-  function bHands(Q) { var sh = bShoulder(Q); return { x: sh.x + 2 + Math.sin(Q.a) * 20, y: sh.y + 4 + Math.cos(Q.a) * 20 }; }
+  function bHands(Q) { var sh = bShoulder(Q), fwd = 9 * Math.max(0, Math.cos(Q.a)); return { x: sh.x + 3 + fwd + Math.sin(Q.a) * 29, y: sh.y + 5 + Math.cos(Q.a) * 27 }; } // arms reach out in front of the body
   function batsman(c, Q) {
     c.save(); if (Q.jump) c.translate(0, -Q.jump);
     var k = Q.crouch, hip = { x: 0, y: -50 + k * 5 }, fx = 15 + Q.stride;
@@ -129,18 +129,23 @@
     c.beginPath(); c.moveTo(fx - 4, 0); c.lineTo(fx - 4, -6); c.lineTo(fx + 6, -5); c.quadraticCurveTo(fx + 9, -2, fx + 8, 0); c.closePath(); c.fill();
     // body
     var sh = bShoulder(Q);
-    limb(c, hip.x, hip.y + 2, sh.x, sh.y + 6, 19, 22);
+    limb(c, hip.x, hip.y + 2, sh.x - 1, sh.y + 6, 15, 18);
     // helmet with peak and a cut grille
     var hx = sh.x + 5, hy = sh.y - 11;
     ell(c, hx, hy, 10.5, 10.5);
     c.beginPath(); c.moveTo(hx + 3, hy - 6); c.lineTo(hx + 14, hy - 2.5); c.lineTo(hx + 5, hy - 1); c.closePath(); c.fill();
     c.fillRect(hx + 4, hy - 1, 6, 9);
     cut(c, 0.9, function () { c.moveTo(hx + 6, hy + 1); c.lineTo(hx + 6, hy + 7); c.moveTo(hx + 8.5, hy + 1); c.lineTo(hx + 8.5, hy + 7); });
-    // arms (bent at the elbow) and gloves
-    var h = bHands(Q), mx = (sh.x + h.x) / 2, my = (sh.y + 2 + h.y) / 2, dx = h.x - sh.x, dy = h.y - sh.y, l = Math.hypot(dx, dy) || 1;
-    var el = { x: mx - dy / l * 5, y: my + dx / l * 5 };
-    limb(c, sh.x, sh.y + 2, el.x, el.y, 8, 7); limb(c, el.x, el.y, h.x, h.y, 7, 6);
-    ell(c, h.x, h.y, 5, 4.2, Q.a);
+    // two arms, each bent at the elbow, reaching from the shoulders to the gloves on the handle
+    var h = bHands(Q);
+    function arm(sx, sy, bend) {
+      var mx = (sx + h.x) / 2, my = (sy + h.y) / 2, dx = h.x - sx, dy = h.y - sy, l = Math.hypot(dx, dy) || 1;
+      var el = { x: mx - dy / l * bend, y: my + dx / l * bend };
+      limb(c, sx, sy, el.x, el.y, 7.5, 6.5); limb(c, el.x, el.y, h.x, h.y, 6.5, 5.5);
+    }
+    arm(sh.x - 4, sh.y + 1, -6);   // back arm
+    arm(sh.x + 2, sh.y + 3, 10);   // front arm
+    ell(c, h.x, h.y, 5.2, 4.4, Q.a);
     // bat: handle, shoulders, blade, rounded toe
     c.save(); c.translate(h.x, h.y); c.rotate(-Q.a);
     c.fillRect(-1.4, 0, 2.8, 11);
@@ -164,9 +169,9 @@
     var W = window.innerWidth, H = window.innerHeight, small = W < 820;
     var dpr = Math.min(window.devicePixelRatio || 1, 2), bdpr = Math.min(dpr, 1.5);
     // desktop: the right side of the screen, clear of the homepage headline and button; phones: centred, low down
-    var s = small ? 0.46 : clamp(W / 1600, 0.74, 0.96); // about two-thirds of the earlier size
+    var s = small ? 0.34 : clamp(W / 2200, 0.54, 0.7); // small, so the scene stays a light touch on the page
     var ground = Math.round(H * (small ? 0.93 : 0.92));
-    var span = small ? Math.min(W * 0.56, 240) : Math.min(W * 0.3, 480);
+    var span = small ? Math.min(W * 0.5, 190) : Math.min(W * 0.24, 360);
     var batX = small ? W / 2 + span / 2 + 20 : W * 0.9, bowlX = batX - span;
     var bowlStumps = bowlX + 64 * s, batStumps = batX + 30 * s;
     // Three light layers: ground and figures only cover a band along the bottom; the figures' light outline and
