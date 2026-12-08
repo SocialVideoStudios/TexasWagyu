@@ -276,22 +276,35 @@
        toes are touching; flight: a long, low arc with the body nearly level (nose up at take-off, tipping down for
        landing), legs trailing straight back, then swinging forward under the body just before touchdown.
        The tail swings opposite the legs as a counterbalance. */
-    var SF = 0.28;
-    function hop(q, big) {
-      var Hh = big ? 1.35 : 0.78;
+    var SF = 0.3;
+    // each hop is a little different (height varies), so it never looks mechanical
+    var HM = [0.92, 1.06, 0.97, 1.08, 0.95, 1.02, 0.94, 1.05].map(function (v) { return v * (0.96 + Math.random() * 0.08); });
+    /* One hop, q in [0,1), built on the animation principles:
+       - squash and stretch: hard squash on impact, spring out into a long stretch at take-off, a slight stretch reaching for the ground
+       - anticipation: it sinks and coils (leaning forward over its toes) before it drives off
+       - slow in / slow out: hang time at the top of each arc (flatter peak), quick at take-off and landing
+       - arcs: the body travels a smooth arc and pitches with it, nose up rising, nose down falling
+       - follow-through and overlap: legs trail then swing through; tail, ears and head lag on springs
+       Stance (first 30%): toes land first, heels drop, legs fold (impact), hold coiled, then explode back onto the toes. */
+    function hop(q, big, hm) {
+      var Hh = (big ? 1.4 : 0.8) * (hm || 1);
       if (q < SF) {
-        var u = q / SF, load = Math.sin(Math.PI * Math.min(u / 0.62, 1)), drive = ease(seg(u, 0.35, 1));
-        return { h: 0, stance: true,
-          squash: 1 - 0.14 * load + 0.06 * Math.max(0, (u - 0.8) / 0.2),                 // fold, then spring out
-          lean: lerp(0.1, -0.24, ease(u)),                                                    // tips nose-up into the take-off
-          leg: lerp(-0.55, 0.7, drive), foot: u < 0.25 ? lerp(0.72, 0.56, u / 0.25) : lerp(0.56, 1.4, drive), // toe-first, heel down, then up onto the toes
-          tail: lerp(0.35, 0.05, ease(u)), vy: 0 };
+        var u = q / SF;
+        var impact = u < 0.22 ? easeOut(u / 0.22) : 1, coil = u < 0.22 ? 0 : u < 0.6 ? 1 : 1 - easeIn((u - 0.6) / 0.4);
+        var sq = u < 0.22 ? 1.03 - 0.21 * impact : u < 0.6 ? 0.82 + 0.03 * Math.sin(Math.PI * (u - 0.22) / 0.38) : lerp(0.85, 1.12, easeIn((u - 0.6) / 0.4));
+        var drive = easeIn(seg(u, 0.5, 1));
+        return { h: 0, stance: true, squash: sq,
+          lean: u < 0.6 ? lerp(0.12, 0.2, ease(u / 0.6)) : lerp(0.2, -0.3, ease((u - 0.6) / 0.4)),  // coils forward, then pitches up into the take-off
+          leg: lerp(-0.55, 0.75, drive), foot: u < 0.22 ? lerp(0.74, 0.55, u / 0.22) : lerp(0.55, 1.45, drive),
+          tail: lerp(0.4, -0.05, ease(u)), vy: 0, coil: coil };
       }
-      var f = (q - SF) / (1 - SF), swing = ease(seg(f, 0.38, 0.92));
-      return { h: 4 * f * (1 - f) * Hh, f: f, squash: 1 + 0.05 * Math.sin(Math.PI * Math.min(f * 2, 1)),
-        lean: lerp(-0.24, 0.12, ease(f)),
-        leg: lerp(0.7, -0.55, swing), foot: lerp(1.4, 0.72, swing),                          // trail back, then reach forward
-        tail: 0.05 + 0.4 * Math.sin(Math.PI * f), vy: (1 - 2 * f) * Hh };
+      var f = (q - SF) / (1 - SF), m = Math.abs(2 * f - 1), swing = ease(seg(f, 0.4, 0.9));
+      var hh = (1 - Math.pow(m, 2.3)) * Hh;                                                    // flatter top = hang time
+      return { h: hh, f: f,
+        squash: f < 0.35 ? lerp(1.12, 1, easeOut(f / 0.35)) : f > 0.82 ? 1 + 0.05 * ease((f - 0.82) / 0.18) : 1, // stretch relaxes, then reaches for the ground
+        lean: -0.3 + 0.48 * ease(f),                                                           // pitches with the arc
+        leg: lerp(0.75, -0.6, swing), foot: lerp(1.45, 0.74, swing),
+        tail: -0.05 + 0.45 * Math.sin(Math.PI * Math.min(f * 1.1, 1)), vy: (2.3 * Math.pow(m, 1.3) * (f < 0.5 ? 1 : -1)) * Hh * 0.5 };
     }
     // body x for a hop between two footfalls (face: 1 = facing right, -1 = left)
     function hopX(q, big, p0, p1, face) {
@@ -307,7 +320,7 @@
     function kTarget(t) {
       var P = { lean: STAND.lean, leg: STAND.leg, foot: STAND.foot, squash: 1, tail: 0.45, ear: 0, head: 0, arm: null, arm2: null }, x = null, h = 0, vy = 0, plant = plantStand;
       if (t < T.gather) {
-        var n = Math.floor(t / HOP), q = (t % HOP) / HOP, hp = hop(q, false);
+        var n = Math.floor(t / HOP), q = (t % HOP) / HOP, hp = hop(q, false, HM[n]);
         applyHop(P, hp); h = hp.h; vy = hp.vy; x = hopX(q, false, plantRun(n), plantRun(n + 1), 1);
         if (q > 0.75 && n === NH - 1) { var ab = ease(seg(q, 0.75, 1)); P.arm = lerp(0.09, -0.9, ab); P.armLen = lerp(23, 34, ab); } // cocks the arm (anticipation)
       } else if (t < T.land) {                                                     // gather leap: bigger
@@ -330,7 +343,7 @@
         h = P._h || 0;
         if (t > T.leave - 0.22) { var cr = Math.sin(Math.PI * seg(t, T.leave - 0.22, T.leave)); P.squash = 1 - 0.14 * cr; P.lean -= 0.1 * cr; }   // anticipation
       } else {                                                                     // hops away to the left
-        var tq = t - T.leave, n3 = Math.floor(tq / HOP), q3 = (tq % HOP) / HOP, hp3 = hop(q3, false);
+        var tq = t - T.leave, n3 = Math.floor(tq / HOP), q3 = (tq % HOP) / HOP, hp3 = hop(q3, false, HM[(n3 + 3) % HM.length]);
         applyHop(P, hp3); h = hp3.h; vy = hp3.vy; P.head = 0.1;
         x = hopX(q3, false, n3 === 0 ? plantStand : plantOff(n3 - 1), plantOff(n3), -1);
         if (OUT === 'caught') { P.arm = -Math.PI + 0.35; P.armLen = 30; }           // carries the ball off, held high
@@ -428,10 +441,13 @@
     function launch(t) {                         // what the ball does after the bat (or the stumps)
       var v;
       if (OUT === 'six') {
-        var tg = null;                           // aim at the lowest line of the headline, near its right end
-        solids.forEach(function (r) { if (r.el.tagName === 'H1' && (!tg || r.b > tg.b)) tg = r; });
-        var to = tg ? { x: lerp(tg.l, tg.r, 0.72), y: tg.b + bR } : { x: lerp(bowlX, batX, 0.35), y: ground - H * 0.55 };
-        v = aimAt(C, to, 0.78, GB);
+        // a random target each time: usually a line of the headline, sometimes the paragraph or a button,
+        // at a random spot along it, with a random flight time, so it strikes different letters
+        var h1s = solids.filter(function (r) { return r.el.tagName === 'H1'; }), ps = solids.filter(function (r) { return r.el.tagName === 'P' || r.el.tagName === 'H2'; }), btns = solids.filter(function (r) { return r.el.tagName === 'A' || r.el.tagName === 'BUTTON'; });
+        var roll = Math.random(), pool = roll < 0.7 && h1s.length ? h1s : roll < 0.85 && ps.length ? ps : btns.length ? btns : h1s.length ? h1s : solids;
+        var tg = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+        var to = tg ? { x: lerp(tg.l, tg.r, 0.08 + Math.random() * 0.84), y: tg.b + bR } : { x: lerp(bowlX, batX, 0.35), y: ground - H * 0.55 };
+        v = aimAt(C, to, 0.62 + Math.random() * 0.34, GB);
       } else if (OUT === 'bowled') v = { vx: -60 * s, vy: -40 * s };
       else {                                     // skier: reaches the kangaroo's paw (or just over it) at the catch moment
         var Pc = kTarget(T.catchAt).P, hd = kHand(Pc), kxC = kTarget(T.catchAt).x, paw = { x: kxC + hd.x * s, y: ground - (Pc._h || 0) * 36 * s + hd.y * s };
@@ -538,7 +554,11 @@
       gc.fillStyle = 'rgba(5,12,28,' + (0.32 / (1 + Q.jump * 0.08)).toFixed(3) + ')';
       gc.beginPath(); gc.ellipse(batX - 2 * s, ground + 1.5, 22 * s, 2.8 * s, 0, 0, Math.PI * 2); gc.fill();
       var stance = t < T.gather ? Math.floor(t / HOP) * 10 + ((t % HOP) / HOP < SF ? 1 : 0) : t < T.land ? 99 : t < T.leave ? (K.h > 0.05 ? 150 : 151) : 200 + Math.floor((t - T.leave) / HOP) * 10 + (((t - T.leave) % HOP) / HOP < SF ? 1 : 0);
-      if (stance !== lastStance) { if (stance % 10 === 1 || stance === 151) puff(kx + 10 * s * fs, ground, stance === 151 ? 10 : 6, 34, stance === 151 ? 30 : 24); lastStance = stance; }
+      if (stance !== lastStance) {
+        if (stance % 10 === 1 || stance === 151) puff(kx + 10 * s * fs, ground, stance === 151 ? 10 : 6, 34, stance === 151 ? 30 : 24);      // landing
+        else if (lastStance % 10 === 1 && stance === lastStance - 1 + 10 - 10) { for (var kd = 0; kd < 4; kd++) dust.push({ x: kx + 14 * s * fs, y: ground, vx: -fs * (60 + Math.random() * 70) * s, vy: -(8 + Math.random() * 14) * s, life: 0, max: 0.35 + Math.random() * 0.3, r: (1.5 + Math.random() * 2.5) * s }); } // push-off: dust kicked back
+        lastStance = stance;
+      }
       if (!flags.bounce && t >= T.bounce) { flags.bounce = 1; puff(B.x, ground, 10, 12, 38); }
       if (!flags.stride && t >= 3.96) { flags.stride = 1; puff(batX - 24 * s, ground, 5, 16, 14); }
       if (OUT === 'six' && !flags.jump && t >= T.cheer + 0.47) { flags.jump = 1; puff(batX, ground, 6, 26, 16); }
