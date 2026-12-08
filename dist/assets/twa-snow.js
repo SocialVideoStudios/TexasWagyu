@@ -1,10 +1,14 @@
-/* Light seasonal snowfall for the homepage, with a labeled on/off switch in the footer.
-   Canvas: fixed, full screen, pointer-events none, z-index 30, aria-hidden. Off for reduced motion. */
+/* Homepage holiday effects. Staff choose which effects run (Admin → Site settings → Holiday effects):
+   snow, Santa's sleigh and hat (twa-sleigh.js), and the Boxing Day cricket (twa-cricket.js).
+   Visitors get one footer switch to turn them all off for themselves. Off for reduced motion.
+   Shared state for the other effect scripts: window.TWAFx = { snow, sleigh, cricket, visitorOn }.
+   Canvas: fixed, full screen, pointer-events none, z-index 30, aria-hidden. */
 (function () {
   'use strict';
   var KEY = 'twa-snow';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
-  function wanted() { try { return localStorage.getItem(KEY) === 'on'; } catch (e) { return false; } } // off unless the visitor turns it on
+  function wanted() { try { return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; } } // on unless the visitor switches it off
+  var FX = window.TWAFx = { snow: false, sleigh: false, cricket: false, visitorOn: wanted(), loaded: false };
 
   var snow = null;
 
@@ -102,28 +106,38 @@
     '.ft-tog i{position:relative;display:block;width:30px;height:16px;border-radius:999px;background:rgba(255,255,255,.22);transition:background .25s;flex:none}' +
     '.ft-tog i:after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .25s}' +
     '.ft-tog[aria-checked="true"] i{background:#c4a66d}.ft-tog[aria-checked="true"] i:after{transform:translateX(14px)}' +
-    '.ft-tog:focus-visible{outline:2px solid #e4c16f;outline-offset:3px;border-radius:6px}';
+    '.ft-tog:focus-visible{outline:2px solid #e4c16f;outline-offset:3px;border-radius:6px}.ft-tog[hidden]{display:none!important}';
   document.head.appendChild(tcss);
 
   var strip = document.getElementById('site-toggles');
   var btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'ft-tog snow-tog'; btn.setAttribute('role', 'switch');
   btn.innerHTML = '<span>Holiday effects</span><i aria-hidden="true"></i>';
+  function any() { return FX.snow || FX.sleigh || FX.cricket; }
   function sync() {
-    var isOn = !!snow;
-    document.documentElement.classList.toggle('twa-xmas-off', !wanted());
+    var isOn = wanted() && !(reduce && reduce.matches);
+    FX.visitorOn = isOn;
+    document.documentElement.classList.toggle('twa-xmas-off', !(isOn && FX.sleigh));
+    btn.hidden = !any() || (reduce && reduce.matches);
     btn.setAttribute('aria-checked', String(isOn));
     btn.setAttribute('aria-label', isOn ? 'Turn holiday effects off' : 'Turn holiday effects on');
-    btn.title = (reduce && reduce.matches) ? 'Snowfall is off because your device is set to reduce motion' : (isOn ? 'Turn off snow, sleigh and Santa hat' : 'Turn on snow, sleigh and Santa hat');
+    btn.title = isOn ? 'Turn off the holiday animations' : 'Turn on the holiday animations';
   }
+  function apply() { if (FX.snow && wanted() && !(reduce && reduce.matches)) on(); else off(); sync(); }
   btn.addEventListener('click', function () {
-    if (snow) { off(); try { localStorage.setItem(KEY, 'off'); } catch (e) {} }
-    else { try { localStorage.setItem(KEY, 'on'); } catch (e) {} var de = document.documentElement; de.classList.remove('twa-hat-intro'); void de.offsetWidth; de.classList.add('twa-hat-intro'); on(); }
-    sync();
+    var next = !wanted();
+    try { localStorage.setItem(KEY, next ? 'on' : 'off'); } catch (e) {}
+    if (next && FX.sleigh) { var de = document.documentElement; de.classList.remove('twa-hat-intro'); void de.offsetWidth; de.classList.add('twa-hat-intro'); }
+    apply();
   });
-  if (strip && !(reduce && reduce.matches)) strip.appendChild(btn);
-
-  if (reduce && reduce.addEventListener) reduce.addEventListener('change', function () { if (reduce.matches) off(); else if (wanted()) on(); sync(); btn.hidden = reduce.matches; });
-  if (wanted()) on();
+  if (strip) strip.appendChild(btn);
+  if (reduce && reduce.addEventListener) reduce.addEventListener('change', apply);
   sync();
+  // Which effects TWA staff have switched on.
+  fetch('/api/site-settings', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    var e = (j && j.effects) || {};
+    FX.snow = !!e.snow; FX.sleigh = !!e.sleigh; FX.cricket = !!e.cricket; FX.loaded = true;
+    apply();
+    try { window.dispatchEvent(new CustomEvent('twa-fx')); } catch (x) {}
+  }).catch(function () { FX.loaded = true; apply(); });
 })();

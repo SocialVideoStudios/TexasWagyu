@@ -1,14 +1,15 @@
 /* TWA homepage: Santa's sleigh arcs across the screen about every 2 minutes,
-   trailing pixie dust. Follows the homepage Snow switch and reduced-motion. */
+   trailing pixie dust. Runs when staff switch it on in Site settings, unless the visitor turns holiday effects off or prefers reduced motion. */
 (function () {
   'use strict';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
   var timer = 0, flying = false;
 
-  function allowed() {
+  function allowed() { // staff switched it on (Site settings) and the visitor hasn't switched effects off
     if (reduce && reduce.matches) return false;
-    var t = document.querySelector('.snow-tog');
-    return !t || t.getAttribute('aria-checked') !== 'false';
+    if (window.TWAPreviewFx === 'sleigh') return true;
+    var f = window.TWAFx;
+    return !!(f && f.sleigh && f.visitorOn);
   }
 
   // one shared glow sprite for the dust
@@ -187,7 +188,7 @@
       if (done) return; done = true;
       cancelAnimationFrame(raf);
       cv.remove();
-      flying = false;
+      flying = false; window.TWAPreviewFx = null;
       schedule(100000 + Math.random() * 40000); // roughly every 2 minutes
     }
     function abort() { setTimeout(function () { if (!allowed()) finish(); }, 0); }
@@ -200,4 +201,6 @@
 
   window.TWASleigh = { fly: fly };
   schedule(25000 + Math.random() * 20000); // first visit: within the first minute
+  // Admin preview: ?fx=sleigh plays it once right away, even if it's switched off.
+  try { if (new URLSearchParams(location.search).get('fx') === 'sleigh') setTimeout(function () { window.TWAPreviewFx = 'sleigh'; fly(); }, 1500); } catch (e) {}
 })();
