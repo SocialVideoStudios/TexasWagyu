@@ -274,13 +274,18 @@
     // keep clear of anything floating over the bottom corners (e.g. the Cart button)
     (function () {
       var gy = ground - window.scrollY; // ground line in window coordinates
-      Array.prototype.forEach.call(document.querySelectorAll('body *'), function (el) {
-        var cs = getComputedStyle(el); if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') return;
+      function check(el, inOverlay) {     // floating buttons, including ones inside full-screen overlays (the site host's Cart button)
+        var cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return;
+        if (!inOverlay && cs.position !== 'fixed') return;
         var r = el.getBoundingClientRect(); if (r.width < 20 || r.height < 20 || r.width > W * 0.5) return;
         if (r.top < gy + 4 && r.bottom > gy - 90) {                  // overlaps the strip the figures stand in
           if (r.left > W * 0.55) edge[1] = Math.min(edge[1], r.left - 14);
           else if (r.right < W * 0.45) edge[0] = Math.max(edge[0], r.right + 14);
         }
+      }
+      Array.prototype.forEach.call(document.querySelectorAll('body *'), function (el) {
+        check(el, false);
+        if (el.shadowRoot) Array.prototype.forEach.call(el.shadowRoot.querySelectorAll('button, a, [role=button]'), function (x) { check(x, true); });
       });
     })();
     var bowlX = edge[0] + 22 * s, batStumps = edge[1] - 4 * s, batX = batStumps - 30 * s, span = batX - bowlX;
