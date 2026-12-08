@@ -1,8 +1,62 @@
-import { currentAdmin, json, fail } from '../../../../lib/auth.js';
+import { headers } from 'next/headers';
+import { q, token } from '../../../../lib/db.js';
+import { currentAdmin, json, fail, readJson, sameOrigin } from '../../../../lib/auth.js';
 import { handler } from '../../../../lib/handler.js';
 import { loadPartners } from '../../../../lib/partners.js';
+import { stripeConfig, stripeApi } from '../../../../lib/stripe.js';
+import { cleanDiscount, quote, recordPartnerCharge } from '../../../../lib/partner-billing.js';
 export const dynamic = 'force-dynamic';
+
 export const GET = handler(async () => {
   if (!(await currentAdmin())) return fail('Not signed in', 401);
   return json({ partners: await loadPartners() });
+});
+
+// Staff make a member an Industry Partner: full price, a discount, or free.
+// Body: { memberId, discount: 'none'|'percent'|'amount'|'free', discountValue, note, payBy: 'card'|'offline', method }
+export const POST = handler(async (req) => {
+  if (!(await sameOrigin())) return fail('Not allowed', 403);
+  const a = await currentAdmin(); if (!a) return fail('Not signed in', 401);
+  const b = await readJson(req);
+  const m = (await q('SELECT * FROM members WHERE id = $1 AND archived_at IS NULL', [Number(b.memberId) || 0]))[0];
+  if (!m) return fail('Choose a member.');
+  const d = cleanDiscount(b.discount, b.discountValue); if (d.error) return fail(d.error);
+  let p = (await q('SELECT * FROM partners WHERE member_id = $1', [m.id]))[0];
+  if (p && p.paid_until && new Date(p.paid_until) > new Date()) return fail((m.company || m.name) + ' is already an active Industry Partner. Use Pricing on their row instead.');
+  const by = a.name || a.email || 'Staff', note = String(b.note || '').trim().slice(0, 300);
+  if (!p) p = (await q(`INSERT INTO partners (id, member_id, company, contact_name, email, phone, offering_slots) VALUES ($1,$2,$3,$4,$5,$6,1) RETURNING *`,
+    ['partner-' + token(9), m.id, m.company || '', m.name || '', m.email || '', m.phone || '']))[0];
+  p = (await q(`UPDATE partners SET fee_discount_type = $2, fee_discount_value = $3, fee_note = $4, fee_set_by = $5, updated_at = now() WHERE id = $1 RETURNING *`, [p.id, d.type, d.value, note, by]))[0];
+  const qt = quote(p, 'join');
+  const payBy = qt.cents === 0 ? 'free' : b.payBy === 'offline' ? 'offline' : 'card';
+  const method = String(b.method || 'Check').trim().slice(0, 40) || 'Check';
+  const name = m.name || m.company || '', email = m.email || '';
+  let url = null, testMode = false;
+  if (payBy !== 'card') {
+    await recordPartnerCharge({ memberId: m.id, action: 'join', cents: qt.cents, name, email,
+      desc: qt.name + (qt.discount ? ' (' + qt.discount + ')' : '') + (payBy === 'offline' ? ' · paid by ' + method.toLowerCase() : '') + ' · added by staff',
+      meta: { by, discount: qt.discount || null, fullCents: qt.full, note: note || null, method: payBy === 'offline' ? method : null } });
+  } else {
+    if (!email) return fail('Card payments need the member\'s email. Add it to their member record first, or record a check or cash payment.');
+    const cfg = await stripeConfig(); if (!cfg) return fail('Card payments aren\'t switched on yet. Record it as paid by check or cash instead.', 503);
+    testMode = cfg.mode === 'test';
+    const h = await headers();
+    const site = (h.get('x-forwarded-proto') || 'https').split(',')[0] + '://' + (h.get('x-forwarded-host') || h.get('host'));
+    const label = qt.name + (qt.discount ? ' (' + qt.discount + ')' : '');
+    const pay = (await q(`INSERT INTO payments (kind, ref, description, name, email, amount_cents, mode, meta) VALUES ('partner', $1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+      ['PARTNER-' + m.id, label + ' · added by staff', name, email, qt.cents, cfg.mode, JSON.stringify({ memberId: m.id, action: 'join', by, discount: qt.discount || null, fullCents: qt.full })]))[0];
+    let s;
+    try {
+      s = await stripeApi(cfg.secret, 'POST', 'checkout/sessions', {
+        mode: 'payment', client_reference_id: String(pay.id), customer_email: email,
+        success_url: site + '/payment-complete.html?session_id={CHECKOUT_SESSION_ID}', cancel_url: site + '/member-dashboard.html?payment=cancelled',
+        line_items: { 0: { quantity: 1, price_data: { currency: 'usd', unit_amount: qt.cents, product_data: { name: label.slice(0, 250), description: (m.company || undefined) } } } },
+        metadata: { payment_id: String(pay.id), kind: 'partner', ref: 'PARTNER-' + m.id },
+        payment_intent_data: { metadata: { payment_id: String(pay.id), kind: 'partner', ref: 'PARTNER-' + m.id }, description: 'Texas Wagyu Association · ' + qt.name },
+      });
+    } catch (e) { await q(`UPDATE payments SET status = 'failed', updated_at = now() WHERE id = $1`, [pay.id]); return fail('Stripe couldn\'t start the payment: ' + e.message, 502); }
+    await q('UPDATE payments SET stripe_session = $2, updated_at = now() WHERE id = $1', [pay.id, s.id]);
+    url = s.url;
+  }
+  return json({ partner: (await loadPartners('id = $1', [p.id]))[0], payBy, method: payBy === 'offline' ? method : null, total: qt.cents / 100, full: qt.full / 100, discount: qt.discount, url, testMode });
 });

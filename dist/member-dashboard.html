@@ -59,7 +59,7 @@
   <div class="ip-confirm" id="ip-signin" hidden><h3>Sign in to become an Industry Partner</h3><p class="ip-note">Open the private link from your TWA invitation email to sign in, then come back to this page.</p><div class="ip-actions"><a class="button secondary" href="member-login.html">How to sign in</a></div></div>
     <div id="ip-join">
     <div class="ip-hero"><div><div class="overline">TWA Industry Partner program</div><h3>Put your company in front of the Wagyu community.</h3><ul class="ip-list"><li>Your logo scrolling across the TWA homepage, linked to your website</li><li>Your company listed as a TWA Industry Partner</li><li>Offer a <strong>member benefit discount</strong> and appear on the TWA Member Benefits page</li><li>Approved offers can be featured in the TWA sign-up checkout, where new and renewing members see what they'll save</li><li>Add more offerings any time: your second is <strong>$295</strong> a year, and each one after that is <strong>$195</strong></li></ul></div><div class="ip-price"><small>Partnership starts at</small><b>$495</b><span>per year · includes your first offering</span><button class="button" type="button" id="ip-start">Become an Industry Partner</button></div></div>
-    <div class="ip-confirm" id="ip-confirm" hidden><h3>Confirm your Industry Partner opt-in</h3><div class="ip-sum"><span>TWA Industry Partner · 1 year · includes 1 offering</span><b>$495.00</b></div><p class="ip-note">Payment will be taken securely through Stripe at launch. <strong>No charge is made in this preview.</strong> After opting in you can add your company details and offerings.</p><div class="ip-actions"><button class="button" type="button" id="ip-pay">Confirm opt-in · $495 (preview)</button><button class="button secondary" type="button" id="ip-cancel">Cancel</button></div></div>
+    <div class="ip-confirm" id="ip-confirm" hidden><h3>Confirm your Industry Partner opt-in</h3><div class="ip-sum"><span>TWA Industry Partner · 1 year · includes 1 offering</span><b>$495.00</b></div><p class="ip-note">You’ll pay securely with Stripe and get an emailed receipt. After paying you can add your company details and first offering.</p><div class="ip-actions"><button class="button" type="button" id="ip-pay">Continue to secure payment · $495</button><button class="button secondary" type="button" id="ip-cancel">Cancel</button></div></div>
   </div>
   <div id="ip-portal" hidden>
     <div class="ip-status" id="ip-status"></div>
@@ -184,10 +184,10 @@
     if(!p){pill.textContent=st.loaded?'Not a partner':'Loading…';return}
     const active=P.isActive(p),days=Math.ceil((new Date(p.paidUntil)-new Date())/864e5);
     pill.textContent=active?'Industry Partner':'Partnership expired';
-    const nO=(p.offerings||[]).length,fee=TWA.pricing.partnerFee(nO);
+    const nO=(p.offerings||[]).length,bl=p.billing||{},fee=bl.renewal!=null?bl.renewal:TWA.pricing.partnerFee(nO),slots=bl.offeringSlots||1,soon=!active||days<=60;
     const logoTile=!p.logo?'<div class="ip-tile"><small>Homepage logo</small><label class="ip-tile-act" for="ip-logo">+ Upload your logo</label><span>Scrolls on the TWA homepage</span></div>':'<div class="ip-tile ip-tile-logo"><img src="'+esc(p.logo)+'" alt=""><div><small>Homepage logo</small><b>'+(p.logoStatus==='approved'?(active?'On the homepage':'Paused'):p.logoStatus==='hidden'?'Not shown':'Pending approval')+'</b><span>'+(p.logoStatus==='approved'?(active?'Scrolling now':'Renew to show it'):p.logoStatus==='hidden'?'Hidden by TWA':'TWA reviews new logos')+'</span></div></div>';
-    $('ip-status').innerHTML='<div class="ip-tiles'+(active?'':' expired')+'"><div class="ip-tile"><small>Partnership</small><b class="ip-state">'+(active?'Active':'Expired')+'</b><span>'+(active?'Renews ':'Ended ')+fmtDate(p.paidUntil)+'</span></div><div class="ip-tile"><small>Annual fee</small><b>'+money(fee)+'</b><span>'+(nO<=1?'Includes 1 offering':nO+' offerings')+'</span></div><div class="ip-tile"><small>Offerings</small><b>'+nO+'</b><span>'+((p.offerings||[]).filter(o=>o.status==='approved').length)+' live · '+((p.offerings||[]).filter(o=>o.status==='pending').length)+' in review</span></div>'+logoTile+'</div>';
-    const r=$('ip-renew');if(r)r.onclick=()=>{r.disabled=true;P.renew().then(np=>{announce('Partnership renewed through '+fmtDate(np.paidUntil)+' (preview, no charge).');render()}).catch(e=>{r.disabled=false;announce(e.message)})};
+    $('ip-status').innerHTML='<div class="ip-tiles'+(active?'':' expired')+'"><div class="ip-tile"><small>Partnership</small><b class="ip-state">'+(active?'Active':'Expired')+'</b><span>'+(p.paidUntil?(active?'Paid through ':'Ended ')+fmtDate(p.paidUntil):'Waiting for payment')+'</span>'+(soon?'<button type="button" class="ip-tile-act" id="ip-renew" style="border:0;background:none;padding:0;cursor:pointer;text-align:left">'+(fee>0?'Renew for 1 year · '+money(fee):'Renew for 1 year · free')+'</button>':'')+'</div><div class="ip-tile"><small>Annual fee</small><b>'+(bl.discountType==='free'?'Free':money(fee))+'</b><span>'+(bl.discountLabel&&bl.discountType!=='free'?esc(bl.discountLabel)+' · ':bl.discountType==='free'?'Complimentary · ':'')+(slots<=1?'Includes 1 offering':slots+' offerings')+'</span></div><div class="ip-tile"><small>Offerings</small><b>'+nO+'</b><span>'+((p.offerings||[]).filter(o=>o.status==='approved').length)+' live · '+((p.offerings||[]).filter(o=>o.status==='pending').length)+' in review</span></div>'+logoTile+'</div>';
+    const r=$('ip-renew');if(r)r.onclick=()=>{r.disabled=true;r.textContent='Opening secure payment…';P.checkout('renew').then(d=>{if(d.url){location.href=d.url;return}announce('Partnership renewed through '+fmtDate(((d.partner)||mine()||{}).paidUntil)+'.');render()}).catch(e=>{r.disabled=false;announce(e.message);render()})};
     $('ip-name').value=p.company||'';$('ip-ein').value=p.ein||'';$('ip-website').value=p.website||'';$('ip-category').value=p.category||'';$('ip-contact').value=p.contactName||'';$('ip-email').value=p.email||'';$('ip-phone').value=p.phone||'';$('ip-about').value=p.description||'';
     logoData=p.logo||'';showLogo();
     const req=[['Company name',p.company],['EIN',p.ein],['Category',p.category],['Contact email',p.email]],done=req.filter(x=>x[1]).length;
@@ -266,26 +266,27 @@
 
   $('ip-start').onclick=()=>{$('ip-confirm').hidden=false;$('ip-start').disabled=true;$('ip-confirm').scrollIntoView({behavior:'smooth',block:'nearest'})};
   $('ip-cancel').onclick=()=>{$('ip-confirm').hidden=true;$('ip-start').disabled=false};
-  $('ip-pay').onclick=()=>{$('ip-pay').disabled=true;P.optIn().then(()=>{announce('Welcome, Industry Partner! Add your first offering and company details. (Preview: no charge made.)');render()}).catch(e=>{$('ip-pay').disabled=false;announce(e.message||'Could not complete sign-up.')})};
-  function addLabel(p){const n=((p&&p.offerings)||[]).length,price=TWA.pricing.offeringPrice(n);$('ip-add').textContent=n===0?'+ Add your first offering':(credits()>0?'+ Add your paid offering':'+ Add offering · '+money(price)+'/yr')}
+  $('ip-pay').onclick=()=>{const b=$('ip-pay');b.disabled=true;b.textContent='Opening secure payment…';P.checkout('join').then(d=>{if(d.url){location.href=d.url;return}announce('Welcome, Industry Partner! Add your first offering and company details.');render()}).catch(e=>{b.disabled=false;b.textContent='Continue to secure payment · $495';announce(e.message||'Could not start the payment.')})};
+  function addLabel(p){const n=((p&&p.offerings)||[]).length,price=nextPrice();$('ip-add').textContent=n===0?'+ Add your first offering':(credits()>0?'+ Add your next offering':'+ Add offering · '+(price>0?money(price)+'/yr':'free'))}
+  const nextPrice=()=>{const p=mine(),b=(p&&p.billing)||{};return b.nextOffering!=null?b.nextOffering:TWA.pricing.offeringPrice(((p&&p.offerings)||[]).length)};
   // Adding an offering: the first is included; extra ones are charged to the card on file first (preview only).
   const creditKey=()=>'twa-ip-credit-'+((mine()||{}).id||'');
-  const credits=()=>{try{return Number(localStorage.getItem(creditKey()))||0}catch(e){return 0}};
-  const setCredits=n=>{try{localStorage.setItem(creditKey(),String(Math.max(0,n)))}catch(e){}};
+  // Offerings already paid for but not used yet (TWA keeps the count).
+  const credits=()=>{const p=mine();return p?Math.max(0,Math.max(1,(p.billing||{}).offeringSlots||1)-((p.offerings||[]).length)):0};
+  const setCredits=()=>{};
   const ORD=['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'];
   function startAdd(){
-    const p=mine(),n=((p&&p.offerings)||[]).length,price=TWA.pricing.offeringPrice(n),ch=$('ip-charge');
+    const p=mine(),n=((p&&p.offerings)||[]).length,price=n===0?0:nextPrice(),ch=$('ip-charge');
     $('ip-details').open=false;
-    if(!price||credits()>0){ch.hidden=true;openEditor(null,!!price);return}
+    if(n===0||credits()>0){ch.hidden=true;openEditor(null,n>0);return}
     editor.hidden=true;editor.innerHTML='';
-    const fee=TWA.pricing.partnerFee(n),newFee=TWA.pricing.partnerFee(n+1),word=ORD[n]||((n+1)+'th');
-    ch.innerHTML='<div class="ip-charge-card"><div class="ip-charge-top"><div><small>Add your '+word+' offering</small><h4>'+money(price)+' <span>/ year</span></h4><p>Your partnership goes from '+money(fee)+' to <b>'+money(newFee)+' a year</b>. This offering renews with your partnership on '+fmtDate((p||{}).paidUntil)+'.</p></div></div>'+
-      '<div class="ip-charge-card-on-file"><span class="ip-cc" aria-hidden="true">VISA</span><div><b>Card on file · Visa ending 4242</b><small>Preview: no card is charged until payments are connected.</small></div></div>'+
-      '<div class="ip-actions"><button class="button" type="button" id="ip-charge-go">Continue · charge '+money(price)+'</button><button class="ip-link" type="button" id="ip-charge-cancel">Cancel</button></div></div>';
+    const word=ORD[n]||((n+1)+'th');
+    ch.innerHTML='<div class="ip-charge-card"><div class="ip-charge-top"><div><small>Add your '+word+' offering</small><h4>'+(price>0?money(price)+' <span>/ year</span>':'Free')+'</h4><p>'+(price>0?'Pay securely with Stripe, then fill out your offering. It renews with your partnership on '+fmtDate((p||{}).paidUntil)+'.':'TWA has made additional offerings free for you.')+'</p></div></div>'+
+      '<div class="ip-actions"><button class="button" type="button" id="ip-charge-go">'+(price>0?'Continue to secure payment · '+money(price):'Add offering')+'</button><button class="ip-link" type="button" id="ip-charge-cancel">Cancel</button></div></div>';
     ch.hidden=false;ch.scrollIntoView({behavior:'smooth',block:'nearest'});
     $('ip-charge-cancel').onclick=()=>{ch.hidden=true;ch.innerHTML=''};
-    $('ip-charge-go').onclick=()=>{const b=$('ip-charge-go');b.disabled=true;b.textContent='Charging card…';
-      setTimeout(()=>{setCredits(credits()+1);ch.hidden=true;ch.innerHTML='';announce('Charged '+money(price)+' to Visa ending 4242 (preview, no real charge). Fill out your '+word+' offering.');openEditor(null,true)},900)};
+    $('ip-charge-go').onclick=()=>{const b=$('ip-charge-go');b.disabled=true;b.textContent=price>0?'Opening secure payment…':'Adding…';
+      P.checkout('offering').then(d=>{if(d.url){location.href=d.url;return}ch.hidden=true;ch.innerHTML='';announce('Fill out your '+word+' offering.');openEditor(null,true)}).catch(e=>{b.disabled=false;b.textContent=price>0?'Continue to secure payment · '+money(price):'Add offering';announce(e.message)})};
   }
   $('ip-add').onclick=startAdd;
   $('ip-logo').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;$('ip-details').open=true;P.resizeImage(file,360).then(d=>{logoData=d;showLogo();$('ip-save').classList.add('dirty');$('ip-company-msg').textContent='Logo ready. Save to keep it.'}).catch(err=>announce(err.message));e.target.value=''});

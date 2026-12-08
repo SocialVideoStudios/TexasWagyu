@@ -3,7 +3,9 @@ import { q } from '../../../../lib/db.js';
 import { json, fail, readJson, sameOrigin, currentMember } from '../../../../lib/auth.js';
 import { handler } from '../../../../lib/handler.js';
 import { blocked, failed } from '../../../../lib/throttle.js';
-import { stripeConfig, stripeApi, membershipPlans, PARTNER_FEE } from '../../../../lib/stripe.js';
+import { stripeConfig, stripeApi, membershipPlans } from '../../../../lib/stripe.js';
+import { quote, recordPartnerCharge } from '../../../../lib/partner-billing.js';
+import { loadPartners } from '../../../../lib/partners.js';
 import { payoutFor, feeCents } from '../../../../lib/payouts.js';
 export const dynamic = 'force-dynamic';
 
@@ -14,12 +16,13 @@ const clip = (v, n = 200) => String(v == null ? '' : v).trim().slice(0, n);
 export const POST = handler(async (req) => {
   if (!(await sameOrigin())) return fail('Not allowed', 403);
   const cfg = await stripeConfig();
-  if (!cfg) return fail('Card payments aren\'t switched on yet.', 503);
+  const noCards = () => fail('Card payments aren\'t switched on yet.', 503);
   const h = await headers();
   const ip = (h.get('x-forwarded-for') || '').split(',')[0].trim() || 'local';
   const host = h.get('x-forwarded-host') || h.get('host');
   const site = (h.get('x-forwarded-proto') || 'https').split(',')[0] + '://' + host;
   const b = await readJson(req);
+  if (!cfg && b.kind !== 'partner') return noCards();
   if (blocked('pay:' + ip, 'pay:' + ip)) return fail('Too many tries. Please wait a few minutes.', 429);
   failed('pay:' + ip, 'pay:' + ip);
 
@@ -54,9 +57,21 @@ export const POST = handler(async (req) => {
   } else if (b.kind === 'partner') {
     const m = await currentMember();
     if (!m) return fail('Please sign in first.', 401);
-    name = m.name || m.company || ''; email = m.email || ''; meta = { memberId: m.id }; ref = 'PARTNER-' + m.id;
-    item = { name: 'TWA Industry Partner · 1 year', description: m.company || '', amount: PARTNER_FEE };
-    back = '/member-dashboard.html';
+    // b.action: 'join' (become a partner), 'renew' (another year) or 'offering' (pay for one more offering).
+    const action = ['join', 'renew', 'offering'].includes(b.action) ? b.action : 'renew';
+    const pt = (await q('SELECT * FROM partners WHERE member_id = $1', [m.id]))[0] || null;
+    if (action === 'join' && pt && pt.paid_until && new Date(pt.paid_until) > new Date()) return fail('You\'re already an Industry Partner.');
+    if (action !== 'join' && !pt) return fail('Become an Industry Partner first.', 404);
+    if (action === 'offering' && !(pt.paid_until && new Date(pt.paid_until) > new Date())) return fail('Renew your partnership before adding offerings.');
+    const qt = quote(pt, action);
+    name = m.name || m.company || ''; email = m.email || ''; meta = { memberId: m.id, action, discount: qt.discount || null, fullCents: qt.full }; ref = 'PARTNER-' + m.id;
+    if (qt.cents === 0) { // complimentary: nothing to charge
+      await recordPartnerCharge({ memberId: m.id, action, cents: 0, desc: qt.name + ' (complimentary)', name, email, meta: { discount: qt.discount } });
+      return json({ done: true, partner: (await loadPartners('member_id = $1', [m.id]))[0] || null });
+    }
+    if (!cfg) return noCards();
+    item = { name: qt.name + (qt.discount ? ' (' + qt.discount + ')' : ''), description: m.company || '', amount: qt.cents / 100 };
+    back = '/member-dashboard.html#industry-partner';
   } else return fail('Unknown payment.');
 
   const pay = (await q(`INSERT INTO payments (kind, ref, description, name, email, amount_cents, mode, meta, account, app_fee_cents) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,

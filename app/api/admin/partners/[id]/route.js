@@ -2,15 +2,33 @@ import { q } from '../../../../../lib/db.js';
 import { currentAdmin, json, fail, readJson, sameOrigin } from '../../../../../lib/auth.js';
 import { handler } from '../../../../../lib/handler.js';
 import { loadPartners } from '../../../../../lib/partners.js';
+import { cleanDiscount, recordPartnerCharge, quote } from '../../../../../lib/partner-billing.js';
 export const dynamic = 'force-dynamic';
-// Approve or hide a partner's homepage logo.
+
+// Staff changes to a partner. Body is one of:
+//   { logoStatus: 'approved'|'hidden'|'pending' }          approve or hide the homepage logo
+//   { pricing: { discount, discountValue, note } }          free or a discount on all their charges from now on
+//   { grant: 'year' | 'offering', note }                    give them another year, or one more offering, at no charge
 export const PATCH = handler(async (req, { params }) => {
   if (!(await sameOrigin())) return fail('Not allowed', 403);
-  if (!(await currentAdmin())) return fail('Not signed in', 401);
+  const a = await currentAdmin(); if (!a) return fail('Not signed in', 401);
   const { id } = await params;
   const b = await readJson(req);
-  if (!['approved', 'hidden', 'pending'].includes(b.logoStatus)) return fail('Unknown logo status');
-  const r = await q('UPDATE partners SET logo_status = $1, updated_at = now() WHERE id = $2 RETURNING id', [b.logoStatus, id]);
-  if (!r[0]) return fail('Partner not found', 404);
+  const p = (await q('SELECT * FROM partners WHERE id = $1', [id]))[0];
+  if (!p) return fail('Partner not found', 404);
+  const by = a.name || a.email || 'Staff';
+  if (b.logoStatus !== undefined) {
+    if (!['approved', 'hidden', 'pending'].includes(b.logoStatus)) return fail('Unknown logo status');
+    await q('UPDATE partners SET logo_status = $1, updated_at = now() WHERE id = $2', [b.logoStatus, id]);
+  } else if (b.pricing) {
+    const d = cleanDiscount(b.pricing.discount, b.pricing.discountValue); if (d.error) return fail(d.error);
+    await q(`UPDATE partners SET fee_discount_type = $2, fee_discount_value = $3, fee_note = $4, fee_set_by = $5, updated_at = now() WHERE id = $1`,
+      [id, d.type, d.value, String(b.pricing.note || '').trim().slice(0, 300), d.type ? by : null]);
+  } else if (b.grant === 'year' || b.grant === 'offering') {
+    const action = b.grant === 'year' ? 'renew' : 'offering';
+    const qt = quote(p, action);
+    await recordPartnerCharge({ memberId: p.member_id, action, cents: 0, name: p.contact_name || p.company, email: p.email,
+      desc: qt.name + ' (complimentary, granted by staff)', meta: { by, fullCents: qt.full, note: String(b.note || '').trim().slice(0, 300) || null } });
+  } else return fail('Nothing to change.');
   return json({ partner: (await loadPartners('id = $1', [id]))[0] });
 });

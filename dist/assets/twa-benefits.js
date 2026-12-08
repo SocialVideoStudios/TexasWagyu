@@ -70,6 +70,8 @@
     return o || null;
   }
   function optIn() { return api('POST', '/api/partner/optin').then(function (d) { setMine({ partner: d.partner }); changed(); return d.partner; }); }
+  // Partner charges go through Stripe checkout; complimentary ones (set by TWA staff) finish right away.
+  function checkout(action) { return api('POST', '/api/pay/checkout', { kind: 'partner', action: action }).then(function (d) { if (d.done) { setMine({ partner: d.partner }); changed(); } return d; }); }
   function renew() { return api('POST', '/api/partner/renew').then(function (d) { setMine({ partner: d.partner }); changed(); return d.partner; }); }
   function myPartnerId() { return state.myId; }
   function setMyPartnerId() {}
@@ -141,7 +143,7 @@
 
   window.TWA = {
     pricing: { PRICE_CHANGE: PRICE_CHANGE, PLANS: PLANS, PARTNER_FEE: PARTNER_FEE, PARTNER_PRICES: PARTNER_PRICES, partnerFee: partnerFee, offeringPrice: offeringPrice, beforeIncrease: beforeIncrease, yearlyPrice: yearlyPrice, planPrice: planPrice, money: money },
-    partners: { all: allPartners, get: getPartner, save: savePartner, updateOffering: updateOffering, myId: myPartnerId, setMyId: setMyPartnerId, optIn: optIn, renew: renew, reload: load, state: state, scope: SCOPE,
+    partners: { all: allPartners, get: getPartner, save: savePartner, updateOffering: updateOffering, myId: myPartnerId, setMyId: setMyPartnerId, optIn: optIn, renew: renew, checkout: checkout, reload: load, state: state, scope: SCOPE,
       isActive: partnerActive, create: newPartner, newOffering: newOffering, discountLabel: discountLabel, priceLabel: priceLabel, savingsOf: savingsOf,
       offerExpired: offerExpired, flat: flat, homepageLogos: homepageLogos, publicBenefits: publicBenefits, checkoutBenefits: checkoutBenefits, resizeImage: resizeImage },
     esc: esc,

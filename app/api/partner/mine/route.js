@@ -34,6 +34,8 @@ export const PUT = handler(async (req) => {
   // Sync offerings
   const existing = await q('SELECT * FROM offerings WHERE partner_id = $1', [p.id]);
   const incoming = Array.isArray(b.offerings) ? b.offerings.slice(0, 50) : [];
+  const slots = Math.max(1, p.offering_slots || 1);
+  if (incoming.length > Math.max(slots, existing.length)) return fail('Pay for another offering before adding it.', 402);
   const keep = new Set();
   for (const o of incoming) {
     const v = offeringFromClient(o);
