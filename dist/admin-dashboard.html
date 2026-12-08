@@ -356,7 +356,7 @@ document.querySelectorAll('.side-nav [data-page="team"]').forEach(b=>b.addEventL
   document.querySelectorAll('.side-nav [data-page="email-list"]').forEach(function(b){b.addEventListener('click',function(){if(!loaded)load()})});
   if(location.hash==='#email-list'){var b=document.querySelector('.side-nav [data-page="email-list"]');if(b)setTimeout(function(){b.click()},0)}
 })();
-</script><script src="/assets/twa-login.js?v=6" defer></script><script src="assets/twa-join.js?v=20261204q" defer></script><script>
+</script><script src="/assets/twa-login.js?v=6" defer></script><script src="/assets/twa-contact.js?v=1" defer></script><script src="assets/twa-join.js?v=20261204q" defer></script><script>
 /* TWA Events: event cards, each event's sign-ups page, and the Edit event form. */
 (function(){
   var grid=document.getElementById('ev-grid'); if(!grid)return;
@@ -795,7 +795,7 @@ document.querySelectorAll('.side-nav [data-page="team"]').forEach(b=>b.addEventL
       f('Contact name','name',m.name,'maxlength="160" autocomplete="off"')+f('Ranch / organization','company',m.company,'maxlength="200" autocomplete="off"')+
       f('Email','email',m.email,'type="email" maxlength="200" autocomplete="off"')+f('Phone','phone',m.phone,'type="tel" maxlength="40" autocomplete="off"')+
       f('Address','address1',m.address1,'maxlength="200" autocomplete="off"',true)+f('Address line 2','address2',m.address2,'maxlength="200" autocomplete="off"',true)+
-      f('City','city',m.city,'maxlength="100" autocomplete="off"')+'<div class="mbe-pair">'+f('State','state',m.state,'maxlength="2" placeholder="TX" style="text-transform:uppercase" autocomplete="off"')+f('ZIP','zip',m.zip,'maxlength="10" inputmode="numeric" autocomplete="off"')+'</div>'+
+      f('City','city',m.city,'maxlength="100" autocomplete="off"')+'<div class="mbe-pair">'+f('State','state',m.state,'maxlength="2" placeholder="TX" style="text-transform:uppercase" autocomplete="off"')+f('ZIP / postal code','zip',m.zip,'maxlength="10" style="text-transform:uppercase" autocomplete="off"')+'</div>'+
       sel('Membership type','membership',TYPES.slice(),m.membership||'')+sel('Status','status',STATS.slice(),m.status||'Active')+
       '<div class="modal-field mbe-wide mbe-checks"><label><input type="checkbox" name="directoryListed"'+(m.directoryListed===false?'':' checked')+'> Listed in the public member directory and map (when Active)</label><label><input type="checkbox" name="directoryContact"'+(m.directoryContact===false?'':' checked')+'> Show their email, phone and address in the directory</label></div>'+
       '</div>'+(kind==='edit-member'&&m.email?'<p class="mbe-note">This email is also what they use to sign in to the member dashboard.</p>':'')+(m.editedAt?'<p class="mbe-note">Last edited by '+esc(m.editedBy||'staff')+' on '+esc(new Date(m.editedAt).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}))+'.</p>':'')+
@@ -850,7 +850,7 @@ document.querySelectorAll('.side-nav [data-page="team"]').forEach(b=>b.addEventL
       fld('Contact name','name','maxlength="160"')+fld('Ranch / organization','company','maxlength="200"')+
       fld('Email','email','type="email" maxlength="200"')+fld('Phone','phone','type="tel" maxlength="40"')+
       fld('Address','address1','maxlength="200"','wide')+fld('City','city','maxlength="100"')+
-      '<div class="mm-pair">'+fld('State','state','maxlength="2" placeholder="TX" style="text-transform:uppercase"')+fld('ZIP','zip','maxlength="10" inputmode="numeric"')+'</div>'+
+      '<div class="mm-pair">'+fld('State / province','state','maxlength="2" placeholder="TX" style="text-transform:uppercase"')+fld('ZIP / postal code','zip','maxlength="10" style="text-transform:uppercase"')+'</div>'+
     '</div><p class="mm-intro" style="margin:10px 0 0;font-size:12.5px">If this email already belongs to a member, their existing record is renewed instead of making a duplicate.</p></div>'+
     '<div class="mm-sec"><h3>Membership</h3><div class="mm-plans">'+plans.map(function(p,i){return '<label class="mm-card"><input type="radio" name="plan" value="'+esc(p.key)+'"'+(i===0?' checked':'')+'><b>'+esc(p.name.replace(/ membership$/,''))+'</b><span>'+esc(p.note)+'</span><em>'+money(p.price)+'</em></label>'}).join('')+'</div></div>'+
     '<div class="mm-sec"><h3>Discount</h3><div class="mm-opts four">'+opt('discount','none','No discount','Full price',true)+opt('discount','percent','Percent off','e.g. 20% off')+opt('discount','amount','Dollar amount off','e.g. $50 off')+opt('discount','free','Free','Complimentary membership')+'</div>'+
