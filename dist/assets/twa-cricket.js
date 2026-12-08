@@ -169,22 +169,34 @@
     var W = window.innerWidth, H = window.innerHeight, small = W < 820;
     var dpr = Math.min(window.devicePixelRatio || 1, 2), bdpr = Math.min(dpr, 1.5);
     // desktop: the right side of the screen, clear of the homepage headline and button; phones: centred, low down
-    var s = small ? 0.34 : clamp(W / 2200, 0.54, 0.7); // small, so the scene stays a light touch on the page
-    var ground = Math.round(H * (small ? 0.93 : 0.92));
-    var span = small ? Math.min(W * 0.5, 190) : Math.min(W * 0.24, 360);
-    var batX = small ? W / 2 + span / 2 + 20 : W * 0.9, bowlX = batX - span;
-    var bowlStumps = bowlX + 64 * s, batStumps = batX + 30 * s;
+    var s = small ? 0.29 : clamp(W / 2600, 0.46, 0.6); // small, so the scene stays a light touch on the page
+    // Stand on the bottom edge of the homepage photo (where it meets the logo strip), in page coordinates,
+    // so the scene scrolls with the page. Without a hero section, fall back to the bottom of the screen.
+    var hero = document.querySelector('.hero'), pos = 'absolute', ground;
+    W = document.documentElement.clientWidth || W;
+    if (hero) ground = Math.round(hero.getBoundingClientRect().bottom + window.scrollY) - 1;
+    else { pos = 'fixed'; ground = Math.round(H * (small ? 0.93 : 0.92)); }
+    // The scene spans the page's content: the kangaroo stops where the content starts on the left,
+    // the batsman (and his stumps) stand where it ends on the right.
+    var edge = (function () {
+      var e = document.querySelector('.hero-inner') || document.querySelector('main .wrap, .wrap');
+      if (e) { var r = e.getBoundingClientRect(), cs = getComputedStyle(e), l = r.left + (parseFloat(cs.paddingLeft) || 0), rt = r.right - (parseFloat(cs.paddingRight) || 0); if (rt - l > 200) return [l, rt]; }
+      return [W * 0.08, W * 0.92];
+    })();
+    var bowlX = edge[0] + 22 * s, batStumps = edge[1] - 4 * s, batX = batStumps - 30 * s, span = batX - bowlX;
+    var bowlStumps = bowlX + 64 * s;
     // Three light layers: ground and figures only cover a band along the bottom; the figures' light outline and
     // glow are done by the GPU (CSS drop-shadow); the ball layer only clears where something was drawn.
     var top = Math.floor(ground - 215 * s), bandH = Math.ceil(ground - top + 14 * s);
     function mk(z, w, h, y, r, filter) {
       var el = document.createElement('canvas'); el.setAttribute('aria-hidden', 'true');
       el.width = Math.round(w * r); el.height = Math.round(h * r);
-      el.style.cssText = 'position:fixed;left:0;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;pointer-events:none;z-index:' + z + ';will-change:transform,opacity' + (filter ? ';filter:' + filter : '');
+      el.style.cssText = 'position:' + pos + ';left:0;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;pointer-events:none;z-index:' + z + ';will-change:transform,opacity' + (filter ? ';filter:' + filter : '');
       document.body.appendChild(el); return el;
     }
     var gcv = mk(30, W, bandH, top, dpr), fcv = mk(31, W, bandH, top, dpr);
-    var bcv = mk(32, W, H, 0, bdpr);
+    var bTop = pos === 'fixed' ? 0 : Math.max(0, ground - Math.max(H, 700)), bH = ground + 20 - bTop;  // ball layer: from well above the line down to it
+    var bcv = mk(32, W, bH, bTop, bdpr);
     var gc = gcv.getContext('2d'), F = fcv.getContext('2d'), c = bcv.getContext('2d'), cvs = [gcv, fcv, bcv], dirty = null;
     // Each character is drawn into its own small sprite; only those small areas are redrawn each frame. The stumps are drawn once and reused.
     function sprite(w) { var a = document.createElement('canvas'); a.width = Math.ceil(w * dpr); a.height = Math.ceil(bandH * dpr); return { w: w, a: a, ac: a.getContext('2d') }; }
@@ -200,7 +212,7 @@
 
     /* Timing (seconds of animation time). Four hops in, a gather leap, the delivery, the shot, the reaction. */
     var HOP = 0.64, T = { gather: 2.56, land: 3.2, release: 3.44, bounce: 3.86, hit: 4.2, turn: 4.72, cheer: 5.05, droop: 5.45, leave: 6.15, fade: 8.1, end: 9.0 };
-    var startX = -170 * s, hopDist = (bowlX - startX) / 4.7;
+    var hopDist = 118 * s, startX = bowlX - 4.7 * hopDist; // early hops happen off screen; it bounds into view
     var hitA = 0.22, hitQ = { a: hitA, stride: 12, crouch: 1.05, jump: 0 }, hh = bHands(hitQ);
     var C = { x: batX - (hh.x + Math.sin(hitA) * 27) * s, y: ground + (hh.y + Math.cos(hitA) * 27) * s };
     var B = { x: lerp(bowlX, batX, 0.7), y: ground - 3 * s }, G = 1500 * s;
@@ -365,12 +377,12 @@
       render(kSp, kx - 135 * s, function (x) { x.translate(kx, ky); x.scale(s * fs, s); kangaroo(x, P); });
 
       // --- ball layer: clear only last frame's area ---
-      c.setTransform(bdpr, 0, 0, bdpr, 0, 0);
+      c.setTransform(bdpr, 0, 0, bdpr, 0, -bTop * bdpr);
       if (dirty) c.clearRect(dirty[0] - 4, dirty[1] - 4, dirty[2] - dirty[0] + 8, dirty[3] - dirty[1] + 8);
       var box = [1e9, 1e9, -1e9, -1e9]; function grow(x, y, r) { box[0] = Math.min(box[0], x - r); box[1] = Math.min(box[1], y - r); box[2] = Math.max(box[2], x + r); box[3] = Math.max(box[3], y + r); }
-      c.setTransform(bdpr, 0, 0, bdpr, sx * bdpr, sy * bdpr);
+      c.setTransform(bdpr, 0, 0, bdpr, sx * bdpr, (sy - bTop) * bdpr);
       var b = ball(t);
-      if (b && b.y > -80) {
+      if (b && b.y > bTop - 80) {
         if (!b.hit) {
           var hgt = Math.max(0, ground - b.y) / (60 * s);
           c.fillStyle = 'rgba(5,12,28,' + (0.3 / (1 + hgt * 2)).toFixed(3) + ')';
