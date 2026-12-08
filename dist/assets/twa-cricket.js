@@ -213,7 +213,7 @@
   window.TWACricket = { play: play };
   // first showing soon after the settings load (the sleigh goes first if both are on)
   window.addEventListener('twa-fx', function () { if (window.TWAFx && window.TWAFx.cricket) schedule(window.TWAFx.sleigh ? 30000 : 8000); });
-  schedule(60000);
+  schedule(30000);
   // Admin preview: ?fx=cricket plays it once right away, even if it's switched off.
   try { if (new URLSearchParams(location.search).get('fx') === 'cricket') setTimeout(function () { window.TWAPreviewFx = 'cricket'; play(); }, 1500); } catch (e) {}
 })();
