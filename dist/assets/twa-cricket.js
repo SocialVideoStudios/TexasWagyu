@@ -1,7 +1,7 @@
 /* TWA homepage, Boxing Day: a kangaroo bounds in and bowls, the batsman steps out and hits it for six
    (slow motion and a hit-stop on contact), the kangaroo turns to watch it sail away, ears drooping, and hops off.
    Motion follows the classic animation principles: anticipation, squash and stretch, arcs, ease in/out,
-   follow-through and overlapping action (springs on the tail, ears, head and bat) and secondary action. Silhouette style: solid figures with a crisp light outline. Built to stay smooth: small layers, sprites redrawn
+   follow-through and overlapping action (springs on the tail, ears, head and bat) and secondary action. Silhouette style: solid cream figures, no outlines. Built to stay smooth: small layers, sprites redrawn
    only where the characters are, time-based motion and springs, no sudden changes of speed.
    Plays every 30 seconds when staff switch it on (Admin → Site settings), unless the visitor turns holiday
    effects off or prefers reduced motion. ?fx=cricket on the homepage previews it once. */
@@ -9,7 +9,7 @@
   'use strict';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
   var timer = 0, playing = false;
-  var INK = '#0c1b3a', EDGE = 'rgba(255,244,220,.95)', CREAM = '255,244,220', BALL = '#d0142f';
+  var INK = '#fff4dc', CREAM = '255,244,220', BALL = '#d0142f'; // solid cream silhouettes, like Santa's sleigh
 
   function allowed() {
     if (window.TWAPreviewFx === 'cricket') return true;
@@ -37,7 +37,7 @@
      Drawn so its lowest foot point always sits on the ground line.
      P = { lean (- = more upright), tail, leg (- = legs swing forward), foot (toe angle, + = down), squash, head, arm } */
   var HIP = { x: -4, y: -70 }, NECK = { x: 42, y: -97 }, HEEL = { x: -20, y: -20 }, FOOT = 33;
-  function cut(c, w, fn) { c.save(); c.globalCompositeOperation = 'destination-out'; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); fn(); c.stroke(); c.restore(); }
+  function cut() {} // figures are fully solid: no separation lines
   function limb(c, x1, y1, x2, y2, w1, w2) { // tapered limb with round ends
     var dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
     c.beginPath(); c.moveTo(x1 + nx * w1 / 2, y1 + ny * w1 / 2); c.lineTo(x2 + nx * w2 / 2, y2 + ny * w2 / 2);
@@ -96,7 +96,6 @@
     c.quadraticCurveTo(75, -91, 70, -88.5);
     c.bezierCurveTo(64, -87, 57, -86, 51, -85);
     c.lineTo(43, -91); c.closePath(); c.fill();
-    c.save(); c.globalCompositeOperation = 'destination-out'; ell(c, 59, -99.5, 1.9, 1.2, -0.25); c.restore();
     c.restore();
     // arms: two short ones held in front of the chest, or the long bowling arm
     if (P.arm == null) { limb(c, 30, -72, 36, -62, 5, 4); limb(c, 36, -62, 32, -53, 4, 3); }
@@ -165,10 +164,10 @@
     var W = window.innerWidth, H = window.innerHeight, small = W < 820;
     var dpr = Math.min(window.devicePixelRatio || 1, 2), bdpr = Math.min(dpr, 1.5);
     // desktop: the right side of the screen, clear of the homepage headline and button; phones: centred, low down
-    var s = small ? 0.66 : clamp(W / 1100, 1.1, 1.45);
+    var s = small ? 0.46 : clamp(W / 1600, 0.74, 0.96); // about two-thirds of the earlier size
     var ground = Math.round(H * (small ? 0.93 : 0.92));
-    var span = small ? Math.min(W * 0.6, 300) : Math.min(W * 0.36, 620);
-    var batX = small ? W / 2 + span / 2 + 10 : W * 0.92, bowlX = batX - span;
+    var span = small ? Math.min(W * 0.56, 240) : Math.min(W * 0.3, 480);
+    var batX = small ? W / 2 + span / 2 + 20 : W * 0.9, bowlX = batX - span;
     var bowlStumps = bowlX + 64 * s, batStumps = batX + 30 * s;
     // Three light layers: ground and figures only cover a band along the bottom; the figures' light outline and
     // glow are done by the GPU (CSS drop-shadow); the ball layer only clears where something was drawn.
@@ -182,18 +181,12 @@
     var gcv = mk(30, W, bandH, top, dpr), fcv = mk(31, W, bandH, top, dpr);
     var bcv = mk(32, W, H, 0, bdpr);
     var gc = gcv.getContext('2d'), F = fcv.getContext('2d'), c = bcv.getContext('2d'), cvs = [gcv, fcv, bcv], dirty = null;
-    // Each character is drawn into its own small sprite, which gets the light outline (8 nudged cream copies);
-    // only those small areas are redrawn each frame. The stumps are drawn once and reused.
-    var ring = []; for (var a8 = 0; a8 < 8; a8++) ring.push([Math.cos(a8 * Math.PI / 4) * 1.6 * dpr, Math.sin(a8 * Math.PI / 4) * 1.6 * dpr]);
-    function sprite(w) { var a = document.createElement('canvas'), o = document.createElement('canvas'); a.width = o.width = Math.ceil(w * dpr); a.height = o.height = Math.ceil(bandH * dpr); return { w: w, a: a, ac: a.getContext('2d'), o: o, oc: o.getContext('2d') }; }
+    // Each character is drawn into its own small sprite; only those small areas are redrawn each frame. The stumps are drawn once and reused.
+    function sprite(w) { var a = document.createElement('canvas'); a.width = Math.ceil(w * dpr); a.height = Math.ceil(bandH * dpr); return { w: w, a: a, ac: a.getContext('2d') }; }
     function render(sp, left, draw) { // draw() paints in screen coordinates; left = screen x of the sprite's left edge
       var ac = sp.ac; ac.setTransform(1, 0, 0, 1, 0, 0); ac.clearRect(0, 0, sp.a.width, sp.a.height);
       ac.setTransform(dpr, 0, 0, dpr, -left * dpr, -top * dpr); ac.fillStyle = INK; ac.strokeStyle = INK; draw(ac);
-      sp.oc.globalCompositeOperation = 'copy'; sp.oc.drawImage(sp.a, 0, 0);
-      sp.oc.globalCompositeOperation = 'source-in'; sp.oc.fillStyle = EDGE; sp.oc.fillRect(0, 0, sp.o.width, sp.o.height);
-      var dx = Math.round(left * dpr);
-      F.globalAlpha = 0.9; for (var r8 = 0; r8 < 8; r8++) F.drawImage(sp.o, dx + ring[r8][0], ring[r8][1]);
-      F.globalAlpha = 1; F.drawImage(sp.a, dx, 0);
+      F.drawImage(sp.a, Math.round(left * dpr), 0);
     }
     var kSp = sprite(270 * s), bSp = sprite(150 * s), stSp = sprite(W);
     render(stSp, 0, function (x) { stumps(x, bowlStumps, ground, s); stumps(x, batStumps, ground, s); });
