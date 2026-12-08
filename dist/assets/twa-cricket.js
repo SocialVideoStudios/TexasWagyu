@@ -10,6 +10,8 @@
   'use strict';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
   var timer = 0, playing = false, lastOutcome = null;
+  var EVERY = 5000; // TEMPORARY while reviewing: replay every 5 seconds (normally 30000)
+  var previewing = false; try { previewing = new URLSearchParams(location.search).get('fx') === 'cricket'; } catch (e) {}
   var INK = '#fff4dc', CREAM = '255,244,220', BALL = '#d0142f'; // solid cream silhouettes, like Santa's sleigh
 
   function allowed() {
@@ -242,6 +244,8 @@
     if (OUT === 'bowled') Object.assign(T, { party: 4.45, slump: 4.55, leave: 6.2, fade: 7.9, end: 8.7 });
     if (OUT === 'miss') Object.assign(T, { crouch: 4.6, leap: 4.78, catchAt: 5.14, land: 3.2, down: 5.52, turn: 5.72, droop: 6.05, thump: 6.45, relief: 5.45, leave: 6.95, fade: 8.8, end: 9.6 });
     if (OUT === 'caught') Object.assign(T, { crouch: 4.6, leap: 4.78, catchAt: 5.14, down: 5.52, party: 5.75, slump: 5.3, leave: 7.1, fade: 8.8, end: 9.6 });
+    // after its reaction the kangaroo fades out where it stands (it doesn't hop off the screen)
+    T.kfade = T.leave; T.leave = 1e9;
 
     /* ---------- Kangaroo feet are planted: while a foot is down, the toe stays put and the body pivots over it;
        all the forward travel happens in the air (that's what stops it looking like it slips). ---------- */
@@ -513,7 +517,7 @@
       window.TWACricket.state = { t: t, end: OUT }; // read-only progress, handy for checking
       var K = kTarget(t), Q = bTarget(t), P = K.P;
       // personality: little ear twitches while it stands; a tail thump when it's annoyed
-      if (t > twitchAt && t > T.land && t < T.leave) { SP.ear.v += (Math.random() < 0.5 ? -1 : 1) * (6 + Math.random() * 5); twitchAt = t + 0.9 + Math.random() * 0.9; }
+      if (t > twitchAt && t > T.land && t < T.kfade) { SP.ear.v += (Math.random() < 0.5 ? -1 : 1) * (6 + Math.random() * 5); twitchAt = t + 0.9 + Math.random() * 0.9; }
       if (T.thump && !flags.thump && t > T.thump) { flags.thump = 1; SP.tail.v -= 14; setTimeout(function () {}, 0); flags.thumpDust = t + 0.12; }
       if (flags.thumpDust && t > flags.thumpDust) { flags.thumpDust = 0; puff(K.x + 85 * s * (K.face < 0 ? 1 : -1), ground, 7, 14, 24); }
       stepSprings({ lean: P.lean, tail: P.tail + 0.06 * K.vy, ear: P.ear, head: P.head, batA: Q.a, blean: Q.lean }, Math.max(dt, 0.0001));
@@ -530,7 +534,7 @@
       gc.strokeStyle = 'rgba(' + CREAM + ',.35)'; gc.lineWidth = 1.2;
       gc.beginPath(); gc.moveTo(bowlStumps + 16 * s, ground - 4 * s); gc.lineTo(bowlStumps + 16 * s, ground + 5 * s);
       gc.moveTo(batX - 18 * s, ground - 4 * s); gc.lineTo(batX - 18 * s, ground + 5 * s); gc.stroke();
-      gc.fillStyle = 'rgba(5,12,28,' + (0.38 / (1 + K.h * 1.6)).toFixed(3) + ')';
+      gc.fillStyle = 'rgba(5,12,28,' + (0.38 / (1 + K.h * 1.6) * (1 - ease(seg(t, T.kfade, T.kfade + 0.7)))).toFixed(3) + ')';
       gc.beginPath(); gc.ellipse(kx - 4 * s * fs, ground + 1.5, 34 * s / (1 + K.h * 0.5), 3.2 * s, 0, 0, Math.PI * 2); gc.fill();
       gc.fillStyle = 'rgba(5,12,28,' + (0.32 / (1 + Q.jump * 0.08)).toFixed(3) + ')';
       gc.beginPath(); gc.ellipse(batX - 2 * s, ground + 1.5, 22 * s, 2.8 * s, 0, 0, Math.PI * 2); gc.fill();
@@ -555,7 +559,8 @@
       F.setTransform(dpr, 0, 0, dpr, 0, -top * dpr); F.fillStyle = INK; stumpsDyn(F, batStumps, ground, s, wicket); F.setTransform(1, 0, 0, 1, 0, 0);
       render(bSp, batX - 75 * s, function (x) { x.translate(batX, ground); x.scale(-s, s); batsman(x, Q); });
       if (!release && t >= T.release && P.arm != null) { var hd = kHand(P); release = { x: kx + hd.x * s, y: ky + hd.y * s }; }
-      render(kSp, kx - 135 * s, function (x) { x.translate(kx, ky); x.scale(s * fs, s); kangaroo(x, P); });
+      var kAlpha = 1 - ease(seg(t, T.kfade, T.kfade + 0.7));
+      if (kAlpha > 0) { F.globalAlpha = kAlpha; render(kSp, kx - 135 * s, function (x) { x.translate(kx, ky); x.scale(s * fs, s); kangaroo(x, P); }); F.globalAlpha = 1; }
 
       // --- ball layer: clear only last frame's area ---
       c.setTransform(bdpr, 0, 0, bdpr, 0, -bTop * bdpr);
@@ -576,6 +581,7 @@
         var st = b.squash ? 0.6 : 1 + Math.min(spd / (2400 * s), 0.45);
         c.save(); c.translate(b.x, b.y); c.rotate(b.squash ? 0 : ang);
         c.shadowColor = 'rgba(255,90,90,.8)'; c.shadowBlur = 6;
+        if (b.held) c.globalAlpha = 1 - ease(seg(t, T.kfade, T.kfade + 0.7));
         c.fillStyle = BALL; c.beginPath(); c.ellipse(0, 0, bR * (b.squash ? 1.4 : st), bR * (b.squash ? 0.6 : 1 / Math.sqrt(st)), 0, 0, Math.PI * 2); c.fill();
         c.restore(); grow(b.x, b.y, bR * 2 + 10);
       }
@@ -592,15 +598,16 @@
     }
     function finish() {
       if (done) return; done = true;
-      cancelAnimationFrame(raf); cvs.forEach(function (el) { el.remove(); }); playing = false; window.TWAPreviewFx = null;
-      schedule(30000); // every 30 seconds
+      cancelAnimationFrame(raf); cvs.forEach(function (el) { el.remove(); }); playing = false;
+      window.TWAPreviewFx = previewing ? 'cricket' : null; // the preview link keeps replaying
+      schedule(EVERY);
     }
     raf = requestAnimationFrame(frame);
   }
 
   window.TWACricket = { play: play };
-  window.addEventListener('twa-fx', function () { if (window.TWAFx && window.TWAFx.cricket) schedule(window.TWAFx.sleigh ? 30000 : 8000); });
-  schedule(30000);
+  window.addEventListener('twa-fx', function () { if (window.TWAFx && window.TWAFx.cricket) schedule(EVERY); });
+  schedule(EVERY);
   // Admin preview: ?fx=cricket plays it once right away, even if it's switched off.
   try { if (new URLSearchParams(location.search).get('fx') === 'cricket') setTimeout(function () { window.TWAPreviewFx = 'cricket'; play(); }, 1500); } catch (e) {}
 })();
