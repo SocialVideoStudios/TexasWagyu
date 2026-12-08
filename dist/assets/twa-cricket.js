@@ -24,6 +24,7 @@
     clearTimeout(timer);
     timer = setTimeout(function () {
       if (document.hidden || !allowed()) { schedule(15000 + Math.random() * 15000); return; }
+      if (window.TWAScene && window.TWAScene !== 'cricket') { schedule(2500); return; } // another scene is on: wait for it
       play();
     }, ms);
   }
@@ -248,7 +249,8 @@
 
   function play() {
     if (playing || !allowed()) return;
-    playing = true;
+    if (window.TWAScene && window.TWAScene !== 'cricket') { schedule(2500); return; }
+    playing = true; window.TWAScene = 'cricket';
     var W = window.innerWidth, H = window.innerHeight, small = W < 820;
     var dpr = Math.min(window.devicePixelRatio || 1, 2), bdpr = Math.min(dpr, 1.5);
     // desktop: the right side of the screen, clear of the homepage headline and button; phones: centred, low down
@@ -821,6 +823,7 @@
     function finish() {
       if (done) return; done = true;
       cancelAnimationFrame(raf); cvs.forEach(function (el) { el.remove(); }); playing = false;
+      if (window.TWAScene === 'cricket') window.TWAScene = null;
       window.TWAPreviewFx = previewing ? 'cricket' : null; // the preview link keeps replaying
       schedule(EVERY);
     }

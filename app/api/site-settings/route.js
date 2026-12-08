@@ -4,7 +4,7 @@ import { getSetting, putSetting } from '../../../lib/stripe.js';
 export const dynamic = 'force-dynamic';
 
 // Site-wide switches staff set in Admin → Site settings. Public read (the homepage needs it).
-const DEFAULTS = { snow: true, sleigh: true, cricket: false };
+const DEFAULTS = { snow: true, sleigh: true, cricket: false, soccer: false };
 async function effects() { return Object.assign({}, DEFAULTS, (await getSetting('site_effects')) || {}); }
 
 export const GET = handler(async () => {

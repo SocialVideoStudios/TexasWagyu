@@ -1,5 +1,5 @@
 /* Homepage holiday effects. Staff choose which effects run (Admin → Site settings → Holiday effects):
-   snow, Santa's sleigh and hat (twa-sleigh.js), and the Boxing Day cricket (twa-cricket.js).
+   snow, Santa's sleigh and hat (twa-sleigh.js), the Boxing Day cricket (twa-cricket.js) and the soccer kick-about (twa-soccer.js).
    Visitors get one footer switch to turn them all off for themselves. Off for reduced motion.
    Shared state for the other effect scripts: window.TWAFx = { snow, sleigh, cricket, visitorOn }.
    Canvas: fixed, full screen, pointer-events none, z-index 30, aria-hidden. */
@@ -8,7 +8,7 @@
   var KEY = 'twa-snow';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
   function wanted() { try { return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; } } // on unless the visitor switches it off
-  var FX = window.TWAFx = { snow: false, sleigh: false, cricket: false, visitorOn: wanted(), loaded: false };
+  var FX = window.TWAFx = { snow: false, sleigh: false, cricket: false, soccer: false, visitorOn: wanted(), loaded: false };
 
   var snow = null;
 
@@ -113,7 +113,7 @@
   var btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'ft-tog snow-tog'; btn.setAttribute('role', 'switch');
   btn.innerHTML = '<span>Holiday effects</span><i aria-hidden="true"></i>';
-  function any() { return FX.snow || FX.sleigh || FX.cricket; }
+  function any() { return FX.snow || FX.sleigh || FX.cricket || FX.soccer; }
   function sync() {
     var isOn = wanted() && !(reduce && reduce.matches);
     FX.visitorOn = isOn;
@@ -136,7 +136,7 @@
   // Which effects TWA staff have switched on.
   fetch('/api/site-settings', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
     var e = (j && j.effects) || {};
-    FX.snow = !!e.snow; FX.sleigh = !!e.sleigh; FX.cricket = !!e.cricket; FX.loaded = true;
+    FX.snow = !!e.snow; FX.sleigh = !!e.sleigh; FX.cricket = !!e.cricket; FX.soccer = !!e.soccer; FX.loaded = true;
     apply();
     try { window.dispatchEvent(new CustomEvent('twa-fx')); } catch (x) {}
   }).catch(function () { FX.loaded = true; apply(); });
