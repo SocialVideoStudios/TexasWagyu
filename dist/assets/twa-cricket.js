@@ -1,5 +1,5 @@
 /* TWA homepage, Boxing Day: a kangaroo hops in and bowls to a batsman, who hits it for six.
-   Silhouette style (dark shapes with a soft light edge). Runs about every 2½ minutes when staff
+   Silhouette style (dark shapes with a soft light edge). Runs every 30 seconds when staff
    switch it on (Admin → Site settings), unless the visitor turns holiday effects off or prefers reduced motion. */
 (function () {
   'use strict';
@@ -205,14 +205,14 @@
     function finish() {
       if (done) return; done = true;
       cancelAnimationFrame(raf); cv.remove(); playing = false; window.TWAPreviewFx = null;
-      schedule(130000 + Math.random() * 40000); // about every 2½ minutes
+      schedule(30000); // every 30 seconds
     }
     raf = requestAnimationFrame(frame);
   }
 
   window.TWACricket = { play: play };
   // first showing soon after the settings load (the sleigh goes first if both are on)
-  window.addEventListener('twa-fx', function () { if (window.TWAFx && window.TWAFx.cricket) schedule(window.TWAFx.sleigh ? 70000 : 12000 + Math.random() * 8000); });
+  window.addEventListener('twa-fx', function () { if (window.TWAFx && window.TWAFx.cricket) schedule(window.TWAFx.sleigh ? 30000 : 8000); });
   schedule(60000);
   // Admin preview: ?fx=cricket plays it once right away, even if it's switched off.
   try { if (new URLSearchParams(location.search).get('fx') === 'cricket') setTimeout(function () { window.TWAPreviewFx = 'cricket'; play(); }, 1500); } catch (e) {}
