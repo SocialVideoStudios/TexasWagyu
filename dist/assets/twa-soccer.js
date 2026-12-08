@@ -51,7 +51,7 @@
            A: [far arm, near arm] each { a: upper-arm angle from down (+ forward), e: elbow bend (+ forward) },
            lean (+ forward, from the hip), head (+ chin down), jump (units), bob, hair (ponytail swing) }
      Player 0 has short hair; player 1 a ponytail. */
-  var THIGH = 24, SHIN = 24, HIPY = -49;
+  var THIGH = 26, SHIN = 26, HIPY = -53;   // adult proportions: long legs, head about 1/7.5 of the height
   function hipOf(Q) { return { x: 0, y: HIPY + (Q.bob || 0) - (Q.jump || 0) }; }
   function legPts(Q, i) {
     var h = hipOf(Q), L = Q.L[i], kn = { x: h.x + Math.sin(L.th) * THIGH, y: h.y + Math.cos(L.th) * THIGH }, sa = L.th - L.k;
@@ -60,56 +60,67 @@
     var pt = L.pt != null ? L.pt : clamp(-ft.y / 14, 0, 1);          // toes point when the foot is off the ground
     return { hip: h, knee: kn, foot: ft, fa: -sa * pt * 0.9 + (L.toe || 0) };
   }
-  function shoulderOf(Q) { var h = hipOf(Q), d = rot(1, -31, Q.lean || 0); return { x: h.x + d.x, y: h.y + d.y }; }
-  function headOf(Q) { var sh = shoulderOf(Q), d = rot(3, -12, (Q.lean || 0) + (Q.head || 0) * 0.5); return { x: sh.x + d.x, y: sh.y + d.y }; }
-  function chestOf(Q) { var h = hipOf(Q), d = rot(8, -24, Q.lean || 0); return { x: h.x + d.x, y: h.y + d.y }; }
-  function player(c, Q, who) {
-    var i, p;
-    for (i = 0; i < 2; i++) {                                     // legs: thigh (shorts at the top), shin, boot
-      p = legPts(Q, i);
-      limb(c, p.hip.x, p.hip.y, p.knee.x, p.knee.y, 12, 9.5);
-      limb(c, p.hip.x, p.hip.y + 1, lerp(p.hip.x, p.knee.x, 0.45), lerp(p.hip.y, p.knee.y, 0.45), 16, 15); // shorts
-      limb(c, p.knee.x, p.knee.y, p.foot.x, p.foot.y, 9, 7);
-      c.save(); c.translate(p.foot.x, p.foot.y); c.rotate(p.fa);
-      c.beginPath(); c.moveTo(-3, -2.6); c.lineTo(7, -2.2); c.quadraticCurveTo(10.5, -0.5, 8.5, 1.8); c.lineTo(-3, 2); c.quadraticCurveTo(-5, 0, -3, -2.6); c.closePath(); c.fill();
-      c.restore();
+  function shoulderOf(Q) { var h = hipOf(Q), d = rot(1, -33, Q.lean || 0); return { x: h.x + d.x, y: h.y + d.y }; }
+  function headOf(Q) { var sh = shoulderOf(Q), d = rot(2.5, -11.5, (Q.lean || 0) + (Q.head || 0) * 0.5); return { x: sh.x + d.x, y: sh.y + d.y }; }
+  function chestOf(Q) { var h = hipOf(Q), d = rot(7, -25, Q.lean || 0); return { x: h.x + d.x, y: h.y + d.y }; }
+  /* Drawn in 3D and turned about the vertical axis (yaw 0 = side-on facing right, π/2 = facing you, π = facing
+     left), so turning round shows the body rotate: the legs and shoulders spread apart as it comes round to the
+     front, instead of a flat cut-out flipping over. Joints: x forward, y down, z across the body. */
+  function player(c, Q, who, yaw) {
+    var C = Math.cos(yaw || 0), S = Math.sin(yaw || 0), aS = Math.abs(S);
+    function P(x, y, z) { return { x: x * C + z * S, y: y }; }
+    function seg3(a, b, w1, w2) { limb(c, a.x, a.y, b.x, b.y, w1, w2); }
+    var i, p, h = hipOf(Q), sh = shoulderOf(Q), hd = headOf(Q);
+    for (i = 0; i < 2; i++) {                                     // legs: flared shorts, bare thigh, calf, sock, boot
+      p = legPts(Q, i); var z = i ? 5.2 : -5.2;
+      var H0 = P(p.hip.x, p.hip.y, z), K = P(p.knee.x, p.knee.y, z), Fo = P(p.foot.x, p.foot.y, z);
+      var hem = P(lerp(p.hip.x, p.knee.x, 0.52), lerp(p.hip.y, p.knee.y, 0.52), z * 1.05);
+      var mid = { x: lerp(hem.x, K.x, 0.5), y: lerp(hem.y, K.y, 0.5) }, calf = { x: lerp(K.x, Fo.x, 0.33), y: lerp(K.y, Fo.y, 0.33) };
+      seg3(hem, K, 8.4, 6.4);                                       // bare thigh, tapering to the knee
+      seg3(K, calf, 6.6, 7.6); seg3(calf, Fo, 7.4, 4.4);              // calf muscle, then down to the ankle
+      // shorts: a flared leg that ends square at the hem, wider than the bare thigh below
+      var dx = hem.x - H0.x, dy = hem.y - H0.y, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, w0 = 6.6, w1 = 7;
+      c.beginPath(); c.moveTo(H0.x + nx * w0, H0.y + ny * w0); c.lineTo(hem.x + nx * w1, hem.y + ny * w1); c.lineTo(hem.x - nx * w1, hem.y - ny * w1); c.lineTo(H0.x - nx * w0, H0.y - ny * w0); c.closePath(); c.fill();
+      ell(c, hem.x, hem.y, 0.6, 0.6);
+      // boot, foreshortened as the body turns
+      var fx = Math.cos(p.fa), fy = Math.sin(p.fa), bl = Math.max(3.4, 7 * Math.abs(C)), ang = Math.atan2(fy, fx * C);
+      ell(c, Fo.x + fx * C * 2.6, Fo.y + fy * 2.6 - 0.4, bl, 2.7, Math.abs(C) < 0.25 ? 0 : ang);
+      void mid;
     }
-    var h = hipOf(Q), sh = shoulderOf(Q), hd = headOf(Q);
-    limb(c, h.x, h.y - 1, sh.x, sh.y + 5, 16, 20);                  // shirt
-    limb(c, sh.x, sh.y + 2, hd.x - 1, hd.y + 6, 6, 6);              // neck
-    ell(c, hd.x, hd.y, 8.6, 9.4, (Q.lean || 0) * 0.5);              // head
-    if (who === 0) { c.save(); c.translate(hd.x, hd.y); c.rotate((Q.lean || 0) * 0.5 + (Q.head || 0) * 0.3); ell(c, -1.5, -4.5, 9.4, 6.2, -0.15); c.restore(); } // short hair
-    else {                                                            // ponytail, swinging behind
-      c.save(); c.translate(hd.x, hd.y); c.rotate((Q.lean || 0) * 0.5 + (Q.head || 0) * 0.3); ell(c, -0.5, -4, 9.2, 6.4, -0.1);
-      c.translate(-7.5, -5); c.rotate(0.55 + (Q.hair || 0));
-      c.beginPath(); c.moveTo(-2.5, 0); c.quadraticCurveTo(-4.5, 8, -2, 15); c.quadraticCurveTo(1, 9, 2.5, 0); c.closePath(); c.fill(); ell(c, 0, 0, 3, 3);
+    var hc = P(h.x, h.y, 0), shc = P(sh.x, sh.y, 0);
+    seg3(P(h.x, h.y - 1, 0), P(h.x, h.y + 4, 0), lerp(13, 19, aS), lerp(13, 19, aS));   // seat of the shorts
+    // shirt: chest depth side-on, broad shoulders tapering to the waist from the front; rounded shoulders on top
+    var tdx = shc.x - hc.x, tdy = shc.y - hc.y, tl = Math.hypot(tdx, tdy) || 1, ux = tdx / tl, uy = tdy / tl, tnx = -uy, tny = ux;
+    var wW = lerp(6.4, 8.2, aS), wC = lerp(8.2, 10.6, aS), bot = { x: hc.x - ux * 1, y: hc.y - uy * 1 }, top = { x: shc.x + ux * 1.5, y: shc.y + uy * 1.5 };
+    var ch = { x: lerp(bot.x, top.x, 0.72), y: lerp(bot.y, top.y, 0.72) }, fwd = lerp(1.4, 0, aS) * Math.sign(C || 1);   // chest a little forward side-on
+    c.beginPath(); c.moveTo(bot.x + tnx * wW, bot.y + tny * wW);
+    c.quadraticCurveTo(ch.x + tnx * wC + ux * -2 + fwd * tnx * 0, ch.y + tny * wC, top.x + tnx * wC * 0.92, top.y + tny * wC * 0.92);
+    c.lineTo(top.x - tnx * wC * 0.92, top.y - tny * wC * 0.92);
+    c.quadraticCurveTo(ch.x - tnx * wC, ch.y - tny * wC, bot.x - tnx * wW, bot.y - tny * wW); c.closePath(); c.fill();
+    c.save(); c.translate(top.x, top.y); c.rotate(Math.atan2(uy, ux) + Math.PI / 2); ell(c, 0, 0, wC * 0.95, 4.2); c.restore();   // shoulders
+    void fwd;
+    var hp = P(hd.x, hd.y, 0);
+    seg3(P(sh.x + 0.5, sh.y + 1, 0), P(hd.x - 0.5, hd.y + 5, 0), 5.2, 4.6);   // neck
+    ell(c, hp.x, hp.y, lerp(6.4, 6.0, aS), 7.4, (Q.lean || 0) * 0.5 * C);   // head
+    var hr = (Q.lean || 0) * 0.5 + (Q.head || 0) * 0.3;
+    if (who === 0) { var hcap = P(hd.x - 1.3, hd.y - 3.4, 0); ell(c, hcap.x, hcap.y, lerp(6.7, 6.4, aS), 4.6, hr * C); } // short hair
+    else {                                                            // hair pulled back into a ponytail that swings
+      var hcap2 = P(hd.x - 0.8, hd.y - 3.2, 0); ell(c, hcap2.x, hcap2.y, lerp(6.6, 6.3, aS), 4.8, hr * C);
+      var tie = P(hd.x - 5.8, hd.y - 3.6, 0);
+      c.save(); c.translate(tie.x, tie.y); c.scale(Math.abs(C) < 0.2 ? (C < 0 ? -0.2 : 0.2) : C, 1); c.rotate(0.55 + (Q.hair || 0));
+      c.beginPath(); c.moveTo(-2, 0); c.quadraticCurveTo(-3.8, 7, -1.6, 13); c.quadraticCurveTo(0.9, 8, 2, 0); c.closePath(); c.fill(); ell(c, 0, 0, 2.4, 2.4);
       c.restore();
     }
     for (i = 0; i < 2; i++) {                                     // arms: short sleeve, forearm, hand
-      var A = Q.A[i], sx = sh.x + (i ? 1.5 : -1.5), sy = sh.y + 3;
-      var el = { x: sx + Math.sin(A.a) * 14, y: sy + Math.cos(A.a) * 14 }, fa = A.a + A.e, hn = { x: el.x + Math.sin(fa) * 13, y: el.y + Math.cos(fa) * 13 };
-      limb(c, sx, sy, lerp(sx, el.x, 0.5), lerp(sy, el.y, 0.5), 9.5, 8);
-      limb(c, sx, sy, el.x, el.y, 7, 6); limb(c, el.x, el.y, hn.x, hn.y, 6, 5); ell(c, hn.x, hn.y, 3.6, 3.6);
+      var A = Q.A[i], az = i ? 10.5 : -10.5, sx = sh.x + (i ? 1 : -1) * 0.8, sy = sh.y + 2.5;
+      var el = { x: sx + Math.sin(A.a) * 15.5, y: sy + Math.cos(A.a) * 15.5 }, fa2 = A.a + A.e, hn = { x: el.x + Math.sin(fa2) * 14, y: el.y + Math.cos(fa2) * 14 };
+      var S0 = P(sx, sy, az), E = P(el.x, el.y, az * 1.05), Hn = P(hn.x, hn.y, az * 1.05);
+      seg3(S0, { x: lerp(S0.x, E.x, 0.5), y: lerp(S0.y, E.y, 0.5) }, 8, 7.4);   // sleeve
+      seg3(S0, E, 5.6, 4.8); seg3(E, Hn, 4.6, 3.8); ell(c, Hn.x, Hn.y, 2.7, 2.9);
     }
   }
-  // front-on, used in the middle of a turn
-  function playerFront(c, Q, who) {
-    var j = -(Q.jump || 0) + (Q.dip || 0);
-    c.save(); c.translate(0, j);
-    ell(c, -7, -2, 4.5, 2.6); ell(c, 7, -2, 4.5, 2.6);
-    limb(c, -5, -47, -7, -4, 11, 8); limb(c, 5, -47, 7, -4, 11, 8);
-    limb(c, 0, -46, 0, -40, 23, 23);                                 // shorts
-    limb(c, 0, -50, 0, -76, 21, 25);                                 // shirt
-    ell(c, 0, -92, 8.6, 9.6); ell(c, 0, -97, 9.2, 6);
-    if (who === 1) ell(c, 0, -101, 4, 3.6);
-    limb(c, -13, -74, -16, -50, 7, 5.5); limb(c, 13, -74, 16, -50, 7, 5.5);
-    c.restore();
-  }
-  function turnView(u, f0) {
-    if (u < 0.38) return { front: false, sx: f0 * lerp(1, 0.42, ease(u / 0.38)) };
-    if (u < 0.62) return { front: true, sx: 0.82 + 0.18 * Math.sin(Math.PI * (u - 0.38) / 0.24) };
-    return { front: false, sx: -f0 * lerp(0.42, 1, ease((u - 0.62) / 0.38)) };
-  }
+  // which way they face during a turn: from yaw0, a half turn round towards the viewer
+  function yawOf(face, turnU, f0) { if (turnU == null) return face > 0 ? 0 : Math.PI; var u = turnU; return (f0 > 0 ? 0 : Math.PI) + Math.PI * (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2); }
 
   /* ---------- Poses ---------- */
   function leg(th, k, pt) { return { th: th, k: k, pt: pt }; }
@@ -411,7 +422,7 @@
 
     /* ---------- After the goal: the scorer celebrates and walks off their own side; the other player runs to the
        ball (turning round if it's behind them) and dribbles it off the nearer side. ---------- */
-    var TURN = 0.34, scorerX = null, fetcher = null, walker = null;
+    var TURN = 0.5, scorerX = null, fetcher = null, walker = null;
     function mkActor(r, who) { return { who: who, x: r.x, face: r.face, v: 0, ph: 0, mode: 'idle', t0: 0 }; }
     function actorPose(a, t) {
       var sp = a.v, run = sp > WS * 1.3, amp = run ? 0.25 + 0.55 * clamp(sp / RS, 0, 1) : 0.36 * clamp(sp / WS, 0, 1) + 0.04;
@@ -523,8 +534,7 @@
         if (r.x < -100 * s || r.x > W + 100 * s) return;
         render(sp, r.x - 80 * s, function (x) {
           x.translate(r.x, ground);
-          if (r.turnU != null) { var tv = turnView(r.turnU, r.turnF0); x.scale(s * tv.sx, s); if (tv.front) playerFront(x, Q, k); else { x.translate(0, Q.dip || 0); player(x, Q, k); } }
-          else { x.scale(s * r.face, s); player(x, Q, k); }
+          x.scale(s, s); x.translate(0, Q.dip || 0); player(x, Q, k, yawOf(r.face, r.turnU, r.turnF0));
         });
       });
 
@@ -578,7 +588,7 @@
     raf = requestAnimationFrame(frame);
   }
 
-  window.TWASoccer = { play: play };
+  window.TWASoccer = { play: play, _fig: { player: player, stand: stand, gait: gait, kickQ: kickQ } }; // _fig: for checking the drawings
   window.addEventListener('twa-fx', function () { if (window.TWAFx && window.TWAFx.soccer) schedule(EVERY); });
   schedule(EVERY + 2500);   // starts a little after the cricket, so the two take turns when both are on
   try { if (new URLSearchParams(location.search).get('fx') === 'soccer') setTimeout(function () { window.TWAPreviewFx = 'soccer'; play(); }, 1500); } catch (e) {}
