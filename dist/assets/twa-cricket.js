@@ -53,7 +53,7 @@
     return Math.max(heel.y + 2.5, toe.y + 1.5);
   }
   function kLeg(c, P, far) {
-    c.save(); c.translate(HIP.x, HIP.y); c.rotate(P.leg + (far ? 0.12 : 0)); c.translate(-HIP.x, -HIP.y);
+    c.save(); c.translate(HIP.x, HIP.y); c.rotate(P.leg + (far ? 0.12 * (P.air || 0) : 0)); c.translate(-HIP.x, -HIP.y); // both feet stay together on the ground; they part slightly in the air
     if (far) c.translate(4, -1);
     limb(c, -9, -54, HEEL.x, HEEL.y, 9, 4.5);                                    // shin
     c.save(); c.translate(HEEL.x, HEEL.y); c.rotate(P.foot);
@@ -199,6 +199,41 @@
     c.restore();
   }
 
+  /* Front-on views, used in the middle of a turn (side view narrows → front view → opens into the other side). */
+  function kangarooFront(c, P) {
+    c.save(); c.scale(1 / Math.sqrt(P.squash), P.squash);
+    c.beginPath(); c.moveTo(9, -14); c.quadraticCurveTo(26, -10, 34, -3); c.quadraticCurveTo(26, -4, 8, -8); c.closePath(); c.fill(); // tail peeking out behind
+    ell(c, -9, -2.5, 6.5, 3.2); ell(c, 9, -2.5, 6.5, 3.2);                                   // feet pointing at you
+    ell(c, 0, -28, 21, 25);                                                                // haunches
+    ell(c, 0, -60, 15.5, 25);                                                              // body
+    c.save(); c.translate(0, -88); c.rotate((P.head || 0) * 0.25);
+    ell(c, 0, -6, 10, 11); ell(c, 0, 1, 6.5, 5.5);                                         // head and snout
+    c.beginPath(); c.moveTo(-5, -14); c.quadraticCurveTo(-17, -25, -17, -36); c.quadraticCurveTo(-8, -28, -1, -16); c.closePath(); c.fill(); // ears
+    c.beginPath(); c.moveTo(5, -14); c.quadraticCurveTo(17, -25, 17, -36); c.quadraticCurveTo(8, -28, 1, -16); c.closePath(); c.fill();
+    c.restore();
+    if (P.arm != null && P.arm < -2.5 * Math.PI) { limb(c, 9, -72, 15, -104, 5, 3.6); ell(c, 15, -105, 3, 3); }   // holding the ball up
+    else limb(c, 9, -72, 11, -55, 4.5, 3.4);
+    limb(c, -9, -72, -11, -55, 4.5, 3.4);
+    c.restore();
+  }
+  function batsmanFront(c, Q) {
+    c.save(); if (Q.jump) c.translate(0, -Q.jump);
+    var dip = Q._dip || 0; c.translate(0, dip);
+    ell(c, -9, -2, 6, 3); ell(c, 9, -2, 6, 3);
+    limb(c, -6, -48, -9, -5, 13, 11); limb(c, 6, -48, 9, -5, 13, 11);                     // pads
+    limb(c, 0, -50, 0, -77, 23, 27);                                                         // chest
+    ell(c, 0, -89, 10.5, 10.5); c.fillRect(-7, -90, 14, 10);                               // helmet and grille
+    limb(c, -13, -76, -16, -52, 7.5, 6.5); limb(c, 13, -76, 16, -52, 7.5, 6.5);
+    ell(c, 16, -51, 4.6, 4); c.fillRect(14.6, -51, 2.8, 9); c.fillRect(12.4, -42, 7.2, 26);   // bat held at his side
+    c.restore();
+  }
+  // where a turn is at: u 0→1, from facing f0 to -f0. Returns { front, sx }
+  function turnView(u, f0) {
+    if (u < 0.38) return { front: false, sx: f0 * lerp(1, 0.42, ease(u / 0.38)) };
+    if (u < 0.62) return { front: true, sx: 0.82 + 0.18 * Math.sin(Math.PI * (u - 0.38) / 0.24) };
+    return { front: false, sx: -f0 * lerp(0.42, 1, ease((u - 0.62) / 0.38)) };
+  }
+
   // st = { ang: [3 stump angles], bails: [{ on, x, y, r }] } — bails in world coordinates once knocked off
   function stumpsDyn(c, x, y, s, st) {
     c.save(); c.strokeStyle = INK; c.lineCap = 'butt'; c.lineWidth = 2.4 * s;
@@ -337,15 +372,15 @@
       var x = x0 + face * len * gX(q), P = {};
       if (q < SF) {
         var sp = stancePose(q / SF);
-        P.squash = sp.squash; P.foot = sp.foot; P.lean = sp.lean; P.tail = sp.tail; P.leg = solveLeg((plant - x) / (s * face), sp.foot, sp.squash);
+        P.squash = sp.squash; P.foot = sp.foot; P.lean = sp.lean; P.tail = sp.tail; P.air = 0; P.leg = solveLeg((plant - x) / (s * face), sp.foot, sp.squash);
         return { x: x, h: 0, vy: 0, P: P, stance: true };
       }
       var xTO = x0 + face * len * gX(SF), legTO = solveLeg((plant - xTO) / (s * face), 1.45, 1.1);
       var fp = flightPose((q - SF) / (1 - SF), Hh, legTO, 1.45);
-      P.squash = fp.squash; P.foot = fp.foot; P.leg = fp.leg; P.lean = fp.lean; P.tail = fp.tail;
+      var ff = (q - SF) / (1 - SF); P.squash = fp.squash; P.foot = fp.foot; P.leg = fp.leg; P.lean = fp.lean; P.tail = fp.tail; P.air = Math.min(1, ff * 4, (1 - ff) * 4);
       return { x: x, h: fp.h, vy: fp.vy, P: P };
     }
-    function applyHop(P, hs) { P.lean = hs.P.lean; P.leg = hs.P.leg; P.foot = hs.P.foot; P.squash = hs.P.squash; P.tail = hs.P.tail; P.ear = -0.2 - 0.35 * hs.vy; }
+    function applyHop(P, hs) { P.air = hs.P.air || 0; P.lean = hs.P.lean; P.leg = hs.P.leg; P.foot = hs.P.foot; P.squash = hs.P.squash; P.tail = hs.P.tail; P.ear = -0.2 - 0.35 * hs.vy; }
 
     // Where everything sits: it settles from the gather leap's landing onto its bowling spot (bowlX)
     var HOPG = T.land - T.gather, DG = 1.3 * D, TAU = 0.09;
@@ -388,19 +423,21 @@
         h = P._h || 0;
         if (t > T.leave - 0.22) { var cr = Math.sin(Math.PI * seg(t, T.leave - 0.22, T.leave)); P.squash = 1 - 0.14 * cr; P.lean -= 0.1 * cr; }   // anticipation
       } else return kChase(t, P);                                                  // goes after the ball, then hops off with it
-      var fs = faceScale(t);
-      if (standing) {                                                               // feet stay planted while it stands; reactions add on top
-        var base = fs > 0.999 && t < T.land + 0.6 ? solveLeg((plantStand - x) / s, P.foot, P.squash) : legStand;
+      var fs = faceScale(t), tu = turnU(t);
+      if (tu != null) { h += 0.3 * Math.sin(Math.PI * tu); P.squash *= 1 - 0.08 * Math.sin(2 * Math.PI * tu); }   // turns with a little hop
+      if (standing) {                                                               // toes pinned whenever it's on the ground; reactions add on top
+        var fsg = fs < 0 ? -1 : 1, pl = fsg > 0 ? plantStand : 2 * bowlX - plantStand;
+        var base = h > 0.001 || tu != null ? legStand : solveLeg((pl - x) / (s * fsg), P.foot, P.squash);
         P.leg = base + (P.leg - STAND.leg);
       }
-      return { x: x, h: h, vy: vy, P: P, face: fs };
+      return { x: x, h: h, vy: vy, P: P, face: fs, turnU: tu, turnF0: 1 };
     }
     /* ---------- The chase: after its reaction the kangaroo always goes after the ball. Each hop is planned when it
        lands: turn round if the ball is behind, hop towards it (shorter, lower hops as it closes in), wait under it if
        it's still bouncing, crouch and pick it up, hold it up, then hop off the screen with it. ---------- */
     var CH = null, REACH = 40 * s;
     function kChase(t, P) {
-      if (!CH) { var f0 = faceScale(t) < 0 ? -1 : 1; CH = { mode: 'decide', x: bowlX, face: f0, first: true, leg: legStand, foot: STAND.foot, holding: OUT === 'caught', hops: 0, t0: t }; }
+      if (!CH) { var f0 = faceScale(t) < 0 ? -1 : 1; CH = { mode: 'decide', x: bowlX, face: f0, first: true, leg: legStand, foot: STAND.foot, holding: OUT === 'caught', hops: 0, t0: t, plant: f0 > 0 ? plantStand : 2 * bowlX - plantStand }; }
       var res = { x: CH.x, h: 0, vy: 0, P: P, face: CH.face }, guard = 0;
       if (CH.gone) { res.x = CH.exit > 0 ? W + 400 * s : -400 * s; return res; }    // off the screen: done
       while (CH.mode === 'decide' && guard++ < 3) decide(t);
@@ -408,13 +445,14 @@
       if (CH.holding) { P.arm = -3 * Math.PI + 0.35; P.armLen = 30; }
       if (CH.mode === 'hop') {
         var hp = CH.hop, q = (t - hp.t0) / HOP;
-        if (q >= 1) { CH.x = hp.x0 + hp.face * hp.len; CH.leg = LAND.leg; CH.foot = LAND.foot; CH.first = false; CH.mode = 'decide'; q = 0.9999; }
+        if (q >= 1) { CH.x = hp.x0 + hp.face * hp.len; CH.leg = LAND.leg; CH.foot = LAND.foot; CH.first = false; CH.plant = CH.x + toeAt(LAND.leg, LAND.foot, LAND.squash) * s * CH.face; CH.mode = 'decide'; q = 0.9999; }
         var hs = hopState(q, hp.x0, hp.len, hp.Hh, hp.face, hp.plant);
         applyHop(P, hs); res.x = hs.x; res.h = hs.h; res.vy = hs.vy; CH.q = q;
         if (CH.holding) { P.arm = -3 * Math.PI + 0.35; P.armLen = 30; }
-      } else if (CH.mode === 'turn') {
-        var u = seg(t, CH.t0, CH.t0 + 0.2); res.face = CH.face * Math.cos(Math.PI * ease(u)); P.squash = 1 - 0.08 * Math.sin(Math.PI * u);
-        if (u >= 1) { CH.face = -CH.face; res.face = CH.face; CH.mode = 'decide'; }
+      } else if (CH.mode === 'turn') {                                             // hops round to face the other way
+        var u = seg(t, CH.t0, CH.t0 + TURN_K); res.turnU = u < 1 ? u : null; res.turnF0 = CH.face; res.h = 0.3 * Math.sin(Math.PI * u);
+        P.squash = 1 - 0.1 * Math.sin(2 * Math.PI * u); P.lean = -0.55;
+        if (u >= 1) { CH.face = -CH.face; res.face = CH.face; if (CH.plant != null) CH.plant = 2 * CH.x - CH.plant; CH.mode = 'decide'; }
       } else if (CH.mode === 'wait') {
         P.head = BS && BS.y < ground - 40 * s ? -0.6 : 0.1; P.ear = 0.2;
         if (t - CH.t0 > 0.12) CH.mode = 'decide';
@@ -427,6 +465,7 @@
         var hu = ease(seg(t, CH.t0, CH.t0 + 0.3)); P.arm = lerp(-2 * Math.PI + 0.35, -3 * Math.PI + 0.35, hu); P.armLen = 32; P.ear = 0.3; P.head = -0.2; P.lean = -0.6;
         if (t - CH.t0 > 0.6) CH.mode = 'decide';
       }
+      if ((CH.mode === 'wait' || CH.mode === 'pick' || CH.mode === 'hold') && CH.plant != null) P.leg = solveLeg((CH.plant - CH.x) / (s * CH.face), P.foot, P.squash); // toes stay put
       if (res.x < -170 * s || res.x > W + 170 * s) { CH.gone = true; if (CH.exit == null) CH.exit = res.x > 0 ? 1 : -1; }
       return res;
     }
@@ -442,7 +481,7 @@
       }
       var len = CH.holding ? D * 1.05 : Math.min(D * 1.05, Math.max(dist, 0.3 * D));
       CH.hop = { t0: t, x0: CH.x, len: len, face: CH.face, Hh: 0.8 * clamp(len / D, 0.45, 1.05) * HM[CH.hops % HM.length],
-        plant: CH.first ? CH.x + toeAt(CH.leg, CH.foot, 1) * s * CH.face : null };
+        plant: CH.plant != null ? CH.plant : null };
       CH.hops++; CH.mode = 'hop';
     }
 
@@ -484,10 +523,12 @@
       if (t > T.droop) { P.head = lerp(P.head, 0.3, dr); P.ear = lerp(P.ear, -0.75, dr); P.lean = lerp(P.lean, -0.35, dr); P.tail = lerp(P.tail, 0.55, dr); }
     }
     // turning round (to watch the ball go behind it) reads as a quick squash through side-on
+    var TURN_K = 0.36;
     function faceScale(t) {
       if (OUT !== 'six' && OUT !== 'miss') return 1; var tt = T.turn; if (t < tt) return 1;    // (the chase does its own turning)
-      var u = seg(t, tt, tt + 0.2); return u >= 1 ? -1 : Math.cos(Math.PI * ease(u));
+      return t >= tt + TURN_K ? -1 : 1;
     }
+    function turnU(t) { if (OUT !== 'six' && OUT !== 'miss') return null; var u = (t - T.turn) / TURN_K; return u > 0 && u < 1 ? u : null; }
 
     function bTarget(t) {
       var Q = { a: 0.45, stride: 0, crouch: 1, jump: 0, lean: 0 };
@@ -548,9 +589,9 @@
         if (OUT !== 'miss') turnAt = M.walk; face = -1; x = from + (t - M.walk - 0.2 > 0 ? (t - M.walk - 0.2) * WS : 0);
         if (t > M.walk + 0.2) Q = { a: out ? -0.35 : 0.3, crouch: 0.2, stride: 0, jump: 0, lean: out ? 0.22 : 0.05, gait: { ph: (x - from) / WSTEP * Math.PI, amp: 0.36, run: false } }; // out: bat trailing, head down
       }
-      var fs = face;                                        // turning round: a quick squash through side-on
-      if (turnAt != null && t >= turnAt) { var u = seg(t, turnAt, turnAt + 0.18); fs = u >= 1 ? -1 : Math.cos(Math.PI * ease(u)); }
-      return { x: x, face: fs, Q: Q };
+      var fs = face, tu = null;                             // turning round through a front-on view, with a small dip
+      if (turnAt != null && t >= turnAt) { var u = seg(t, turnAt, turnAt + 0.32); if (u < 1) { tu = u; Q._dip = 2.5 * Math.sin(Math.PI * u); } fs = u >= 1 ? -1 : 1; }
+      return { x: x, face: fs, Q: Q, turnU: tu, turnF0: 1 };
     }
     T.end = 40; T.fade = 39;   // the scene ends once the kangaroo (with the ball) and the batsman have both left
 
@@ -668,7 +709,7 @@
       stepSprings({ lean: P.lean, tail: P.tail + 0.06 * K.vy, ear: P.ear, head: P.head, batA: Q.a, blean: Q.lean || 0 }, Math.max(dt, 0.0001));
       P.lean = SP.lean.x; P.tail = SP.tail.x; P.ear = SP.ear.x; P.head = SP.head.x;
       Q.a = SP.batA.x; Q.lean = SP.blean.x;
-      var kx = K.x, ky = ground - K.h * 36 * s, fs = K.face; window.TWACricket.state.kx = kx; window.TWACricket.state.ky = ky; window.TWACricket.state.bx = bx;
+      var kx = K.x, ky = ground - K.h * 36 * s, fs = K.face; window.TWACricket.state.kx = kx; window.TWACricket.state.ky = ky; window.TWACricket.state.bx = bx; window.TWACricket.state.toe = [kx + toeAt(P.leg, P.foot, P.squash) * s * fs, kx + (toeAt(P.leg + 0.12 * (P.air || 0), P.foot, P.squash) + 4 / Math.sqrt(P.squash)) * s * fs, K.h, P.air || 0];
       stepWicket(dt); stepBall(dt);
 
       // --- ground band: pitch, creases, contact shadows, dust ---
@@ -706,10 +747,18 @@
       F.setTransform(1, 0, 0, 1, 0, 0); F.clearRect(0, 0, fcv.width, fcv.height);
       F.drawImage(stumpsImg, 0, 0);
       F.setTransform(dpr, 0, 0, dpr, 0, -top * dpr); F.fillStyle = INK; stumpsDyn(F, batStumps, ground, s, wicket); F.setTransform(1, 0, 0, 1, 0, 0);
-      if (bx < W + 60 * s) render(bSp, bx - 75 * s, function (x) { x.translate(bx, ground); x.scale(-s * BM.face, s); batsman(x, Q); });
+      if (bx < W + 60 * s) render(bSp, bx - 75 * s, function (x) {
+        x.translate(bx, ground);
+        if (BM.turnU != null) { var tv = turnView(BM.turnU, BM.turnF0); x.scale(-s * tv.sx, s); if (tv.front) batsmanFront(x, Q); else { x.translate(0, Q._dip || 0); batsman(x, Q); } }
+        else { x.scale(-s * BM.face, s); batsman(x, Q); }
+      });
       if (!release && t >= T.release && P.arm != null) { var hd = kHand(P); release = { x: kx + hd.x * s, y: ky + hd.y * s }; }
       var kAlpha = 1 - ease(seg(t, T.kfade, T.kfade + 0.7));
-      if (kAlpha > 0) { F.globalAlpha = kAlpha; render(kSp, kx - 135 * s, function (x) { x.translate(kx, ky); x.scale(s * fs, s); kangaroo(x, P); }); F.globalAlpha = 1; }
+      if (kAlpha > 0) { F.globalAlpha = kAlpha; render(kSp, kx - 135 * s, function (x) {
+        x.translate(kx, ky);
+        if (K.turnU != null) { var tv = turnView(K.turnU, K.turnF0); x.scale(s * tv.sx, s); if (tv.front) kangarooFront(x, P); else kangaroo(x, P); }
+        else { x.scale(s * fs, s); kangaroo(x, P); }
+      }); F.globalAlpha = 1; }
 
       // --- ball layer: clear only last frame's area ---
       c.setTransform(bdpr, 0, 0, bdpr, 0, -bTop * bdpr);
