@@ -2,14 +2,19 @@ import { q, token } from '../../../../lib/db.js';
 import { currentMember, json, fail, readJson, sameOrigin } from '../../../../lib/auth.js';
 import { handler } from '../../../../lib/handler.js';
 import { loadPartners, offeringFromClient, CONTENT_FIELDS } from '../../../../lib/partners.js';
+import { memberPartner } from '../../../../lib/partner-billing.js';
 export const dynamic = 'force-dynamic';
 
-async function mine(memberId) { return (await loadPartners('member_id = $1', [memberId]))[0] || null; }
+// One member can have several partner companies. ?partner=<id> picks which one to show (default: their first).
+async function mine(memberId, partnerId) { const p = await memberPartner(memberId, partnerId); return p ? (await loadPartners('id = $1', [p.id]))[0] : null; }
+async function list(memberId) { return (await q(`SELECT id, company, paid_until FROM partners WHERE member_id = $1 ORDER BY (paid_until IS NULL), created_at, id`, [memberId]))
+  .map((r) => ({ id: r.id, company: r.company || 'Company name not entered', active: !!(r.paid_until && new Date(r.paid_until) > new Date()), paidUntil: r.paid_until ? new Date(r.paid_until).toISOString() : '' })); }
 
-export const GET = handler(async () => {
+export const GET = handler(async (req) => {
   const m = await currentMember();
   if (!m) return fail('Not signed in', 401);
-  return json({ member: { id: m.id, name: m.name, company: m.company, email: m.email }, partner: await mine(m.id) });
+  const sel = new URL(req.url).searchParams.get('partner');
+  return json({ member: { id: m.id, name: m.name, company: m.company, email: m.email }, partner: await mine(m.id, sel), partners: await list(m.id) });
 });
 
 // Save the partner's company details and offerings. Payment dates and approvals can't be set here.
@@ -17,9 +22,9 @@ export const PUT = handler(async (req) => {
   if (!(await sameOrigin())) return fail('Not allowed', 403);
   const m = await currentMember();
   if (!m) return fail('Not signed in', 401);
-  const p = (await q('SELECT * FROM partners WHERE member_id = $1', [m.id]))[0];
-  if (!p) return fail('Become an Industry Partner first.', 404);
   const b = await readJson(req);
+  const p = await memberPartner(m.id, b.id);
+  if (!p) return fail('Become an Industry Partner first.', 404);
   const s = (v, n = 300) => String(v ?? '').trim().slice(0, n);
   let logo = p.logo, logoStatus = p.logo_status;
   if (typeof b.logo === 'string' && !b.logo.startsWith('/api/logo/')) {
@@ -64,5 +69,5 @@ export const PUT = handler(async (req) => {
   }
   const gone = existing.filter((e) => !keep.has(e.id)).map((e) => e.id);
   if (gone.length) await q('DELETE FROM offerings WHERE id = ANY($1)', [gone]);
-  return json({ partner: await mine(m.id) });
+  return json({ partner: await mine(m.id, p.id), partners: await list(m.id) });
 });

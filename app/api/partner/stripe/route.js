@@ -3,16 +3,19 @@ import { q } from '../../../../lib/db.js';
 import { currentMember, json, fail, sameOrigin } from '../../../../lib/auth.js';
 import { handler } from '../../../../lib/handler.js';
 import { stripeConfig, stripeApi } from '../../../../lib/stripe.js';
+import { memberPartner } from '../../../../lib/partner-billing.js';
 export const dynamic = 'force-dynamic';
 
 // Industry Partners connect their own Stripe account through Stripe Connect (Stripe-hosted onboarding).
 // TWA's platform key (Admin → Settings) does the work; only the partner's Stripe account ID is stored here.
 
-async function mine() {
+// ?partner=<id> picks which of the member's partner companies (one member can have several).
+async function mine(req) {
   const m = await currentMember();
   if (!m) return { m: null, p: null };
-  const p = (await q('SELECT * FROM partners WHERE member_id = $1', [m.id]))[0] || null;
-  return { m, p };
+  const p = await memberPartner(m.id, new URL(req.url).searchParams.get('partner'));
+  const companies = (await q('SELECT id, company FROM partners WHERE member_id = $1 ORDER BY (paid_until IS NULL), created_at, id', [m.id])).map((r) => ({ id: r.id, company: r.company || 'Company name not entered' }));
+  return { m, p, companies };
 }
 function state(a) {
   return { chargesEnabled: !!a.charges_enabled, payoutsEnabled: !!a.payouts_enabled, detailsSubmitted: !!a.details_submitted,
@@ -34,16 +37,16 @@ async function status(cfg, p) {
   }
 }
 
-export const GET = handler(async () => {
-  const { m, p } = await mine();
+export const GET = handler(async (req) => {
+  const { m, p, companies } = await mine(req);
   if (!m) return fail('Not signed in', 401);
-  return json(await status(await stripeConfig(), p));
+  return json(Object.assign(await status(await stripeConfig(), p), { partnerId: p ? p.id : null, company: p ? p.company : '', companies }));
 });
 
 // Start or continue Stripe onboarding. Returns { url } on Stripe.
-export const POST = handler(async () => {
+export const POST = handler(async (req) => {
   if (!(await sameOrigin())) return fail('Not allowed', 403);
-  const { m, p } = await mine();
+  const { m, p } = await mine(req);
   if (!m) return fail('Not signed in', 401);
   if (!p) return fail('Become an Industry Partner first.', 403);
   const cfg = await stripeConfig();
@@ -60,7 +63,7 @@ export const POST = handler(async () => {
       await q('UPDATE partners SET stripe_account = $2, stripe_mode = $3, stripe_state = $4 WHERE id = $1', [p.id, acct, cfg.mode, JSON.stringify(state(a))]);
     }
     const link = await stripeApi(cfg.secret, 'POST', 'account_links', { account: acct, type: 'account_onboarding',
-      refresh_url: site + '/member-dashboard.html?stripe=refresh#settings', return_url: site + '/member-dashboard.html?stripe=return#settings' });
+      refresh_url: site + '/member-dashboard.html?stripe=refresh&partner=' + encodeURIComponent(p.id) + '#settings', return_url: site + '/member-dashboard.html?stripe=return&partner=' + encodeURIComponent(p.id) + '#settings' });
     return json({ url: link.url });
   } catch (e) {
     if (/connect/i.test(e.message) || /platform/i.test(e.message)) return fail('TWA needs to turn on Stripe Connect before partners can connect. Please let the TWA office know.', 503);
@@ -69,10 +72,10 @@ export const POST = handler(async () => {
 });
 
 // Disconnect from TWA. The partner's Stripe account itself stays theirs; TWA just forgets it.
-export const DELETE = handler(async () => {
+export const DELETE = handler(async (req) => {
   if (!(await sameOrigin())) return fail('Not allowed', 403);
-  const { m, p } = await mine();
+  const { m, p, companies } = await mine(req);
   if (!m) return fail('Not signed in', 401);
   if (p) await q('UPDATE partners SET stripe_account = NULL, stripe_mode = NULL, stripe_state = \'{}\', stripe_connected_at = NULL WHERE id = $1', [p.id]);
-  return json(await status(await stripeConfig(), p ? Object.assign({}, p, { stripe_account: null }) : null));
+  return json(Object.assign(await status(await stripeConfig(), p ? Object.assign({}, p, { stripe_account: null }) : null), { partnerId: p ? p.id : null, company: p ? p.company : '', companies }));
 });

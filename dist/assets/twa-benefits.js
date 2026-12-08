@@ -37,9 +37,14 @@
     return fetch(url, { method: method, cache: 'no-store', headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) { var e = new Error(d.error || 'Request failed'); e.status = r.status; throw e; } return d; }); });
   }
-  function setMine(d) { state.member = d.member || state.member; cache.partners = d.partner ? [d.partner] : []; state.myId = d.partner ? d.partner.id : null; }
+  // A member can have several partner companies; the dashboard shows one at a time (remembered in this browser).
+  var SEL_KEY = 'twa-ip-sel';
+  function selId() { try { var u = new URLSearchParams(location.search).get('partner'); if (u) { localStorage.setItem(SEL_KEY, u); return u; } return localStorage.getItem(SEL_KEY) || ''; } catch (e) { return ''; } }
+  function setSel(id) { try { if (id) localStorage.setItem(SEL_KEY, id); else localStorage.removeItem(SEL_KEY); } catch (e) {} }
+  function setMine(d) { state.member = d.member || state.member; cache.partners = d.partner ? [d.partner] : []; state.myId = d.partner ? d.partner.id : null; if (d.partners) state.companies = d.partners; if (d.partner) setSel(d.partner.id); }
+  function selectCompany(id) { setSel(id); return load(); }
   function load() {
-    var url = SCOPE === 'admin' ? '/api/admin/partners' : SCOPE === 'mine' ? '/api/partner/mine' : '/api/benefits';
+    var url = SCOPE === 'admin' ? '/api/admin/partners' : SCOPE === 'mine' ? '/api/partner/mine' + (selId() ? '?partner=' + encodeURIComponent(selId()) : '') : '/api/benefits';
     return api('GET', url).then(function (d) {
       if (SCOPE === 'mine') { setMine(d); state.signedIn = true; } else cache.partners = d.partners || [];
       state.loaded = true; state.error = ''; changed();
@@ -71,7 +76,7 @@
   }
   function optIn() { return api('POST', '/api/partner/optin').then(function (d) { setMine({ partner: d.partner }); changed(); return d.partner; }); }
   // Partner charges go through Stripe checkout; complimentary ones (set by TWA staff) finish right away.
-  function checkout(action) { return api('POST', '/api/pay/checkout', { kind: 'partner', action: action }).then(function (d) { if (d.done) { setMine({ partner: d.partner }); changed(); } return d; }); }
+  function checkout(action, company) { return api('POST', '/api/pay/checkout', { kind: 'partner', action: action, partnerId: action === 'join' ? undefined : state.myId, company: company }).then(function (d) { if (d.partnerId) setSel(d.partnerId); if (d.done) return load().then(function () { return d; }); return d; }); }
   function renew() { return api('POST', '/api/partner/renew').then(function (d) { setMine({ partner: d.partner }); changed(); return d.partner; }); }
   function myPartnerId() { return state.myId; }
   function setMyPartnerId() {}
@@ -143,7 +148,7 @@
 
   window.TWA = {
     pricing: { PRICE_CHANGE: PRICE_CHANGE, PLANS: PLANS, PARTNER_FEE: PARTNER_FEE, PARTNER_PRICES: PARTNER_PRICES, partnerFee: partnerFee, offeringPrice: offeringPrice, beforeIncrease: beforeIncrease, yearlyPrice: yearlyPrice, planPrice: planPrice, money: money },
-    partners: { all: allPartners, get: getPartner, save: savePartner, updateOffering: updateOffering, myId: myPartnerId, setMyId: setMyPartnerId, optIn: optIn, renew: renew, checkout: checkout, reload: load, state: state, scope: SCOPE,
+    partners: { all: allPartners, get: getPartner, save: savePartner, updateOffering: updateOffering, myId: myPartnerId, setMyId: setMyPartnerId, optIn: optIn, renew: renew, checkout: checkout, select: selectCompany, companies: function () { return state.companies || []; }, reload: load, state: state, scope: SCOPE,
       isActive: partnerActive, create: newPartner, newOffering: newOffering, discountLabel: discountLabel, priceLabel: priceLabel, savingsOf: savingsOf,
       offerExpired: offerExpired, flat: flat, homepageLogos: homepageLogos, publicBenefits: publicBenefits, checkoutBenefits: checkoutBenefits, resizeImage: resizeImage },
     esc: esc,

@@ -4,7 +4,7 @@ import { json, fail, readJson, sameOrigin, currentMember } from '../../../../lib
 import { handler } from '../../../../lib/handler.js';
 import { blocked, failed } from '../../../../lib/throttle.js';
 import { stripeConfig, stripeApi, membershipPlans } from '../../../../lib/stripe.js';
-import { quote, recordPartnerCharge } from '../../../../lib/partner-billing.js';
+import { quote, recordPartnerCharge, memberPartner, newPartnerCompany } from '../../../../lib/partner-billing.js';
 import { loadPartners } from '../../../../lib/partners.js';
 import { payoutFor, feeCents } from '../../../../lib/payouts.js';
 export const dynamic = 'force-dynamic';
@@ -57,21 +57,22 @@ export const POST = handler(async (req) => {
   } else if (b.kind === 'partner') {
     const m = await currentMember();
     if (!m) return fail('Please sign in first.', 401);
-    // b.action: 'join' (become a partner), 'renew' (another year) or 'offering' (pay for one more offering).
+    // b.action: 'join' (a new partner company), 'renew' (another year) or 'offering' (pay for one more offering).
+    // One member can have several partner companies: b.partnerId picks which one, b.company names a new one.
     const action = ['join', 'renew', 'offering'].includes(b.action) ? b.action : 'renew';
-    const pt = (await q('SELECT * FROM partners WHERE member_id = $1', [m.id]))[0] || null;
-    if (action === 'join' && pt && pt.paid_until && new Date(pt.paid_until) > new Date()) return fail('You\'re already an Industry Partner.');
-    if (action !== 'join' && !pt) return fail('Become an Industry Partner first.', 404);
-    if (action === 'offering' && !(pt.paid_until && new Date(pt.paid_until) > new Date())) return fail('Renew your partnership before adding offerings.');
-    const qt = quote(pt, action);
-    name = m.name || m.company || ''; email = m.email || ''; meta = { memberId: m.id, action, discount: qt.discount || null, fullCents: qt.full }; ref = 'PARTNER-' + m.id;
+    let pt;
+    if (action === 'join') pt = await newPartnerCompany(m, clip(b.company, 200));
+    else { pt = await memberPartner(m.id, b.partnerId); if (!pt) return fail('Become an Industry Partner first.', 404); }
+    if (action === 'offering' && !(pt.paid_until && new Date(pt.paid_until) > new Date())) return fail('Renew this partnership before adding offerings.');
+    const qt = quote(pt, action === 'join' && pt.paid_until ? 'renew' : action);
+    name = m.name || m.company || ''; email = m.email || ''; meta = { memberId: m.id, partnerId: pt.id, action, discount: qt.discount || null, fullCents: qt.full }; ref = 'PARTNER-' + m.id;
     if (qt.cents === 0) { // complimentary: nothing to charge
-      await recordPartnerCharge({ memberId: m.id, action, cents: 0, desc: qt.name + ' (complimentary)', name, email, meta: { discount: qt.discount } });
-      return json({ done: true, partner: (await loadPartners('member_id = $1', [m.id]))[0] || null });
+      await recordPartnerCharge({ partnerId: pt.id, memberId: m.id, action, cents: 0, desc: qt.name + ' · ' + (pt.company || '') + ' (complimentary)', name, email, meta: { discount: qt.discount } });
+      return json({ done: true, partnerId: pt.id, partner: (await loadPartners('id = $1', [pt.id]))[0] || null });
     }
-    if (!cfg) return noCards();
-    item = { name: qt.name + (qt.discount ? ' (' + qt.discount + ')' : ''), description: m.company || '', amount: qt.cents / 100 };
+    item = { name: qt.name + (pt.company ? ' · ' + pt.company : '') + (qt.discount ? ' (' + qt.discount + ')' : ''), description: pt.company || m.company || '', amount: qt.cents / 100 };
     back = '/member-dashboard.html#industry-partner';
+    if (!cfg) return noCards();
   } else return fail('Unknown payment.');
 
   const pay = (await q(`INSERT INTO payments (kind, ref, description, name, email, amount_cents, mode, meta, account, app_fee_cents) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
@@ -90,5 +91,5 @@ export const POST = handler(async (req) => {
   try { s = await stripeApi(cfg.secret, 'POST', 'checkout/sessions', params, payout ? payout.account : undefined); }
   catch (e) { await q(`UPDATE payments SET status = 'failed', updated_at = now() WHERE id = $1`, [pay.id]); return fail('Stripe couldn\'t start the payment: ' + e.message, 502); }
   await q('UPDATE payments SET stripe_session = $2, updated_at = now() WHERE id = $1', [pay.id, s.id]);
-  return json({ url: s.url });
+  return json({ url: s.url, partnerId: meta && meta.partnerId ? meta.partnerId : undefined });
 });
