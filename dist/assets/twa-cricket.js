@@ -1,7 +1,8 @@
 /* TWA homepage, Boxing Day: a kangaroo bounds in and bowls, the batsman steps out and hits it for six
    (slow motion and a hit-stop on contact), the kangaroo turns to watch it sail away, ears drooping, and hops off.
    Motion follows the classic animation principles: anticipation, squash and stretch, arcs, ease in/out,
-   follow-through and overlapping action (springs on the tail, ears, head and bat) and secondary action. Silhouette style: figures are drawn solid on their own layer, then given one soft light edge.
+   follow-through and overlapping action (springs on the tail, ears, head and bat) and secondary action. Silhouette style: solid figures with a crisp light outline. Built to stay smooth: small layers, sprites redrawn
+   only where the characters are, time-based motion and springs, no sudden changes of speed.
    Plays every 30 seconds when staff switch it on (Admin → Site settings), unless the visitor turns holiday
    effects off or prefers reduced motion. ?fx=cricket on the homepage previews it once. */
 (function () {
@@ -99,7 +100,7 @@
     c.restore();
     // arms: two short ones held in front of the chest, or the long bowling arm
     if (P.arm == null) { limb(c, 30, -72, 36, -62, 5, 4); limb(c, 36, -62, 32, -53, 4, 3); }
-    else { var e = kArmEnd(P.arm); limb(c, 30, -76, e.x, e.y, 5.5, 3.8); ell(c, e.x, e.y, 3, 3); }
+    else { var e = kArmEnd(P.arm, P.armLen); limb(c, 30, -76, e.x, e.y, 5.5, 3.8); ell(c, e.x, e.y, 3, 3); }
     limb(c, 27, -70, 31, -60, 4.4, 3.6); limb(c, 31, -60, 27, -52, 3.6, 2.8);
     cut(c, 1.3, function () { c.moveTo(25, -73); c.quadraticCurveTo(27, -64, 29, -58); });
     c.restore();
@@ -107,9 +108,9 @@
     cut(c, 1.5, function () { c.save(); c.translate(HIP.x, HIP.y); c.rotate(P.leg); c.translate(-HIP.x, -HIP.y); c.ellipse(-3, -69, 13.5, 22.5, -0.55, -0.4, 1.9); c.restore(); });
     c.restore();
   }
-  function kArmEnd(a) { return { x: 30 + Math.sin(a) * 34, y: -76 + Math.cos(a) * 34 }; }
+  function kArmEnd(a, len) { len = len || 34; return { x: 30 + Math.sin(a) * len, y: -76 + Math.cos(a) * len }; }
   function kHand(P) { // bowling hand in the kangaroo's own frame (after lean, lift and squash)
-    var e = rotAbout(kArmEnd(P.arm), HIP, P.lean);
+    var e = rotAbout(kArmEnd(P.arm, P.armLen), HIP, P.lean);
     return { x: e.x / Math.sqrt(P.squash), y: (e.y - kLift(P)) * P.squash };
   }
 
@@ -162,28 +163,42 @@
     if (playing || !allowed()) return;
     playing = true;
     var W = window.innerWidth, H = window.innerHeight, small = W < 820;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var cv = document.createElement('canvas');
-    cv.setAttribute('aria-hidden', 'true');
-    cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:31';
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    document.body.appendChild(cv);
-    var c = cv.getContext('2d');
-
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), bdpr = Math.min(dpr, 1.5);
     // desktop: the right side of the screen, clear of the homepage headline and button; phones: centred, low down
     var s = small ? 0.66 : clamp(W / 1100, 1.1, 1.45);
     var ground = Math.round(H * (small ? 0.93 : 0.92));
     var span = small ? Math.min(W * 0.6, 300) : Math.min(W * 0.36, 620);
     var batX = small ? W / 2 + span / 2 + 10 : W * 0.92, bowlX = batX - span;
     var bowlStumps = bowlX + 64 * s, batStumps = batX + 30 * s;
-    // figures are drawn solid on a band-shaped layer, then copied over with one soft glow
-    var top = ground - 210 * s, bandH = 240 * s;
-    var layer = document.createElement('canvas');
-    layer.width = Math.round(W * dpr); layer.height = Math.round(bandH * dpr);
-    var L = layer.getContext('2d');
-    var outline = document.createElement('canvas'); outline.width = layer.width; outline.height = layer.height;
-    var O = outline.getContext('2d'), ring = [];
-    for (var a8 = 0; a8 < 8; a8++) ring.push([Math.cos(a8 * Math.PI / 4) * 1.7 * dpr, Math.sin(a8 * Math.PI / 4) * 1.7 * dpr]);
+    // Three light layers: ground and figures only cover a band along the bottom; the figures' light outline and
+    // glow are done by the GPU (CSS drop-shadow); the ball layer only clears where something was drawn.
+    var top = Math.floor(ground - 215 * s), bandH = Math.ceil(ground - top + 14 * s);
+    function mk(z, w, h, y, r, filter) {
+      var el = document.createElement('canvas'); el.setAttribute('aria-hidden', 'true');
+      el.width = Math.round(w * r); el.height = Math.round(h * r);
+      el.style.cssText = 'position:fixed;left:0;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;pointer-events:none;z-index:' + z + ';will-change:transform,opacity' + (filter ? ';filter:' + filter : '');
+      document.body.appendChild(el); return el;
+    }
+    var gcv = mk(30, W, bandH, top, dpr), fcv = mk(31, W, bandH, top, dpr);
+    var bcv = mk(32, W, H, 0, bdpr);
+    var gc = gcv.getContext('2d'), F = fcv.getContext('2d'), c = bcv.getContext('2d'), cvs = [gcv, fcv, bcv], dirty = null;
+    // Each character is drawn into its own small sprite, which gets the light outline (8 nudged cream copies);
+    // only those small areas are redrawn each frame. The stumps are drawn once and reused.
+    var ring = []; for (var a8 = 0; a8 < 8; a8++) ring.push([Math.cos(a8 * Math.PI / 4) * 1.6 * dpr, Math.sin(a8 * Math.PI / 4) * 1.6 * dpr]);
+    function sprite(w) { var a = document.createElement('canvas'), o = document.createElement('canvas'); a.width = o.width = Math.ceil(w * dpr); a.height = o.height = Math.ceil(bandH * dpr); return { w: w, a: a, ac: a.getContext('2d'), o: o, oc: o.getContext('2d') }; }
+    function render(sp, left, draw) { // draw() paints in screen coordinates; left = screen x of the sprite's left edge
+      var ac = sp.ac; ac.setTransform(1, 0, 0, 1, 0, 0); ac.clearRect(0, 0, sp.a.width, sp.a.height);
+      ac.setTransform(dpr, 0, 0, dpr, -left * dpr, -top * dpr); ac.fillStyle = INK; ac.strokeStyle = INK; draw(ac);
+      sp.oc.globalCompositeOperation = 'copy'; sp.oc.drawImage(sp.a, 0, 0);
+      sp.oc.globalCompositeOperation = 'source-in'; sp.oc.fillStyle = EDGE; sp.oc.fillRect(0, 0, sp.o.width, sp.o.height);
+      var dx = Math.round(left * dpr);
+      F.globalAlpha = 0.9; for (var r8 = 0; r8 < 8; r8++) F.drawImage(sp.o, dx + ring[r8][0], ring[r8][1]);
+      F.globalAlpha = 1; F.drawImage(sp.a, dx, 0);
+    }
+    var kSp = sprite(270 * s), bSp = sprite(150 * s), stSp = sprite(W);
+    render(stSp, 0, function (x) { stumps(x, bowlStumps, ground, s); stumps(x, batStumps, ground, s); });
+    var stumpsImg = document.createElement('canvas'); stumpsImg.width = fcv.width; stumpsImg.height = fcv.height;
+    stumpsImg.getContext('2d').drawImage(fcv, 0, 0); F.clearRect(0, 0, fcv.width, fcv.height);
 
     /* Timing (seconds of animation time). Four hops in, a gather leap, the delivery, the shot, the reaction. */
     var HOP = 0.64, T = { gather: 2.56, land: 3.2, release: 3.44, bounce: 3.86, hit: 4.2, turn: 4.72, cheer: 5.05, droop: 5.45, leave: 6.15, fade: 8.1, end: 9.0 };
@@ -191,13 +206,14 @@
     var hitA = 0.22, hitQ = { a: hitA, stride: 12, crouch: 1.05, jump: 0 }, hh = bHands(hitQ);
     var C = { x: batX - (hh.x + Math.sin(hitA) * 27) * s, y: ground + (hh.y + Math.cos(hitA) * 27) * s };
     var B = { x: lerp(bowlX, batX, 0.7), y: ground - 3 * s }, G = 1500 * s;
-    var release = null, trail = [], dust = [], t = 0, last = 0, raf = 0, done = false, flags = {}, freeze = 0, shake = 0;
+    var release = null, trail = [], dust = [], t = 0, last = 0, raf = 0, done = false, flags = {}, shake = 0;
     var easeIn = function (u) { u = clamp(u, 0, 1); return u * u * u; };
     var back = function (u) { u = clamp(u, 0, 1); var c1 = 1.7, c3 = c1 + 1; return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); }; // ease out with overshoot
 
     // Damped springs give the overlapping action: tail, ears, head and body lean lag and settle with a little overshoot.
     function spring(k, d, v0) { return { x: v0, v: 0, k: k, d: d }; }
-    var SP = { lean: spring(240, 20, -0.3), tail: spring(70, 7, 0.3), ear: spring(85, 6, 0), head: spring(160, 16, 0), bat: spring(420, 30, 0.45) };
+    var SP = { lean: spring(240, 20, -0.3), tail: spring(70, 7, 0.3), ear: spring(85, 6, 0), head: spring(160, 16, 0), bat: spring(420, 30, 0.45),
+      leg: spring(900, 52, -0.6), foot: spring(900, 52, 0.6), squash: spring(700, 34, 1), batA: spring(1600, 75, 0.45) };
     function stepSprings(targets, dt) {
       for (var n = 0; n < 4; n++) { var h = dt / 4; for (var key in targets) { var p = SP[key]; p.v += (p.k * (targets[key] - p.x) - p.d * p.v) * h; p.x += p.v * h; } }
     }
@@ -211,11 +227,11 @@
       var H = big ? 1.55 : 1;
       if (q < 0.2) {
         var u = q / 0.2, comp = Math.sin(Math.PI * Math.min(u * 1.25, 1));
-        return { h: 0, travel: 0.1 * ease(u), squash: 1 - 0.15 * comp + (u > 0.8 ? 0.08 * (u - 0.8) / 0.2 : 0),
+        return { h: 0, travel: 0, squash: 1 - 0.15 * comp + (u > 0.8 ? 0.08 * (u - 0.8) / 0.2 : 0),
           lean: lerp(-0.38, -0.12, ease(u)), leg: lerp(-0.62, 0.5, easeIn(u)), foot: lerp(0.62, 1.25, easeIn(u)), vy: 0, land: u < 0.05 };
       }
       var f = (q - 0.2) / 0.8, swing = ease(seg(f, 0.45, 0.95));
-      return { h: 4 * f * (1 - f) * H, travel: 0.1 + 0.9 * f, squash: 1 + 0.07 * (1 - f) * (f < 0.5 ? 1 : 0.4),
+      return { h: 4 * f * (1 - f) * H, travel: 0, squash: 1 + 0.07 * (1 - f) * (f < 0.5 ? 1 : 0.4),
         lean: lerp(-0.12, 0.12, f) - 0.25 * swing * f, leg: lerp(0.5, 0.62, Math.min(f * 3, 1)) - 1.24 * swing, foot: lerp(1.25, 0.62, swing),
         vy: (1 - 2 * f) * H };
     }
@@ -224,15 +240,15 @@
       var P = { lean: -0.45, leg: -0.75, foot: 0.75, squash: 1, tail: 0.45, ear: 0, head: 0, arm: null }, x, h = 0, vy = 0, face = 1;
       if (t < T.gather) {
         var n = Math.floor(t / HOP), q = (t % HOP) / HOP, hp = hop(q, false);
-        x = startX + (n + hp.travel) * hopDist; h = hp.h; vy = hp.vy;
+        x = startX + (t / HOP - 0.05 * Math.sin(2 * Math.PI * q)) * hopDist; h = hp.h; vy = hp.vy;
         P.lean = hp.lean; P.leg = hp.leg; P.foot = hp.foot; P.squash = hp.squash; P.tail = 0.25 - hp.h * 0.18;
         P.ear = -0.18 - 0.25 * vy; // ears swept back by the run, pushed by the bounce
-        if (q > 0.8 && n === 3) P.arm = lerp(0, -0.9, seg(q, 0.8, 1)); // anticipation: arm starts cocking back
+        if (q > 0.75 && n === 3) { var ab = ease(seg(q, 0.75, 1)); P.arm = lerp(0.09, -0.9, ab); P.armLen = lerp(23, 34, ab); } // anticipation: arm starts cocking back
       } else if (t < T.land) {                                         // gather leap: bigger, arm cocked back
         var q2 = (t - T.gather) / (T.land - T.gather), hp2 = hop(q2, true);
-        x = startX + (4 + hp2.travel * 0.7) * hopDist; h = hp2.h; vy = hp2.vy;
+        x = startX + (4 + 0.7 * (q2 - 0.05 * Math.sin(2 * Math.PI * q2)) + 0.3 * q2 * 0) * hopDist; h = hp2.h; vy = hp2.vy;
         P.lean = hp2.lean - 0.1; P.leg = hp2.leg; P.foot = hp2.foot; P.squash = hp2.squash; P.tail = 0.2 - h * 0.15; P.ear = -0.25 - 0.25 * vy;
-        P.arm = -0.9 - 0.2 * Math.sin(Math.PI * q2);
+        P.arm = lerp(-0.9, -1.1, ease(q2)); P.armLen = 34;
       } else if (t < T.leave) {
         x = startX + 4.7 * hopDist;
         var imp = seg(t, T.land, T.land + 0.2);
@@ -240,7 +256,10 @@
         P.leg = lerp(-0.62, -0.75, imp); P.foot = lerp(0.62, 0.75, imp);
         // delivery: rise and stretch up (anticipation), whip the arm over the top accelerating, follow through
         var whip = seg(t, T.land + 0.04, T.release + 0.2);
-        P.arm = t < 3.95 ? (t < T.release + 0.2 ? lerp(-1.1, -2 * Math.PI - 0.1, easeIn(whip) * 0.65 + ease(whip) * 0.35) : lerp(-2 * Math.PI - 0.1, -2 * Math.PI - 0.6, ease(seg(t, T.release + 0.2, 3.95)))) : null;
+        if (t < T.release + 0.2) { P.arm = lerp(-1.1, -2 * Math.PI - 0.1, easeIn(whip) * 0.6 + ease(whip) * 0.4); P.armLen = 34; }
+        else if (t < 3.82) { P.arm = lerp(-2 * Math.PI - 0.1, -2 * Math.PI - 0.55, ease(seg(t, T.release + 0.2, 3.82))); P.armLen = 34; }   // follow-through
+        else if (t < 4.12) { var bk = ease(seg(t, 3.82, 4.12)); P.arm = lerp(-2 * Math.PI - 0.55, -2 * Math.PI + 0.09, bk); P.armLen = lerp(34, 23, bk); } // settles back to the tucked arm
+        else P.arm = null;
         P.lean = t < T.release ? lerp(-0.42, -0.72, ease(seg(t, T.land, T.release - 0.04))) : lerp(-0.72, -0.05, back(seg(t, T.release - 0.04, T.release + 0.22)));
         if (t > 3.68) P.lean = lerp(-0.05, -0.45, ease(seg(t, 3.68, 3.98)));
         P.tail = 0.45 - 0.25 * Math.sin(Math.PI * seg(t, T.release - 0.1, 3.8));                    // tail lifts as a counterweight
@@ -257,7 +276,7 @@
       } else {
         face = -1;
         var tq = t - T.leave, n3 = Math.floor(tq / HOP), hp3 = hop((tq % HOP) / HOP, false);
-        x = startX + 4.7 * hopDist - (n3 + hp3.travel) * hopDist * 1.05; h = hp3.h; vy = hp3.vy;
+        x = startX + 4.7 * hopDist - (tq / HOP - 0.05 * Math.sin(2 * Math.PI * ((tq % HOP) / HOP))) * hopDist * 1.05; h = hp3.h; vy = hp3.vy;
         P.lean = hp3.lean; P.leg = hp3.leg; P.foot = hp3.foot; P.squash = hp3.squash; P.tail = 0.25 - h * 0.18; P.ear = -0.18 - 0.25 * vy; P.head = 0.1;
       }
       return { x: x, h: h, vy: vy, P: P, face: face };
@@ -296,114 +315,97 @@
     var lastStance = -1;
     function frame(now) {
       if (!last) last = now;
-      var real = Math.min((now - last) / 1000, 0.05); last = now;
-      // timing: smooth slow motion around the shot, and a short freeze on contact (hit-stop)
-      var slow = 1 - 0.7 * Math.exp(-Math.pow((t - T.hit) / 0.13, 2));
-      if (!flags.hit && t + real * slow >= T.hit) { flags.hit = 1; t = T.hit; freeze = 0.07; shake = 1; }
-      var dt = 0;
-      if (freeze > 0) freeze -= real; else { dt = real * slow; t += dt; }
-      shake = Math.max(0, shake - real * 4);
+      var real = Math.min((now - last) / 1000, 0.1); last = now;
+      // smooth slow motion around the shot (a bell curve, no sudden changes of speed)
+      var slow = 1 - 0.68 * Math.exp(-Math.pow((t - T.hit) / 0.14, 2)), dt = real * slow;
+      t += dt;
+      if (!flags.hit && t >= T.hit) { flags.hit = 1; shake = 1; }
+      shake = Math.max(0, shake - real * 3.2);
       var alpha = Math.min(seg(t, 0, 0.5), 1 - seg(t, T.fade, T.end));
+      for (var ci = 0; ci < 3; ci++) cvs[ci].style.opacity = alpha.toFixed(3);
+      var sx = shake > 0 ? Math.sin(t * 90) * 2.2 * s * shake * shake : 0, sy = shake > 0 ? Math.cos(t * 75) * 1.4 * s * shake * shake : 0;
 
-      var K = kTarget(t), Q0 = bTarget(t);
-      stepSprings({ lean: K.P.lean, tail: K.P.tail + 0.06 * K.vy, ear: K.P.ear, head: K.P.head, bat: Q0.a }, Math.max(dt, 0.0001));
-      var P = K.P; P.lean = SP.lean.x; P.tail = SP.tail.x; P.ear = SP.ear.x; P.head = SP.head.x;
-      // the bat follows its keyframes closely but keeps a touch of whip
-      var Q = Q0; if (t > T.hit) Q.a = SP.bat.x; else { SP.bat.x = Q0.a; SP.bat.v = 0; }
+      var K = kTarget(t), Q = bTarget(t);
+      stepSprings({ lean: K.P.lean, tail: K.P.tail + 0.06 * K.vy, ear: K.P.ear, head: K.P.head, leg: K.P.leg, foot: K.P.foot, squash: K.P.squash, batA: Q.a }, Math.max(dt, 0.0001));
+      var P = K.P; P.lean = SP.lean.x; P.tail = SP.tail.x; P.ear = SP.ear.x; P.head = SP.head.x; P.leg = SP.leg.x; P.foot = SP.foot.x; P.squash = SP.squash.x;
+      Q.a = SP.batA.x; // the bat rides a stiff spring: smooth, with a little whip on the follow-through
       var kx = K.x, ky = ground - K.h * 36 * s, fs = faceScale(t);
 
-      // --- solid figures on the layer ---
-      L.setTransform(dpr, 0, 0, dpr, 0, -top * dpr);
-      L.clearRect(0, top, W, bandH);
-      L.fillStyle = INK; L.strokeStyle = INK;
-      stumps(L, bowlStumps, ground, s); stumps(L, batStumps, ground, s);
-      L.save(); L.translate(batX, ground); L.scale(-s, s); batsman(L, Q); L.restore();
-      if (!release && t >= T.release && P.arm != null) { var hd = kHand(P); release = { x: kx + hd.x * s, y: ky + hd.y * s }; }
-      L.save(); L.translate(kx, ky); L.scale(s * fs, s); kangaroo(L, P); L.restore();
-
-      // --- compose ---
-      var sx = shake > 0 ? (Math.random() - 0.5) * 3 * s * shake : 0, sy = shake > 0 ? (Math.random() - 0.5) * 2 * s * shake : 0;
-      c.setTransform(1, 0, 0, 1, 0, 0);
-      c.clearRect(0, 0, cv.width, cv.height);
-      c.globalAlpha = alpha;
-      c.setTransform(dpr, 0, 0, dpr, sx * dpr, sy * dpr);
-      // pitch and creases
-      c.fillStyle = 'rgba(' + CREAM + ',.10)';
-      c.fillRect(bowlStumps - 8 * s, ground - 1, batStumps - bowlStumps + 16 * s, 3);
-      c.strokeStyle = 'rgba(' + CREAM + ',.35)'; c.lineWidth = 1.2;
-      c.beginPath(); c.moveTo(bowlX - 170 * s, ground + 1); c.lineTo(batX + 80 * s, ground + 1);
-      c.moveTo(bowlStumps + 16 * s, ground - 4 * s); c.lineTo(bowlStumps + 16 * s, ground + 5 * s);
-      c.moveTo(batX - 18 * s, ground - 4 * s); c.lineTo(batX - 18 * s, ground + 5 * s); c.stroke();
-      // contact shadows: shrink and fade as the kangaroo leaves the ground
-      var lift = K.h;
-      c.fillStyle = 'rgba(5,12,28,' + (0.38 / (1 + lift * 1.6)).toFixed(3) + ')';
-      c.beginPath(); c.ellipse(kx - 4 * s * fs, ground + 1.5, 34 * s / (1 + lift * 0.5), 3.2 * s, 0, 0, Math.PI * 2); c.fill();
-      c.fillStyle = 'rgba(5,12,28,' + (0.32 / (1 + Q.jump * 0.08)).toFixed(3) + ')';
-      c.beginPath(); c.ellipse(batX - 2 * s, ground + 1.5, 22 * s, 2.8 * s, 0, 0, Math.PI * 2); c.fill();
-      // figures: crisp light outline, then solid with a soft glow
-      O.globalCompositeOperation = 'copy'; O.drawImage(layer, 0, 0);
-      O.globalCompositeOperation = 'source-in'; O.fillStyle = EDGE; O.fillRect(0, 0, outline.width, outline.height);
-      c.setTransform(1, 0, 0, 1, sx * dpr, sy * dpr);
-      var ty = Math.round(top * dpr);
-      c.globalAlpha = alpha * 0.9;
-      for (var o8 = 0; o8 < 8; o8++) c.drawImage(outline, ring[o8][0], ty + ring[o8][1]);
-      c.globalAlpha = alpha;
-      c.shadowColor = 'rgba(255,236,190,.55)'; c.shadowBlur = 12 * dpr;
-      c.drawImage(layer, 0, ty);
-      c.shadowBlur = 0;
-      c.setTransform(dpr, 0, 0, dpr, sx * dpr, sy * dpr);
-
-      // dust: each landing, the big landing, the bounce and the batsman's stride and jump
+      // --- ground band: pitch, creases, contact shadows, dust ---
+      gc.setTransform(dpr, 0, 0, dpr, sx * dpr, (sy - top) * dpr);
+      gc.clearRect(-20, top - 20, W + 40, bandH + 40);
+      gc.fillStyle = 'rgba(' + CREAM + ',.10)';
+      gc.fillRect(bowlStumps - 8 * s, ground - 1, batStumps - bowlStumps + 16 * s, 3);
+      gc.strokeStyle = 'rgba(' + CREAM + ',.35)'; gc.lineWidth = 1.2;
+      gc.beginPath(); gc.moveTo(bowlX - 170 * s, ground + 1); gc.lineTo(batX + 80 * s, ground + 1);
+      gc.moveTo(bowlStumps + 16 * s, ground - 4 * s); gc.lineTo(bowlStumps + 16 * s, ground + 5 * s);
+      gc.moveTo(batX - 18 * s, ground - 4 * s); gc.lineTo(batX - 18 * s, ground + 5 * s); gc.stroke();
+      gc.fillStyle = 'rgba(5,12,28,' + (0.38 / (1 + K.h * 1.6)).toFixed(3) + ')';
+      gc.beginPath(); gc.ellipse(kx - 4 * s * fs, ground + 1.5, 34 * s / (1 + K.h * 0.5), 3.2 * s, 0, 0, Math.PI * 2); gc.fill();
+      gc.fillStyle = 'rgba(5,12,28,' + (0.32 / (1 + Q.jump * 0.08)).toFixed(3) + ')';
+      gc.beginPath(); gc.ellipse(batX - 2 * s, ground + 1.5, 22 * s, 2.8 * s, 0, 0, Math.PI * 2); gc.fill();
       var stance = t < T.gather ? Math.floor(t / HOP) * 10 + ((t % HOP) / HOP < 0.2 ? 1 : 0) : t < T.land ? 99 : t < T.leave ? 100 : 200 + Math.floor((t - T.leave) / HOP) * 10 + (((t - T.leave) % HOP) / HOP < 0.2 ? 1 : 0);
       if (stance !== lastStance) { if (stance % 10 === 1 || stance === 100) puff(kx + 10 * s * fs, ground, stance === 100 ? 12 : 6, 34, stance === 100 ? 34 : 24); lastStance = stance; }
       if (!flags.bounce && t >= T.bounce) { flags.bounce = 1; puff(B.x, ground, 10, 12, 38); }
       if (!flags.stride && t >= 3.96) { flags.stride = 1; puff(batX - 24 * s, ground, 5, 16, 14); }
       if (!flags.jump && t >= T.cheer + 0.47) { flags.jump = 1; puff(batX, ground, 6, 26, 16); }
       for (var i = dust.length - 1; i >= 0; i--) {
-        var d = dust[i]; d.life += dt || real * 0.2;
+        var d = dust[i]; d.life += dt;
         if (d.life >= d.max) { dust.splice(i, 1); continue; }
         d.vy += 40 * s * dt; d.vx *= 1 - 1.5 * dt; d.x += d.vx * dt; d.y += d.vy * dt;
         var f = 1 - d.life / d.max;
-        c.fillStyle = 'rgba(' + CREAM + ',' + (0.42 * f).toFixed(3) + ')';
-        c.beginPath(); c.arc(d.x, Math.min(d.y, ground), d.r * (1.5 - 0.5 * f), 0, Math.PI * 2); c.fill();
+        gc.fillStyle = 'rgba(' + CREAM + ',' + (0.42 * f).toFixed(3) + ')';
+        gc.beginPath(); gc.arc(d.x, Math.min(d.y, ground), d.r * (1.5 - 0.5 * f), 0, Math.PI * 2); gc.fill();
       }
 
-      // ball: shadow, motion streak, and squash and stretch along its path
+      // --- figures: stumps (drawn once), then the batsman and kangaroo sprites with their outline and glow ---
+      fcv.style.transform = shake > 0 ? 'translate(' + sx.toFixed(2) + 'px,' + sy.toFixed(2) + 'px)' : '';
+      F.setTransform(1, 0, 0, 1, 0, 0); F.clearRect(0, 0, fcv.width, fcv.height);
+      F.drawImage(stumpsImg, 0, 0);
+      render(bSp, batX - 75 * s, function (x) { x.translate(batX, ground); x.scale(-s, s); batsman(x, Q); });
+      if (!release && t >= T.release && P.arm != null) { var hd = kHand(P); release = { x: kx + hd.x * s, y: ky + hd.y * s }; }
+      render(kSp, kx - 135 * s, function (x) { x.translate(kx, ky); x.scale(s * fs, s); kangaroo(x, P); });
+
+      // --- ball layer: clear only last frame's area ---
+      c.setTransform(bdpr, 0, 0, bdpr, 0, 0);
+      if (dirty) c.clearRect(dirty[0] - 4, dirty[1] - 4, dirty[2] - dirty[0] + 8, dirty[3] - dirty[1] + 8);
+      var box = [1e9, 1e9, -1e9, -1e9]; function grow(x, y, r) { box[0] = Math.min(box[0], x - r); box[1] = Math.min(box[1], y - r); box[2] = Math.max(box[2], x + r); box[3] = Math.max(box[3], y + r); }
+      c.setTransform(bdpr, 0, 0, bdpr, sx * bdpr, sy * bdpr);
       var b = ball(t);
       if (b && b.y > -80) {
         if (!b.hit) {
           var hgt = Math.max(0, ground - b.y) / (60 * s);
           c.fillStyle = 'rgba(5,12,28,' + (0.3 / (1 + hgt * 2)).toFixed(3) + ')';
-          c.beginPath(); c.ellipse(b.x, ground + 1, 5 * s / (1 + hgt * 0.6), 1.6 * s, 0, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.ellipse(b.x, ground + 1, 5 * s / (1 + hgt * 0.6), 1.6 * s, 0, 0, Math.PI * 2); c.fill(); grow(b.x, ground, 8 * s);
         }
-        trail.push({ x: b.x, y: b.y }); if (trail.length > (b.hit ? 16 : 6)) trail.shift();
+        // streak covers a fixed slice of time, so it looks the same at any frame rate
+        trail.push({ x: b.x, y: b.y, t: t }); while (trail.length && t - trail[0].t > (b.hit ? 0.22 : 0.05)) trail.shift();
         for (var j = 1; j < trail.length; j++) {
           c.strokeStyle = 'rgba(' + CREAM + ',' + ((b.hit ? 0.5 : 0.25) * j / trail.length).toFixed(3) + ')';
           c.lineWidth = 3 * s * j / trail.length; c.lineCap = 'round';
-          c.beginPath(); c.moveTo(trail[j - 1].x, trail[j - 1].y); c.lineTo(trail[j].x, trail[j].y); c.stroke();
+          c.beginPath(); c.moveTo(trail[j - 1].x, trail[j - 1].y); c.lineTo(trail[j].x, trail[j].y); c.stroke(); grow(trail[j - 1].x, trail[j - 1].y, 4 * s);
         }
         var spd = Math.hypot(b.vx, b.vy), ang = Math.atan2(b.vy, b.vx), r0 = 4.4 * s * (b.grow || 1);
         var st = b.squash ? 0.6 : 1 + Math.min(spd / (2400 * s), 0.45);
         c.save(); c.translate(b.x, b.y); c.rotate(b.squash ? 0 : ang);
         c.shadowColor = 'rgba(255,90,90,.8)'; c.shadowBlur = 7;
         c.fillStyle = BALL; c.beginPath(); c.ellipse(0, 0, r0 * (b.squash ? 1.4 : st), r0 * (b.squash ? 0.6 : 1 / Math.sqrt(st)), 0, 0, Math.PI * 2); c.fill();
-        c.restore();
+        c.restore(); grow(b.x, b.y, r0 * 2 + 10);
       }
-      // the crack of the bat
-      var fl = seg(t, T.hit - 0.001, T.hit + 0.08) * (1 - seg(t, T.hit + 0.08, T.hit + 0.3));
-      if (fl > 0 || freeze > 0) {
-        var fv = freeze > 0 ? 1 : fl;
-        c.strokeStyle = 'rgba(' + CREAM + ',' + fv.toFixed(3) + ')'; c.lineWidth = 2.2; c.lineCap = 'round';
-        for (var r = 0; r < 9; r++) { var an = r * Math.PI * 2 / 9 + 0.2, q0 = 7 * s, q1 = (14 + 12 * (1 - fv)) * s; c.beginPath(); c.moveTo(C.x + Math.cos(an) * q0, C.y + Math.sin(an) * q0); c.lineTo(C.x + Math.cos(an) * q1, C.y + Math.sin(an) * q1); c.stroke(); }
+      var fl = seg(t, T.hit, T.hit + 0.06) * (1 - seg(t, T.hit + 0.06, T.hit + 0.3));
+      if (fl > 0) { // the crack of the bat
+        c.strokeStyle = 'rgba(' + CREAM + ',' + fl.toFixed(3) + ')'; c.lineWidth = 2.2; c.lineCap = 'round';
+        for (var r = 0; r < 9; r++) { var an = r * Math.PI * 2 / 9 + 0.2, q0 = 7 * s, q1 = (14 + 12 * (1 - fl)) * s; c.beginPath(); c.moveTo(C.x + Math.cos(an) * q0, C.y + Math.sin(an) * q0); c.lineTo(C.x + Math.cos(an) * q1, C.y + Math.sin(an) * q1); c.stroke(); }
+        grow(C.x, C.y, 30 * s);
       }
-      c.globalAlpha = 1;
+      dirty = box[2] > box[0] ? [box[0] - 6 * s, box[1] - 6 * s, box[2] + 6 * s, box[3] + 6 * s] : null;
 
       if (t >= T.end || !allowed()) { finish(); return; }
       raf = requestAnimationFrame(frame);
     }
     function finish() {
       if (done) return; done = true;
-      cancelAnimationFrame(raf); cv.remove(); playing = false; window.TWAPreviewFx = null;
+      cancelAnimationFrame(raf); cvs.forEach(function (el) { el.remove(); }); playing = false; window.TWAPreviewFx = null;
       schedule(30000); // every 30 seconds
     }
     raf = requestAnimationFrame(frame);
