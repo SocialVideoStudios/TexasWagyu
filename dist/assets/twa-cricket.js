@@ -257,14 +257,31 @@
     // so the scene scrolls with the page. Without a hero section, fall back to the bottom of the screen.
     var hero = document.querySelector('.hero'), pos = 'absolute', ground;
     W = document.documentElement.clientWidth || W;
-    if (hero) ground = Math.round(hero.getBoundingClientRect().bottom + window.scrollY) - 1;
-    else { pos = 'fixed'; ground = Math.round(H * (small ? 0.93 : 0.92)); }
+    // Stand on the photo's bottom edge when it's in view; if it's below the window (or scrolled away),
+    // stand just above the bottom of the window instead, so it's always visible.
+    var viewBottom = window.scrollY + H - 8;
+    if (hero) {
+      var hb = Math.round(hero.getBoundingClientRect().bottom + window.scrollY) - 1;
+      ground = hb <= viewBottom && hb >= window.scrollY + 140 ? hb : Math.round(viewBottom);
+    } else { pos = 'fixed'; ground = Math.round(H * (small ? 0.93 : 0.92)); }
     // The scene spans the page's content: the kangaroo stops where the content starts on the left,
     // the batsman (and his stumps) stand where it ends on the right.
     var edge = (function () {
       var e = document.querySelector('.hero-inner') || document.querySelector('main .wrap, .wrap');
       if (e) { var r = e.getBoundingClientRect(), cs = getComputedStyle(e), l = r.left + (parseFloat(cs.paddingLeft) || 0), rt = r.right - (parseFloat(cs.paddingRight) || 0); if (rt - l > 200) return [l, rt]; }
       return [W * 0.08, W * 0.92];
+    })();
+    // keep clear of anything floating over the bottom corners (e.g. the Cart button)
+    (function () {
+      var gy = ground - window.scrollY; // ground line in window coordinates
+      Array.prototype.forEach.call(document.querySelectorAll('body *'), function (el) {
+        var cs = getComputedStyle(el); if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') return;
+        var r = el.getBoundingClientRect(); if (r.width < 20 || r.height < 20 || r.width > W * 0.5) return;
+        if (r.top < gy + 4 && r.bottom > gy - 90) {                  // overlaps the strip the figures stand in
+          if (r.left > W * 0.55) edge[1] = Math.min(edge[1], r.left - 14);
+          else if (r.right < W * 0.45) edge[0] = Math.max(edge[0], r.right + 14);
+        }
+      });
     })();
     var bowlX = edge[0] + 22 * s, batStumps = edge[1] - 4 * s, batX = batStumps - 30 * s, span = batX - bowlX;
     var bowlStumps = bowlX + 64 * s;
