@@ -244,8 +244,7 @@
     if (OUT === 'bowled') Object.assign(T, { party: 4.45, slump: 4.55, leave: 6.2, fade: 7.9, end: 8.7 });
     if (OUT === 'miss') Object.assign(T, { crouch: 4.6, leap: 4.78, catchAt: 5.14, land: 3.2, down: 5.52, turn: 5.72, droop: 6.05, thump: 6.45, relief: 5.45, leave: 6.95, fade: 8.8, end: 9.6 });
     if (OUT === 'caught') Object.assign(T, { crouch: 4.6, leap: 4.78, catchAt: 5.14, down: 5.52, party: 5.75, slump: 5.3, leave: 7.1, fade: 8.8, end: 9.6 });
-    // after its reaction the kangaroo fades out where it stands (it doesn't hop off the screen)
-    T.kfade = T.leave; T.leave = 1e9;
+    T.kfade = 1e9; // (set to a time to have the kangaroo fade out where it stands instead of hopping off)
 
     /* ---------- Kangaroo feet are planted: while a foot is down, the toe stays put and the body pivots over it;
        all the forward travel happens in the air (that's what stops it looking like it slips). ---------- */
@@ -517,7 +516,7 @@
       window.TWACricket.state = { t: t, end: OUT }; // read-only progress, handy for checking
       var K = kTarget(t), Q = bTarget(t), P = K.P;
       // personality: little ear twitches while it stands; a tail thump when it's annoyed
-      if (t > twitchAt && t > T.land && t < T.kfade) { SP.ear.v += (Math.random() < 0.5 ? -1 : 1) * (6 + Math.random() * 5); twitchAt = t + 0.9 + Math.random() * 0.9; }
+      if (t > twitchAt && t > T.land && t < T.leave) { SP.ear.v += (Math.random() < 0.5 ? -1 : 1) * (6 + Math.random() * 5); twitchAt = t + 0.9 + Math.random() * 0.9; }
       if (T.thump && !flags.thump && t > T.thump) { flags.thump = 1; SP.tail.v -= 14; setTimeout(function () {}, 0); flags.thumpDust = t + 0.12; }
       if (flags.thumpDust && t > flags.thumpDust) { flags.thumpDust = 0; puff(K.x + 85 * s * (K.face < 0 ? 1 : -1), ground, 7, 14, 24); }
       stepSprings({ lean: P.lean, tail: P.tail + 0.06 * K.vy, ear: P.ear, head: P.head, batA: Q.a, blean: Q.lean }, Math.max(dt, 0.0001));
