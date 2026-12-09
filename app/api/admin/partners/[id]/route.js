@@ -1,3 +1,4 @@
+import { loadPartnerPrices } from '../../../../../lib/partner-billing.js';
 import { q } from '../../../../../lib/db.js';
 import { currentAdmin, json, fail, readJson, sameOrigin } from '../../../../../lib/auth.js';
 import { handler } from '../../../../../lib/handler.js';
@@ -10,6 +11,7 @@ export const dynamic = 'force-dynamic';
 //   { pricing: { discount, discountValue, note } }          free or a discount on all their charges from now on
 //   { grant: 'year' | 'offering', note }                    give them another year, or one more offering, at no charge
 export const PATCH = handler(async (req, { params }) => {
+  await loadPartnerPrices();
   if (!(await sameOrigin())) return fail('Not allowed', 403);
   const a = await currentAdmin(); if (!a) return fail('Not signed in', 401);
   const { id } = await params;

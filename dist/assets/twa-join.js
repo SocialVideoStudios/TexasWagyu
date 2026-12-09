@@ -5,7 +5,7 @@
   var PRICE_CHANGE = new Date('2027-03-01T00:00:00-06:00');
   var before = new Date() < PRICE_CHANGE;
   var BASE = ['Voting privileges', 'Member-only resources', 'Member benefits from TWA Industry Partners'];
-  var PLANS = [
+  var PLANS = [ // fallback until /api/pricing answers
     { key: 'preferred', name: 'Preferred', price: before ? 150 : 200, per: '/ year',
       note: before ? 'Goes to $200 a year on March 1, 2027' : '', perks: BASE },
     { key: 'preferred-plus', name: 'Preferred Plus', price: 433, per: '/ year', badge: 'Save $300',
@@ -29,6 +29,7 @@
     '.tj-note{min-height:20px;color:#a8884e;font-size:13px;font-weight:700}' +
     '.tj-perks{list-style:none;margin:18px 0 22px;padding:16px 0 0;border-top:1px solid #eee8dc;display:grid;gap:10px;flex:1}.tj-perks li{position:relative;padding-left:28px;color:#3d4d58;font-size:14px;line-height:1.4}.tj-perks li:before{content:"✓";position:absolute;left:0;top:-1px;width:19px;height:19px;border-radius:50%;background:#e9f1e8;color:#2f6b3a;font-size:12px;font-weight:900;display:grid;place-items:center}' +
     '.tj-go{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:999px;background:#09225a;color:#fff!important;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;transition:background .18s ease}.tj-go:hover{background:#12347f}.tj-plan.feat .tj-go{background:#af102c;box-shadow:0 10px 24px rgba(175,16,44,.35)}.tj-plan.feat .tj-go:hover{background:#c41434}' +
+    '.tj-grid .tj-go{padding:10px 18px;text-align:center;line-height:1.35}.tj-grid .tj-perks{align-content:start}' +
     '.tj-foot{margin-top:22px;text-align:center;color:#68747a;font-size:14px}.tj-foot a{color:#09225a;font-weight:700}.tj-alert{margin:0 auto 22px;max-width:640px;padding:10px 16px;border-radius:10px;background:#fff6df;border:1px solid #ead6a1;color:#554a34;font-size:14px;text-align:center}' +
     '.tj-hy{display:flex;flex-direction:column}.tj-hy .hy-wrap{flex:1}'+'.tj-clip{overflow:hidden;margin:0 0 -24px;padding:16px 0 24px}.tj-track{display:flex;align-items:stretch;width:300%;transition:transform .45s cubic-bezier(.65,0,.25,1)}.tj-pane{width:33.3333%;flex:none;padding:0 2px}.tj-box.step2 .tj-track{transform:translateX(-33.3333%)}.tj-box.step3 .tj-track{transform:translateX(-66.6667%)}.tj-box.step2:before{background:linear-gradient(90deg,#257b5a 0 70%,#2e2e2e 70%)}' +
     '.tj-back{align-self:flex-start;border:0;background:none;color:#257b5a;font:700 14px "DM Sans",Arial,sans-serif;cursor:pointer;padding:0;margin:-6px 0 8px}.tj-back:hover{text-decoration:underline}' +
@@ -231,11 +232,14 @@
       var planName = (PLANS.filter(function (p) { return p.key === chosen; })[0] || {}).name || 'TWA';
       $('co-done-msg').textContent = 'Thanks, ' + first + '. Your ' + planName + ' membership is saved.';
       $('dn-email').textContent = 'Your receipt and membership details are on their way to ' + email + '.';
-      $('dn-awa').textContent = 'Your AWA membership is included. The Australian Wagyu Association will email ' + email + ' with your membership information and how to finish setting up your AWA account.';
+      var pk = PLANS.filter(function (p) { return p.key === chosen; })[0] || {}, pn = pk.partnerName || 'Australian Wagyu Association';
+      $('dn-awa').textContent = 'Your ' + pn + ' membership is included. The ' + pn + ' will email ' + email + ' with your membership information and how to finish setting up your account.';
+      $('dn-awa-h').textContent = 'Watch for your ' + pn + ' email';
+      var lg = ov.querySelector('#co-awa img'); if (pk.partnerLogo) { lg.src = pk.partnerLogo; lg.alt = pn; } else if (!/Australian Wagyu/i.test(pn)) lg.parentNode.style.display = 'none';
       $('co-hyok').hidden = !hyOn;
       $('co-cx').hidden = !(cxOn && cxSaved);
       if (cxOn) { $('co-cx-s').textContent = 'We\'ll email you as soon as registration opens.'; $('dn-chips').innerHTML = cxItems.map(function (n) { return '<i>' + esc(n) + '</i>'; }).join(''); }
-      $('co-awa').hidden = chosen !== 'preferred-plus';
+      $('co-awa').hidden = pk.kind ? pk.kind !== 'package' : chosen !== 'preferred-plus';
       $('co-form').hidden = true; $('co-sum').hidden = true; ov.querySelector('.co-back').hidden = true; $('co-done').hidden = false; $('co-close').focus({ preventScroll: true }); var bx0 = ov.querySelector('.tj-box'); if (bx0) bx0.scrollTop = 0; var p30 = ov.querySelector('#tj-p3'); if (p30) p30.scrollTop = 0;
       (function () { // celebrate in TWA colors
         var C = ['#09225a', '#af102c', '#c4a66d', '#e0c27f', '#ffffff', '#5a7bbf'];
@@ -253,19 +257,43 @@
       var sc = document.createElement('script'); sc.src = '/assets/twa-setpw.js?v=2'; sc.onload = function () { TWASetPassword.open(info); }; document.head.appendChild(sc);
     });
   }
+  // Membership cards. Prices and plans come from Admin → Pricing (GET /api/pricing); PLANS above is the fallback.
+  var ALERT = before ? { name: 'Preferred', from: 150, to: 200, date: 'March 1, 2027', per: 'a year' } : null;
+  function alertHTML() { return ALERT ? '<p class="tj-alert"><b>Prices go up ' + esc(ALERT.date) + '.</b> ' + esc(ALERT.name) + ' moves from ' + money(ALERT.from) + ' to ' + money(ALERT.to) + ' ' + ALERT.per + '. Join now at ' + money(ALERT.from) + '.</p>' : ''; }
+  function gridHTML() {
+    return PLANS.map(function (p) {
+      var perks = p.perks.length > 5 ? p.perks.slice(0, 4).concat(['And ' + (p.perks.length - 4) + ' more member benefits']) : p.perks;
+      return '<div class="tj-plan' + (p.badge || p.featured ? ' feat' : '') + '">' + (p.badge ? '<span class="tj-badge">' + esc(p.badge) + '</span>' : '') +
+        '<div class="tj-name">' + esc(p.name) + '</div><div class="tj-price"><b>' + money(p.price) + '</b><small>' + esc(p.per) + '</small></div>' +
+        '<div class="tj-note">' + esc(p.note) + '</div><ul class="tj-perks">' + perks.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+        '<a class="tj-go" data-plan="' + esc(p.key) + '" href="membership-checkout.html?plan=' + encodeURIComponent(p.key) + '">Choose ' + esc(p.name) + ' <span aria-hidden="true">→</span></a></div>';
+    }).join('');
+  }
+  function fdate(d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); }
+  function applyPricing(j) {
+    if (!j || !j.cards || !j.cards.length) return;
+    ALERT = null;
+    PLANS = j.cards.map(function (c) {
+      var per = c.billing === 'once' ? 'one time' : '/ year', note = c.note;
+      if (c.change) { if (!note) note = 'Goes to ' + money(c.change.price) + (c.billing === 'once' ? '' : ' a year') + ' on ' + fdate(c.change.date); if (!ALERT) ALERT = { name: c.name, from: c.price, to: c.change.price, date: fdate(c.change.date), per: c.billing === 'once' ? '' : 'a year' }; }
+      if (!note && c.kind === 'package' && c.partnerName) note = 'Includes ' + c.partnerName + ' membership';
+      return { key: c.key, name: c.name, price: c.price, per: per, badge: c.badge, featured: c.featured, note: note || '', perks: c.perks || [], kind: c.kind, partnerName: c.partnerName, partnerLogo: c.partnerLogo };
+    });
+    if (!PLANS.some(function (p) { return p.key === chosen; })) chosen = PLANS[0].key;
+    if (!ov) return;
+    var g = ov.querySelector('#tj-grid'); g.innerHTML = gridHTML(); g.style.gridTemplateColumns = PLANS.length <= 4 ? 'repeat(' + PLANS.length + ',1fr)' : 'repeat(auto-fit,minmax(220px,1fr))';
+    ov.querySelector('#tj-alertw').innerHTML = alertHTML();
+  }
+  var pricingLoaded = false;
+  function loadPricing() { if (pricingLoaded) return; pricingLoaded = true; fetch('/api/pricing', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(applyPricing).catch(function () {}); }
   function build() {
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     ov = document.createElement('div'); ov.className = 'tj-ov'; ov.hidden = true;
     ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'tj-title');
     ov.innerHTML = '<div class="tj-box"><button class="tj-x" type="button" aria-label="Close">×</button><div class="tj-clip"><div class="tj-track"><section class="tj-pane" id="tj-p1">' +
       '<div class="tj-head"><div class="tj-eyebrow">Join the TWA</div><h2 id="tj-title">Choose your <em>membership.</em></h2><p>Every membership includes voting privileges, member-only resources and Industry Partner member benefits.</p></div>' +
-      (before ? '<p class="tj-alert"><b>Prices go up March 1, 2027.</b> Preferred moves from $150 to $200 a year. Join now at $150.</p>' : '') +
-      '<div class="tj-grid">' + PLANS.map(function (p) {
-        return '<div class="tj-plan' + (p.badge ? ' feat' : '') + '">' + (p.badge ? '<span class="tj-badge">' + esc(p.badge) + '</span>' : '') +
-          '<div class="tj-name">' + esc(p.name) + '</div><div class="tj-price"><b>' + money(p.price) + '</b><small>' + esc(p.per) + '</small></div>' +
-          '<div class="tj-note">' + esc(p.note) + '</div><ul class="tj-perks">' + p.perks.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
-          '<a class="tj-go" data-plan="' + p.key + '" href="membership-checkout.html?plan=' + p.key + '">Choose ' + esc(p.name) + ' <span aria-hidden="true">→</span></a></div>';
-      }).join('') + '</div>' +
+      '<div id="tj-alertw">' + alertHTML() + '</div>' +
+      '<div class="tj-grid" id="tj-grid">' + gridHTML() + '</div>' +
       '<p class="tj-foot">Already a member? <a href="member-login.html">Sign in</a></p></section>' +
       '<section class="tj-pane tj-hy" id="tj-p2" aria-labelledby="hy-title" inert>' +
         '<button class="tj-back" type="button">← Change membership</button>' +
@@ -300,7 +328,7 @@
           '<div class="co-done" id="co-done" hidden><div class="co-check" aria-hidden="true">✓</div><h3>Welcome to the TWA!</h3><p id="co-done-msg"></p>' +
             '<div class="dn-steps"><div class="dn-h">What\'s next</div>' +
               '<div class="dn-step"><span class="dn-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><div><b>Check your email</b><span id="dn-email"></span></div></div>' +
-              '<div class="dn-step dn-awa" id="co-awa" hidden><span class="dn-ic dn-logo"><img src="assets/sponsors/logo-02.png" alt="Australian Wagyu Association"></span><div><b>Watch for your Australian Wagyu Association email</b><span id="dn-awa"></span></div></div>' +
+              '<div class="dn-step dn-awa" id="co-awa" hidden><span class="dn-ic dn-logo"><img src="assets/sponsors/logo-02.png" alt="Australian Wagyu Association"></span><div><b id="dn-awa-h">Watch for your Australian Wagyu Association email</b><span id="dn-awa"></span></div></div>' +
               '<div class="dn-step dn-cx" id="co-cx" hidden><span class="dn-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><div><b id="co-cx-t">You\'re on the WagyuConX 2027 list</b><span id="co-cx-s"></span><div class="dn-chips" id="dn-chips"></div><a href="events.html#connection">Event details →</a></div></div>' +
               '<div class="co-hyok" id="co-hyok" hidden></div>' +
               '<div class="dn-step dn-pw"><span class="dn-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><div><b>Create your member password</b><span>One last step: set a password so you can sign in to your member dashboard.</span></div></div>' +
@@ -312,12 +340,12 @@
     document.body.appendChild(ov);
     ov.querySelector('.tj-x').addEventListener('click', close);
     ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
-    ov.querySelectorAll('.tj-go[data-plan]').forEach(function (a) {
-      a.addEventListener('click', function (e) {
-        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-        e.preventDefault(); chosen = a.getAttribute('data-plan'); slide(2);
-      });
+    ov.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('.tj-go[data-plan]'); if (!a) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault(); chosen = a.getAttribute('data-plan'); slide(2);
     });
+    loadPricing();
     ov.querySelector('#tj-p2 .tj-back').addEventListener('click', function () { slide(1); });
     ov.querySelector('#hy-yes').addEventListener('click', function (e) { e.preventDefault(); cxOpen(); });
     ov.querySelector('#cx-list').addEventListener('change', cxSum);

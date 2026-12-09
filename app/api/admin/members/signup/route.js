@@ -3,19 +3,19 @@ import { q, token } from '../../../../../lib/db.js';
 import { currentAdmin, json, fail, readJson, sameOrigin } from '../../../../../lib/auth.js';
 import { handler } from '../../../../../lib/handler.js';
 import { adminMember, cleanMemberEdit, locate } from '../../../../../lib/members.js';
-import { stripeConfig, stripeApi, membershipPlans } from '../../../../../lib/stripe.js';
+import { stripeConfig, stripeApi } from '../../../../../lib/stripe.js';
+import { membershipPlans } from '../../../../../lib/pricing.js';
 import { getSplits } from '../../../../../lib/payouts.js';
 export const dynamic = 'force-dynamic';
 
-const TYPE = { preferred: 'Preferred', 'preferred-plus': 'Preferred Plus', lifetime: 'Lifetime' };
 const money = (c) => '$' + (c / 100).toFixed(2).replace(/\.00$/, '');
 
 // Plans and prices for the phone sign-up form.
 export const GET = handler(async () => {
   if (!(await currentAdmin())) return fail('Not signed in', 401);
-  const plans = membershipPlans();
+  const plans = await membershipPlans();
   const cfg = await stripeConfig();
-  return json({ plans: Object.keys(TYPE).map((k) => ({ key: k, name: plans[k].name, note: plans[k].note, price: plans[k].price })), cards: !!cfg, mode: cfg ? cfg.mode : null });
+  return json({ plans: Object.keys(plans).map((k) => ({ key: k, name: plans[k].name, note: plans[k].note, price: plans[k].price, hidden: !plans[k].visible })), cards: !!cfg, mode: cfg ? cfg.mode : null });
 });
 
 // Staff sign a member up (for example over the phone), with an optional discount or for free.
@@ -24,9 +24,9 @@ export const POST = handler(async (req) => {
   if (!(await sameOrigin())) return fail('Not allowed', 403);
   const a = await currentAdmin(); if (!a) return fail('Not signed in', 401);
   const b = await readJson(req);
-  const plan = membershipPlans()[b.plan];
-  if (!plan || !TYPE[b.plan]) return fail('Choose a membership.');
-  const { v, error } = cleanMemberEdit(Object.assign({}, b, { membership: TYPE[b.plan], status: 'Active' }));
+  const plan = (await membershipPlans())[b.plan];
+  if (!plan) return fail('Choose a membership.');
+  const { v, error } = cleanMemberEdit(Object.assign({}, b, { membership: plan.memberType, status: 'Active' }));
   if (error) return fail(error);
 
   // Price after discount, worked out here so the form can't set its own price.

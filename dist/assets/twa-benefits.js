@@ -26,6 +26,19 @@
     return yearlyPrice(planKey, d);
   }
   function money(n) { return '$' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 }); }
+  // Live prices from Admin → Pricing replace the defaults above once they load.
+  try {
+    fetch('/api/pricing', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j) return;
+      if (j.partnerFees) { Object.assign(PARTNER_PRICES, j.partnerFees); PARTNER_FEE = PARTNER_PRICES.base; if (window.TWA && TWA.pricing) TWA.pricing.PARTNER_FEE = PARTNER_FEE; }
+      (j.cards || []).forEach(function (c) {
+        if (c.change && c.change.date) PRICE_CHANGE = new Date(c.change.date + 'T00:00:00-06:00');
+        PLANS[c.key] = { label: c.name, before: c.price, after: c.change ? c.change.price : c.price, term: c.billing === 'once' ? 'once' : 'annual' };
+      });
+      if (window.TWA && TWA.pricing) TWA.pricing.PRICE_CHANGE = PRICE_CHANGE;
+      changed();
+    }).catch(function () {});
+  } catch (e) {}
 
   // ---------- Store: the TWA database, through the site's API ----------
   // Pages pick a scope with data-scope on this script tag:

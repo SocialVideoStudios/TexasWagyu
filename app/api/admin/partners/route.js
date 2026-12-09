@@ -1,3 +1,4 @@
+import { loadPartnerPrices } from '../../../../lib/partner-billing.js';
 import { headers } from 'next/headers';
 import { q, token } from '../../../../lib/db.js';
 import { currentAdmin, json, fail, readJson, sameOrigin } from '../../../../lib/auth.js';
@@ -8,6 +9,7 @@ import { cleanDiscount, quote, recordPartnerCharge, newPartnerCompany } from '..
 export const dynamic = 'force-dynamic';
 
 export const GET = handler(async () => {
+  await loadPartnerPrices();
   if (!(await currentAdmin())) return fail('Not signed in', 401);
   return json({ partners: await loadPartners() });
 });
@@ -15,6 +17,7 @@ export const GET = handler(async () => {
 // Staff make a member an Industry Partner: full price, a discount, or free.
 // Body: { memberId, discount: 'none'|'percent'|'amount'|'free', discountValue, note, payBy: 'card'|'offline', method }
 export const POST = handler(async (req) => {
+  await loadPartnerPrices();
   if (!(await sameOrigin())) return fail('Not allowed', 403);
   const a = await currentAdmin(); if (!a) return fail('Not signed in', 401);
   const b = await readJson(req);

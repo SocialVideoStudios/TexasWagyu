@@ -1,3 +1,4 @@
+import { loadPartnerPrices } from '../../../../lib/partner-billing.js';
 import { q, token } from '../../../../lib/db.js';
 import { currentMember, json, fail, readJson, sameOrigin } from '../../../../lib/auth.js';
 import { handler } from '../../../../lib/handler.js';
@@ -11,6 +12,7 @@ async function list(memberId) { return (await q(`SELECT id, company, paid_until 
   .map((r) => ({ id: r.id, company: r.company || 'Company name not entered', active: !!(r.paid_until && new Date(r.paid_until) > new Date()), paidUntil: r.paid_until ? new Date(r.paid_until).toISOString() : '' })); }
 
 export const GET = handler(async (req) => {
+  await loadPartnerPrices();
   const m = await currentMember();
   if (!m) return fail('Not signed in', 401);
   const sel = new URL(req.url).searchParams.get('partner');
@@ -19,6 +21,7 @@ export const GET = handler(async (req) => {
 
 // Save the partner's company details and offerings. Payment dates and approvals can't be set here.
 export const PUT = handler(async (req) => {
+  await loadPartnerPrices();
   if (!(await sameOrigin())) return fail('Not allowed', 403);
   const m = await currentMember();
   if (!m) return fail('Not signed in', 401);

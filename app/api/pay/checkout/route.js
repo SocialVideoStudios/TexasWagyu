@@ -1,9 +1,11 @@
+import { loadPartnerPrices } from '../../../../lib/partner-billing.js';
 import { headers } from 'next/headers';
 import { q } from '../../../../lib/db.js';
 import { json, fail, readJson, sameOrigin, currentMember } from '../../../../lib/auth.js';
 import { handler } from '../../../../lib/handler.js';
 import { blocked, failed } from '../../../../lib/throttle.js';
-import { stripeConfig, stripeApi, membershipPlans } from '../../../../lib/stripe.js';
+import { stripeConfig, stripeApi } from '../../../../lib/stripe.js';
+import { membershipPlans } from '../../../../lib/pricing.js';
 import { quote, recordPartnerCharge, memberPartner, newPartnerCompany } from '../../../../lib/partner-billing.js';
 import { loadPartners } from '../../../../lib/partners.js';
 import { payoutFor, feeCents } from '../../../../lib/payouts.js';
@@ -14,6 +16,7 @@ const clip = (v, n = 200) => String(v == null ? '' : v).trim().slice(0, n);
 // Starts a Stripe Checkout payment. Prices always come from the server. Body:
 //  { kind: 'membership', plan, name, email, mode?, herdyard? } | { kind: 'event', ref } | { kind: 'partner' }
 export const POST = handler(async (req) => {
+  await loadPartnerPrices();
   if (!(await sameOrigin())) return fail('Not allowed', 403);
   const cfg = await stripeConfig();
   const noCards = () => fail('Card payments aren\'t switched on yet.', 503);
@@ -28,8 +31,8 @@ export const POST = handler(async (req) => {
 
   let item, name = '', email = '', ref = '', meta = {}, back = '/', extra = null, payout = null, appFee = null;
   if (b.kind === 'membership') {
-    const plan = membershipPlans()[b.plan];
-    if (!plan) return fail('Please choose a membership.');
+    const plan = (await membershipPlans())[b.plan];
+    if (!plan || (!plan.visible && b.mode !== 'renew')) return fail('Please choose a membership.');
     name = clip(b.name, 120); email = clip(b.email, 254).toLowerCase();
     if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Please enter your name and email.');
     item = { name: plan.name, description: plan.note, amount: plan.price };
