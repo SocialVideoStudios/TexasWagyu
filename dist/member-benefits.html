@@ -34,7 +34,7 @@
 .deal-card{position:relative;padding:0;overflow:hidden;cursor:pointer}
 .deal-card:focus-within{outline:3px solid #c4a66d;outline-offset:2px}
 .deal-img{position:relative;display:grid;place-items:center;height:150px;padding:22px 26px;box-sizing:border-box;background:#fff;border-bottom:1px solid var(--line)}
-.deal-img img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.deal-img{overflow:hidden}.deal-img img{display:block;width:auto;height:auto;max-width:100%;max-height:106px;object-fit:contain;mix-blend-mode:multiply}
 .deal-img .mono{width:72px;height:72px;display:grid;place-items:center;border-radius:16px;background:var(--navy);color:#fff;font:normal 26px var(--serif)}
 .deal-body .deal-badge{align-self:flex-start;margin:-28px 0 10px;position:relative;z-index:2;font-size:14px;box-shadow:0 6px 14px rgba(175,16,44,.22)}
 .deal-img .deal-cat{position:absolute;left:12px;bottom:10px;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.9);color:var(--muted);font-size:10.5px;font-weight:700}
@@ -72,7 +72,7 @@
 .bx-grid{display:grid;grid-template-columns:300px minmax(0,1fr)}
 .bx-side{padding:28px 24px;background:linear-gradient(170deg,#f7f3ea,#eee6d6);border-right:1px solid var(--line)}
 .bx-logo{display:grid;place-items:center;height:150px;border-radius:14px;background:#fff;border:1px solid var(--line);overflow:hidden}
-.bx-logo{padding:20px;box-sizing:border-box}.bx-logo img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}.bx-logo .mono{width:84px;height:84px;display:grid;place-items:center;border-radius:18px;background:var(--navy);color:#fff;font:normal 30px var(--serif)}
+.bx-logo{padding:20px;box-sizing:border-box}.bx-logo img{display:block;width:auto;height:auto;max-width:100%;max-height:110px;object-fit:contain;mix-blend-mode:multiply}.bx-logo .mono{width:84px;height:84px;display:grid;place-items:center;border-radius:18px;background:var(--navy);color:#fff;font:normal 30px var(--serif)}
 .bx-side h3{margin:16px 0 2px;color:var(--navy);font:normal 24px/1.15 var(--serif)}
 .bx-side .cat{color:var(--muted);font-size:12.5px;font-weight:700}
 .bx-side p{margin:12px 0 0;color:#46525c;font-size:13.5px;line-height:1.55;white-space:pre-line}
