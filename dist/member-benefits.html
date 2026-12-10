@@ -33,10 +33,10 @@
 .store-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 .deal-card{position:relative;padding:0;overflow:hidden;cursor:pointer}
 .deal-card:focus-within{outline:3px solid #c4a66d;outline-offset:2px}
-.deal-img{position:relative;display:grid;place-items:center;height:128px;background:linear-gradient(160deg,#f7f3ea,#efe8da);border-bottom:1px solid var(--line)}
-.deal-img img{max-width:62%;max-height:84px;object-fit:contain}
+.deal-img{position:relative;display:grid;place-items:center;height:150px;padding:22px 26px;box-sizing:border-box;background:#fff;border-bottom:1px solid var(--line)}
+.deal-img img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
 .deal-img .mono{width:72px;height:72px;display:grid;place-items:center;border-radius:16px;background:var(--navy);color:#fff;font:normal 26px var(--serif)}
-.deal-img .deal-badge{position:absolute;left:12px;top:12px;margin:0;font-size:14px;box-shadow:0 6px 14px rgba(175,16,44,.25)}
+.deal-body .deal-badge{align-self:flex-start;margin:-28px 0 10px;position:relative;z-index:2;font-size:14px;box-shadow:0 6px 14px rgba(175,16,44,.22)}
 .deal-img .deal-cat{position:absolute;left:12px;bottom:10px;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.9);color:var(--muted);font-size:10.5px;font-weight:700}
 .deal-body{display:flex;flex-direction:column;flex:1;padding:14px 16px 16px}
 .deal-by{color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.02em}
@@ -52,7 +52,7 @@
 .deal-actions .add{display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .deal-actions .more{border:0;background:none;color:var(--navy);font-size:12px;font-weight:700;cursor:pointer;padding:6px 2px}
 .deal-card.soon{cursor:pointer}
-.deal-card.soon .deal-img{background:linear-gradient(160deg,#f3f2ee,#e9e7e1)}
+.deal-card.soon .deal-img img{filter:grayscale(.15)}
 .deal-soon{display:inline-block;align-self:flex-start;margin-top:auto;padding:6px 11px;border-radius:999px;background:#f1eee6;color:#5c6670;font-size:11.5px;font-weight:700}
 .store-sub{grid-column:1/-1;margin:14px 0 -4px;color:var(--navy);font:normal 22px var(--serif)}
 /* cart */
@@ -72,7 +72,7 @@
 .bx-grid{display:grid;grid-template-columns:300px minmax(0,1fr)}
 .bx-side{padding:28px 24px;background:linear-gradient(170deg,#f7f3ea,#eee6d6);border-right:1px solid var(--line)}
 .bx-logo{display:grid;place-items:center;height:150px;border-radius:14px;background:#fff;border:1px solid var(--line);overflow:hidden}
-.bx-logo img{max-width:78%;max-height:110px;object-fit:contain}.bx-logo .mono{width:84px;height:84px;display:grid;place-items:center;border-radius:18px;background:var(--navy);color:#fff;font:normal 30px var(--serif)}
+.bx-logo{padding:20px;box-sizing:border-box}.bx-logo img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}.bx-logo .mono{width:84px;height:84px;display:grid;place-items:center;border-radius:18px;background:var(--navy);color:#fff;font:normal 30px var(--serif)}
 .bx-side h3{margin:16px 0 2px;color:var(--navy);font:normal 24px/1.15 var(--serif)}
 .bx-side .cat{color:var(--muted);font-size:12.5px;font-weight:700}
 .bx-side p{margin:12px 0 0;color:#46525c;font-size:13.5px;line-height:1.55;white-space:pre-line}
@@ -225,12 +225,12 @@ footer{background:var(--navy-deep)}.footer-inner small{color:rgba(255,255,255,.6
   function matches(p,o){const t=term.toLowerCase();return (!cat||p.category===cat)&&(!t||[p.company,p.category,o?o.title:'',o?o.description:'',p.description].join(' ').toLowerCase().includes(t))}
   function card(o,p){
     const inCart=cart.includes(o.id),sav=P.savingsOf(o),pl=P.priceLabel(o);
-    return '<article class="deal-card'+(inCart?' in-cart':'')+'" data-offer="'+esc(o.id)+'"><div class="deal-img">'+logoHTML(p)+'<span class="deal-badge">'+esc(P.discountLabel(o))+'</span>'+(p.category?'<span class="deal-cat">'+esc(p.category)+'</span>':'')+'</div>'+
-      '<div class="deal-body"><span class="deal-by">'+esc(p.company)+'</span><button type="button" class="deal-open" data-offer="'+esc(o.id)+'" aria-haspopup="dialog">'+esc(o.title)+'</button><p>'+esc(o.description)+'</p>'+
+    return '<article class="deal-card'+(inCart?' in-cart':'')+'" data-offer="'+esc(o.id)+'"><div class="deal-img">'+logoHTML(p)+'</div>'+
+      '<div class="deal-body"><span class="deal-badge">'+esc(P.discountLabel(o))+'</span><span class="deal-by">'+esc(p.company)+(p.category?' · '+esc(p.category):'')+'</span><button type="button" class="deal-open" data-offer="'+esc(o.id)+'" aria-haspopup="dialog">'+esc(o.title)+'</button><p>'+esc(o.description)+'</p>'+
       '<div class="deal-price">'+(sav?'<b>~'+money(sav)+'</b><small>est. savings / year</small>':pl?'<b style="font-size:19px">'+esc(pl)+'</b><small>member price</small>':'<span class="none">Member-only discount</span>')+'</div>'+
       '<div class="deal-actions"><button type="button" class="add" data-add="'+esc(o.id)+'" aria-pressed="'+inCart+'">'+(inCart?'✓ In your cart':cartIcon+' Add to cart')+'</button><button type="button" class="more" data-offer="'+esc(o.id)+'">Details</button></div></div></article>';
   }
-  function soonCard(p){return '<article class="deal-card soon" data-partner="'+esc(p.id)+'"><div class="deal-img">'+logoHTML(p)+(p.category?'<span class="deal-cat">'+esc(p.category)+'</span>':'')+'</div><div class="deal-body"><span class="deal-by">Industry Partner</span><button type="button" class="deal-open" data-partner="'+esc(p.id)+'" aria-haspopup="dialog">'+esc(p.company)+'</button>'+(p.description?'<p>'+esc(p.description)+'</p>':'')+'<span class="deal-soon">Member offer coming soon</span></div></article>'}
+  function soonCard(p){return '<article class="deal-card soon" data-partner="'+esc(p.id)+'"><div class="deal-img">'+logoHTML(p)+'</div><div class="deal-body"><span class="deal-by">Industry Partner'+(p.category?' · '+esc(p.category):'')+'</span><button type="button" class="deal-open" data-partner="'+esc(p.id)+'" aria-haspopup="dialog">'+esc(p.company)+'</button>'+(p.description?'<p>'+esc(p.description)+'</p>':'')+'<span class="deal-soon">Member offer coming soon</span></div></article>'}
   function render(){
     const all=offers(),ids=new Set(all.map(x=>x.offering.id)),wait=waiting();
     cart=cart.filter(id=>ids.has(id));saveCart(cart);
