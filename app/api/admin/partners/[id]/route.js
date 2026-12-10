@@ -33,6 +33,12 @@ export const PATCH = handler(async (req, { params }) => {
     const d = cleanDiscount(b.pricing.discount, b.pricing.discountValue); if (d.error) return fail(d.error);
     await q(`UPDATE partners SET fee_discount_type = $2, fee_discount_value = $3, fee_note = $4, fee_set_by = $5, updated_at = now() WHERE id = $1`,
       [id, d.type, d.value, String(b.pricing.note || '').trim().slice(0, 300), d.type ? by : null]);
+    // Made free while not active (never paid, or lapsed): activate it now for a year at no charge.
+    if (d.type === 'free' && !(p.paid_until && new Date(p.paid_until) > new Date())) {
+      const mm = p.member_id ? (await q('SELECT name, email FROM members WHERE id = $1', [p.member_id]))[0] || {} : {};
+      await recordPartnerCharge({ partnerId: id, memberId: p.member_id, action: 'join', cents: 0, desc: 'TWA Industry Partner · ' + (p.company || '') + ' (complimentary, set by ' + by + ')',
+        name: mm.name || p.contact_name || '', email: mm.email || p.email || '', meta: { by, discount: 'Complimentary (free)' } });
+    }
   } else if (b.grant === 'year' || b.grant === 'offering') {
     const action = b.grant === 'year' ? 'renew' : 'offering';
     const { poolFor } = await import('../../../../../lib/partner-billing.js');
