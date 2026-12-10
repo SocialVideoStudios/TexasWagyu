@@ -39,6 +39,7 @@
   var NEXT={membership:['/member-dashboard.html','Go to my member dashboard'],event:['/member-dashboard.html','See My Events'],partner:['/member-dashboard.html','Back to my dashboard']};
   function show(p){
     var ok=p.status==='paid',first=String(p.name||'').split(/\s+/)[0];
+    if(ok&&p.meta&&p.meta.offers&&p.meta.offers.length){try{var c=JSON.parse(localStorage.getItem('twa-benefit-cart')||'[]').filter(function(id){return p.meta.offers.indexOf(id)<0});localStorage.setItem('twa-benefit-cart',JSON.stringify(c))}catch(e){}} /* bought: take them out of the Member Benefits cart */
     var title=ok?(p.kind==='membership'?'Welcome to the TWA!':p.kind==='event'?'You\u2019re registered!':'Payment received'):p.status==='pending'?'Almost there':'Payment not completed';
     var msg=ok?('Thanks'+(first?', '+esc(first):'')+'. Stripe has emailed your receipt'+(p.email?' to '+esc(p.email):'')+'.'+(p.kind==='membership'?' The TWA office will be in touch with your membership details.':''))
       :p.status==='pending'?'Stripe hasn\u2019t confirmed this payment yet. This page will update on its own; you can also check back shortly.'

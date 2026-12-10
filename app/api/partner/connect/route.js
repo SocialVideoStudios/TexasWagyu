@@ -2,6 +2,7 @@ import { headers } from 'next/headers';
 import { q } from '../../../../lib/db.js';
 import { handler } from '../../../../lib/handler.js';
 import { stripeConfig, stripeApi } from '../../../../lib/stripe.js';
+import { accountParams } from '../../../../lib/payouts.js';
 export const dynamic = 'force-dynamic';
 // The link TWA sends a partner association in a joint membership package (Admin → Pricing), e.g. AuWA for
 // Preferred Plus. Each visit makes a fresh Stripe onboarding link (Stripe's links expire within minutes),
@@ -16,10 +17,10 @@ export const GET = handler(async (req) => {
   const h = await headers();
   const site = (h.get('x-forwarded-proto') || 'https').split(',')[0] + '://' + (h.get('x-forwarded-host') || h.get('host'));
   let acct = p.stripe_account;
-  if (acct && p.stripe_mode && p.stripe_mode !== cfg.mode) acct = null; // TWA switched test/live: start a fresh account
+  if (acct && ((p.stripe_mode && p.stripe_mode !== cfg.mode) || (p.stripe_state && p.stripe_state.legacy))) acct = null; // other mode, or an old Standard account: start fresh
   try {
     if (!acct) {
-      const a = await stripeApi(cfg.secret, 'POST', 'accounts', { type: 'standard', country: p.country || 'US', email: p.email || undefined, business_profile: { name: p.company || undefined }, metadata: { twa_partner_id: String(p.id) } });
+      const a = await stripeApi(cfg.secret, 'POST', 'accounts', accountParams({ country: p.country, email: p.email, name: p.company, metadata: { twa_partner_id: String(p.id) } }));
       acct = a.id;
       await q(`UPDATE partners SET stripe_account = $2, stripe_mode = $3, stripe_state = '{}', updated_at = now() WHERE id = $1`, [p.id, acct, cfg.mode]);
     }

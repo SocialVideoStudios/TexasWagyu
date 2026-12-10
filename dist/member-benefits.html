@@ -233,7 +233,7 @@ footer{background:var(--navy-deep)}.footer-inner small{color:rgba(255,255,255,.6
   function soonCard(p){return '<article class="deal-card soon" data-partner="'+esc(p.id)+'"><div class="deal-img">'+logoHTML(p)+'</div><div class="deal-body"><span class="deal-by">Industry Partner'+(p.category?' · '+esc(p.category):'')+'</span><button type="button" class="deal-open" data-partner="'+esc(p.id)+'" aria-haspopup="dialog">'+esc(p.company)+'</button>'+(p.description?'<p>'+esc(p.description)+'</p>':'')+'<span class="deal-soon">Member offer coming soon</span></div></article>'}
   function render(){
     const all=offers(),ids=new Set(all.map(x=>x.offering.id)),wait=waiting();
-    cart=cart.filter(id=>ids.has(id));saveCart(cart);
+    if(P.state&&P.state.loaded&&!P.state.error){cart=cart.filter(id=>ids.has(id));saveCart(cart)} // only tidy the cart once offers have loaded
     $('mb-count').textContent=all.length;$('mb-total').textContent=money(all.reduce((s,x)=>s+P.savingsOf(x.offering),0));
     const cats=[...new Set(all.map(x=>x.partner.category).concat(wait.map(p=>p.category)).filter(Boolean))].sort();
     $('mb-cats').innerHTML=['<button type="button" data-cat=""'+(cat===''?' class="on"':'')+'>All</button>'].concat(cats.map(c=>'<button type="button" data-cat="'+esc(c)+'"'+(cat===c?' class="on"':'')+'>'+esc(c)+'</button>')).join('');
@@ -256,7 +256,9 @@ footer{background:var(--navy-deep)}.footer-inner small{color:rgba(255,255,255,.6
     $('cart-list').innerHTML=picked.map(x=>'<li><span data-offer="'+esc(x.offering.id)+'" title="See details">'+esc(x.partner.company)+'<small>'+esc(x.offering.title)+' · '+esc(P.discountLabel(x.offering))+'</small></span><b>'+(P.savingsOf(x.offering)?money(P.savingsOf(x.offering)):'')+'</b><button type="button" aria-label="Remove '+esc(x.offering.title)+' from cart" data-rm="'+esc(x.offering.id)+'">×</button></li>').join('');
     $('cart-empty').hidden=!!picked.length;
     $('cart-compare').innerHTML=picked.length?(total>=dues&&total>0?'<b>Your membership pays for itself.</b> You\'d save about '+money(total)+' a year on a '+money(dues)+' membership.':total>0?'Membership is '+money(dues)+' a year. These picks save you about '+money(total)+'.':'Membership is '+money(dues)+' a year and unlocks every offer in your cart.'):'';
-    $('cart-cta').textContent=picked.length?'Join TWA to unlock '+picked.length+' offer'+(picked.length===1?'':'s')+' ›':'Join TWA to unlock ›';
+    const buy=picked.reduce((t,x)=>{const n=Number(String(x.offering.price||'').replace(/[$,]/g,''))||0;return t+(n>0&&(x.offering.pricePeriod||'once')==='once'?n:0)},0);
+    $('cart-cta').textContent=picked.length?'Join TWA & check out · '+picked.length+' offer'+(picked.length===1?'':'s')+' ›':'Join TWA to unlock ›';
+    $('cart-compare').innerHTML+=picked.length?'<br><small style="color:var(--muted)">Your partner offers are added to your membership checkout'+(buy?' (partner purchases: '+money(buy)+')':'')+', so you pay for everything at once.</small>':'';
   }
   // ---- details pop-up
   const ov=document.createElement('div');ov.className='bx-ov';ov.hidden=true;ov.innerHTML='<div class="bx" role="dialog" aria-modal="true" aria-labelledby="bx-title"><button type="button" class="bx-x" aria-label="Close">×</button><div id="bx-body"></div></div>';document.body.appendChild(ov);

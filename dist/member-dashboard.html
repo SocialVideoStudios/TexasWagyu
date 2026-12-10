@@ -69,7 +69,7 @@
         <div class="ip-grid">
           <div class="field"><label for="ip-name">Company name <i>*</i></label><input class="control" id="ip-name" required placeholder="Company name"></div>
           <div class="field"><label for="ip-category">Category <i>*</i></label><select class="control" id="ip-category" required></select></div>
-          <div class="field"><label for="ip-ein">EIN <i>*</i> <span class="ipf-lock">🔒 Private · TWA staff only</span></label><input class="control" id="ip-ein" required inputmode="numeric" placeholder="12-3456789" maxlength="10"></div>
+          <div class="field"><label for="ip-ein">EIN, if your business has one <span class="ipf-lock">🔒 Private · TWA staff only</span></label><input class="control" id="ip-ein" inputmode="numeric" placeholder="12-3456789" maxlength="10"><small style="display:block;margin-top:4px;color:#6b7680;font-size:12px">Sole proprietor? Leave this blank. Don’t enter your Social Security number here; Stripe asks for it securely when you connect payments.</small></div>
           <div class="field"><label for="ip-website">Website</label><input class="control" id="ip-website" type="url" placeholder="https://yourcompany.com"></div>
         </div></div>
       <div class="ipf-sec"><div class="ipf-head"><b>Contact</b><span>Who TWA and members reach about your offerings.</span></div>
@@ -91,8 +91,28 @@
       <div class="ip-charge" id="ip-charge" hidden></div>
       <div id="ip-editor" hidden></div>
       <div class="ip-offers" id="ip-offers"></div></div>
+    <div class="ip-block"><div class="ip-block-head"><div><h3>Orders &amp; claims</h3><p>Members who bought or claimed your offers when they paid TWA. Paid offers are sent to your connected Stripe account automatically.</p></div></div><div id="ip-orders"><p class="ip-note">Loading…</p></div></div>
   </div>
 </section>
+<style>.ipo{width:100%;border-collapse:collapse;font-size:13.5px}.ipo th{text-align:left;color:#6b7680;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid #e6e1d6}.ipo td{padding:10px;border-bottom:1px solid #f0ece3;vertical-align:top}.ipo td small{display:block;color:#6b7680}.ipo .ok{color:#1f7a47;font-weight:700}.ipo .no{color:#8a6a1c;font-weight:700}</style>
+<script>
+/* Industry Partner: orders and claims from TWA checkouts, for the company selected above. */
+(function(){
+  const box=document.getElementById('ip-orders');if(!box)return;
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const money=n=>'$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  let last='';
+  function load(){
+    const id=(window.TWA&&TWA.partners&&TWA.partners.myId&&TWA.partners.myId())||'';if(!id)return;if(id===last&&box.dataset.done)return;last=id;
+    fetch('/api/partner/orders?partner='+encodeURIComponent(id),{credentials:'include',cache:'no-store'}).then(r=>r.ok?r.json():{orders:[]}).then(j=>{box.dataset.done='1';
+      const o=j.orders||[];
+      box.innerHTML=o.length?'<div class="table-wrap"><table class="ipo"><thead><tr><th>Date</th><th>Member</th><th>Offer</th><th>Amount</th><th>Your payment</th></tr></thead><tbody>'+o.map(x=>'<tr><td>'+new Date(x.at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</td><td>'+esc(x.name)+'<small><a href="mailto:'+esc(x.email)+'">'+esc(x.email)+'</a></small></td><td>'+esc(x.title)+'</td><td>'+(x.amount?money(x.amount):'Claimed')+'</td><td>'+(x.refunded?'<span class="no">Refunded</span>':x.amount?(x.sent?'<span class="ok">'+money(x.youGet)+' sent</span>':'<span class="no">Pending: connect Stripe under Settings → Payments</span>'):'—')+'</td></tr>').join('')+'</tbody></table></div>'
+        :'<p class="ip-note">No orders yet. When a member adds your offer to their cart on the Member Benefits page and pays for their membership, it shows up here.</p>';
+    }).catch(()=>{box.innerHTML='<p class="ip-note">Orders couldn’t load just now.</p>'});
+  }
+  window.addEventListener('twa-partners-changed',()=>{box.dataset.done='';load()});load();
+})();
+</script>
       <section class="section-card" id="messages"><div class="section-head"><div><div class="eyebrow">Messages</div><h2>Messages</h2><p>Talk with the TWA Office or message another TWA member directly.</p></div></div><div id="mem-dm"></div></section><section class="section-card" id="settings"><div class="section-head"><div><h2>Settings</h2><p>Connect the services you use with TWA.</p></div></div>
 <div class="ms-grid"><button type="button" class="ms-tile" id="ms-stripe-tile"><span class="ms-logo" aria-hidden="true">stripe</span><span class="ms-body"><span class="ms-head"><b>Payments</b><span class="ms-badge" id="ms-badge">Checking…</span></span><span class="ms-desc" id="ms-desc">Industry Partners can connect their own Stripe account to get paid directly.</span><span class="ms-go" id="ms-go">Connect with Stripe →</span></span></button></div></section>
 <section class="section-card" id="purchases"><div class="section-head"><div><h2>Purchase history</h2><p>A simple record of TWA purchases, dues, and receipts.</p></div></div><div class="table-wrap"><table class="table"><thead><tr><th>Date</th><th>Purchase</th><th>Order</th><th>Amount</th><th>Status</th><th>Receipt</th></tr></thead><tbody></tbody></table></div><div class="empty-state" id="purchases-empty"><strong>No purchases yet</strong><p>Your membership dues, event tickets and other TWA purchases will appear here with receipts.</p></div></section>
@@ -313,7 +333,7 @@
   $('ip-ein').addEventListener('input',e=>{let d=e.target.value.replace(/\D/g,'').slice(0,9);e.target.value=d.length>2?d.slice(0,2)+'-'+d.slice(2):d});
   $('ip-company').addEventListener('submit',e=>{e.preventDefault();const p=mine(),msg=$('ip-company-msg');msg.style.color='';const v=id=>$(id).value.trim();
     if(!v('ip-name')){msg.textContent='Enter your company name.';return}
-    if(!/^\d{2}-\d{7}$/.test(v('ip-ein'))){msg.textContent='Enter a 9-digit EIN, like 12-3456789.';return}
+    if(v('ip-ein')&&!/^\d{2}-\d{7}$/.test(v('ip-ein'))){msg.textContent='Enter a 9-digit EIN, like 12-3456789, or leave it blank if you don’t have one.';return}
     if(!v('ip-category')){msg.textContent='Choose a category.';return}
     if(!/^\S+@\S+\.\S+$/.test(v('ip-email'))){msg.textContent='Enter a valid contact email.';return}
     if((p.logo||'')!==logoData)p.logoStatus=logoData?'pending':'';Object.assign(p,{company:v('ip-name'),ein:v('ip-ein'),website:v('ip-website'),category:v('ip-category'),contactName:v('ip-contact'),email:v('ip-email'),phone:v('ip-phone'),description:v('ip-about'),logo:logoData});
@@ -438,10 +458,11 @@
     var h=(st&&st.companies&&st.companies.length>1)?'<label style="display:block;font-size:12px;font-weight:600;color:#3b4650;margin:0 0 12px">Stripe account for<select id="ms-co" style="display:block;width:100%;margin-top:5px;border:1px solid #d6d0c4;border-radius:10px;padding:9px 10px;font:inherit">'+st.companies.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===st.partnerId?' selected':'')+'>'+esc(c.company)+'</option>'}).join('')+'</select></label>':'';
     if(!st.partner){h+='<div class="ms-box">Payments are for <b>Industry Partners</b>. Once you’re a partner, you can connect your own Stripe account here.</div><div class="ms-acts"><a class="button" href="#industry-partner" id="ms-ip">Become an Industry Partner</a></div>'}
     else if(!st.available){h+='<div class="ms-box">TWA hasn’t switched on payments yet. Check back soon, or contact the TWA office at (817) 200-8555.</div>'}
-    else if(st.connected){h+='<div class="ms-box"><b>Connected</b>'+(st.name?' · '+esc(st.name):'')+(st.mode==='test'?' · <b>test mode</b> (no real money)':'')+'<ul class="ms-checks"><li class="'+(st.chargesEnabled?'':'no')+'">'+(st.chargesEnabled?'Can accept payments':'Can’t accept payments yet')+'</li><li class="'+(st.payoutsEnabled?'':'no')+'">'+(st.payoutsEnabled?'Payouts to your bank are on':'Payouts aren’t on yet')+'</li></ul><small style="color:#7b868a">Stripe account '+esc(st.account)+'</small></div>'+
-      '<div class="ms-acts"><a class="button navy" href="https://dashboard.stripe.com/'+(st.mode==='test'?'test/':'')+'dashboard" target="_blank" rel="noopener">Open my Stripe dashboard ↗</a>'+(st.due?'<button type="button" class="button" id="ms-go-btn">Update details on Stripe</button>':'')+'<button type="button" class="button secondary" id="ms-off">Disconnect from TWA</button></div>'}
+    else if(st.legacy){h+='<div class="ms-box"><b>Please connect again.</b> TWA changed how partner payments work so members can pay for their membership and your offers together, in one checkout. Your current Stripe account can’t receive those payments, so Stripe needs to set up a TWA payout account for you. It takes a few minutes, and your existing Stripe account stays yours.</div><div class="ms-acts"><button type="button" class="button" id="ms-go-btn">Connect again with Stripe</button></div>'}
+    else if(st.connected){h+='<div class="ms-box"><b>Connected</b>'+(st.name?' · '+esc(st.name):'')+(st.mode==='test'?' · <b>test mode</b> (no real money)':'')+'<ul class="ms-checks"><li class="'+(st.chargesEnabled?'':'no')+'">'+(st.chargesEnabled?'Can receive payments from TWA':'Can’t receive payments yet')+'</li><li class="'+(st.payoutsEnabled?'':'no')+'">'+(st.payoutsEnabled?'Payouts to your bank are on':'Payouts aren’t on yet')+'</li></ul><small style="color:#7b868a">Stripe account '+esc(st.account)+'</small></div>'+
+      '<div class="ms-acts"><a class="button navy" href="https://connect.stripe.com/express_login" target="_blank" rel="noopener">Open my Stripe payouts ↗</a>'+(st.due?'<button type="button" class="button" id="ms-go-btn">Update details on Stripe</button>':'')+'<button type="button" class="button secondary" id="ms-off">Disconnect from TWA</button></div>'}
     else if(st.account){h+='<div class="ms-box">You started connecting Stripe but haven’t finished. Stripe still needs a few details'+(st.due?' ('+st.due+' item'+(st.due===1?'':'s')+')':'')+' before you can get paid.</div><div class="ms-acts"><button type="button" class="button" id="ms-go-btn">Finish setup on Stripe</button><button type="button" class="button secondary" id="ms-off">Start over</button></div>'}
-    else{h+='<div class="ms-box"><b>What happens next:</b> you’ll go to Stripe to create or sign in to your account, add your business and bank details, then come right back here.'+(st.mode==='test'?'<br><b>Test mode:</b> TWA’s payments are in test mode, so this connects a test account.':'')+'</div><div class="ms-acts"><button type="button" class="button" id="ms-go-btn">Connect with Stripe</button></div>'}
+    else{h+='<div class="ms-box"><b>What happens next:</b> you’ll go to Stripe to set up your TWA payout account with your business and bank details, then come right back here. When members buy your offers through TWA, your share is sent to it automatically.'+(st.mode==='test'?'<br><b>Test mode:</b> TWA’s payments are in test mode, so this connects a test account.':'')+'</div><div class="ms-acts"><button type="button" class="button" id="ms-go-btn">Connect with Stripe</button></div>'}
     if(st.modeMismatch)h='<div class="ms-box">TWA switched its payments from '+esc(st.modeMismatch)+' to '+esc(st.mode)+' mode, so please connect again.</div>'+h;
     $('ms-body').innerHTML=h;$('ms-err').textContent='';var co=$('ms-co');if(co)co.onchange=function(){try{localStorage.setItem('twa-ip-sel',co.value)}catch(e){}if(history.replaceState&&new URLSearchParams(location.search).get('partner')){var u=new URL(location.href);u.searchParams.set('partner',co.value);history.replaceState(null,'',u)}load().then(body)};
     var go=$('ms-go-btn');if(go)go.addEventListener('click',function(){go.disabled=true;go.textContent='Opening Stripe…';fetch(url(),{method:'POST',credentials:'include'}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok||!j.url)throw new Error(j.error||'Stripe couldn’t open. Please try again.');location.href=j.url})}).catch(function(e){$('ms-err').textContent=e.message;go.disabled=false;go.textContent='Try again'})});

@@ -12,5 +12,5 @@ export const GET = handler(async (req) => {
   let p = (await q('SELECT * FROM payments WHERE stripe_session = $1', [sid]))[0];
   if (!p) return fail('Payment not found', 404);
   if (p.status === 'pending') { const cfg = await stripeConfig(); if (cfg) { try { p = (await confirmSession(cfg, sid)) || p; } catch (e) {} } }
-  return json({ status: p.status, kind: p.kind, description: p.description, amount: p.amount_cents / 100, name: p.name, email: p.email, ref: p.ref, meta: { plan: p.meta && p.meta.plan, event: p.meta && p.meta.event, conxSeparate: p.meta && p.meta.conxSeparate, payout: p.meta && p.meta.payout } });
+  return json({ status: p.status, kind: p.kind, description: p.description, amount: p.amount_cents / 100, name: p.name, email: p.email, ref: p.ref, meta: { plan: p.meta && p.meta.plan, event: p.meta && p.meta.event, conxSeparate: p.meta && p.meta.conxSeparate, payout: p.meta && p.meta.payout, offers: (p.meta && p.meta.offers) || [] } });
 });

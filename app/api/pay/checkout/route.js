@@ -29,7 +29,7 @@ export const POST = handler(async (req) => {
   if (blocked('pay:' + ip, 'pay:' + ip)) return fail('Too many tries. Please wait a few minutes.', 429);
   failed('pay:' + ip, 'pay:' + ip);
 
-  let item, name = '', email = '', ref = '', meta = {}, back = '/', extra = null, payout = null, appFee = null;
+  let item, name = '', email = '', ref = '', meta = {}, back = '/', extra = null, payout = null, appFee = null, offerLines = [], offerItems = [];
   if (b.kind === 'membership') {
     const plan = (await membershipPlans())[b.plan];
     if (!plan || (!plan.visible && b.mode !== 'renew')) return fail('Please choose a membership.');
@@ -47,6 +47,31 @@ export const POST = handler(async (req) => {
         meta.conxRef = r.ref;
       }
     }
+    // Industry Partner offers from the Member Benefits cart, bought or claimed in the same payment. Priced one-time
+    // offers are charged here and the money is sent to that partner after payment (lib/payouts.js sendItemTransfers);
+    // offers without a one-time price are claimed at $0 so the partner sees who took them up.
+    if (Array.isArray(b.offers) && b.offers.length) {
+      const ids = [...new Set(b.offers.map((x) => clip(x, 80)))].slice(0, 20);
+      const { loadPartnerPrices, PARTNER_PRICES } = await import('../../../../lib/partner-billing.js');
+      await loadPartnerPrices();
+      const pct = Math.min(100, Math.max(0, Number(PARTNER_PRICES.productPct) || 0));
+      const rows = await q(`SELECT o.*, p.company, p.paid_until, p.stripe_account, p.stripe_mode, p.stripe_state FROM offerings o JOIN partners p ON p.id = o.partner_id
+                            WHERE o.id = ANY($1) AND o.status = 'approved'`, [ids]);
+      const today = new Date().toISOString().slice(0, 10);
+      for (const r of rows) {
+        if (!r.paid_until || new Date(r.paid_until) < new Date() || (r.expires && r.expires < today)) continue; // no longer offered
+        const price = Number(String(r.price || '').replace(/[$,]/g, '')) || 0, paid = price > 0 && (r.price_period || 'once') === 'once';
+        if (paid && r.stripe_account && r.stripe_mode === cfg.mode && !(r.stripe_state && r.stripe_state.chargesEnabled)) { // saved status may be stale: ask Stripe
+          try { const { refreshAccount } = await import('../../../../lib/payouts.js'); r.stripe_state = await refreshAccount(cfg.secret, r.stripe_account, stripeApi); await q('UPDATE partners SET stripe_state = $2 WHERE id = $1', [r.partner_id, JSON.stringify(r.stripe_state)]); } catch (e) {}
+        }
+        if (paid && !(r.stripe_account && r.stripe_state && r.stripe_state.chargesEnabled && r.stripe_mode === cfg.mode))
+          return fail((r.company || 'This partner') + ' can\'t take payments through TWA yet. Remove “' + r.title + '” from your cart for now, or buy it from them directly.', 409);
+        const cents = paid ? Math.round(price * 100) : 0;
+        offerItems.push({ offering_id: r.id, partner_id: r.partner_id, partner_name: r.company || '', title: r.title, amount_cents: cents, fee_cents: Math.round(cents * pct / 100) });
+        if (paid) offerLines.push({ name: (r.company ? r.company + ' · ' : '') + r.title, description: 'TWA Industry Partner offer', amount: price });
+      }
+      if (offerItems.length) meta.offers = offerItems.map((x) => x.offering_id);
+    }
   } else if (b.kind === 'event') {
     const r = (await q(`SELECT r.*, e.title, e.payee, e.fee_type, e.fee_value FROM event_registrations r JOIN events e ON e.key = r.event_key WHERE r.ref = $1`, [clip(b.ref, 40)]))[0];
     if (!r) return fail('That sign-up wasn\'t found.', 404);
@@ -56,7 +81,7 @@ export const POST = handler(async (req) => {
     item = { name: r.title + ' · ' + (r.items || []).map((i) => i.name).join(', ').slice(0, 200), description: 'Sign-up ' + r.ref, amount: r.total_cents / 100 };
     back = '/events.html';
     try { payout = await payoutFor(r, cfg.mode); } catch (e) { return fail(e.message, e.status || 503); }
-    if (payout) { appFee = feeCents(r, r.total_cents); meta.payout = payout.label; }
+    if (payout) { appFee = feeCents(r, r.total_cents); meta.payout = payout.label; meta.charge = 'destination'; }
   } else if (b.kind === 'partner') {
     const m = await currentMember();
     if (!m) return fail('Please sign in first.', 401);
@@ -79,19 +104,23 @@ export const POST = handler(async (req) => {
   } else return fail('Unknown payment.');
 
   const pay = (await q(`INSERT INTO payments (kind, ref, description, name, email, amount_cents, mode, meta, account, app_fee_cents) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
-    [b.kind, ref, item.name + (extra ? ' + ' + extra.name : ''), name, email, Math.round((item.amount + (extra ? extra.amount : 0)) * 100), cfg.mode, JSON.stringify(meta), payout ? payout.account : null, payout ? appFee : null]))[0];
+    [b.kind, ref, item.name + (extra ? ' + ' + extra.name : '') + (offerItems.length ? ' + ' + offerItems.length + ' partner offer' + (offerItems.length === 1 ? '' : 's') : ''), name, email,
+     Math.round((item.amount + (extra ? extra.amount : 0) + offerLines.reduce((t, l) => t + l.amount, 0)) * 100), cfg.mode, JSON.stringify(meta), payout ? payout.account : null, payout ? appFee : null]))[0];
+  for (const it of offerItems) await q(`INSERT INTO payment_items (payment_id, offering_id, partner_id, partner_name, title, amount_cents, fee_cents) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+    [pay.id, it.offering_id, it.partner_id, it.partner_name, it.title, it.amount_cents, it.fee_cents]);
   const params = {
     mode: 'payment', client_reference_id: String(pay.id), customer_email: email || undefined,
     success_url: site + '/payment-complete.html?session_id={CHECKOUT_SESSION_ID}',
     cancel_url: site + back + (back.includes('?') ? '&' : '?') + 'payment=cancelled',
-    line_items: Object.assign({}, [item].concat(extra ? [extra] : []).map((it) => ({ quantity: 1, price_data: { currency: 'usd', unit_amount: Math.round(it.amount * 100), product_data: { name: it.name.slice(0, 250), description: it.description ? it.description.slice(0, 250) : undefined } } }))),
+    line_items: Object.assign({}, [item].concat(extra ? [extra] : [], offerLines).map((it) => ({ quantity: 1, price_data: { currency: 'usd', unit_amount: Math.round(it.amount * 100), product_data: { name: it.name.slice(0, 250), description: it.description ? it.description.slice(0, 250) : undefined } } }))),
     metadata: { payment_id: String(pay.id), kind: b.kind, ref },
     payment_intent_data: { metadata: { payment_id: String(pay.id), kind: b.kind, ref }, description: (payout ? payout.label + ' · via Texas Wagyu Association · ' : 'Texas Wagyu Association · ') + item.name.slice(0, 160) },
   };
-  // Paid to a partner's own Stripe account; TWA's share comes back as an application fee.
-  if (payout && appFee > 0) params.payment_intent_data.application_fee_amount = appFee;
+  // Event paid out to a partner: TWA takes the payment and Stripe forwards it to the partner's account in the same
+  // charge (a destination charge), keeping TWA's share as the application fee.
+  if (payout) { params.payment_intent_data.transfer_data = { destination: payout.account }; if (appFee > 0) params.payment_intent_data.application_fee_amount = appFee; }
   let s;
-  try { s = await stripeApi(cfg.secret, 'POST', 'checkout/sessions', params, payout ? payout.account : undefined); }
+  try { s = await stripeApi(cfg.secret, 'POST', 'checkout/sessions', params); }
   catch (e) { await q(`UPDATE payments SET status = 'failed', updated_at = now() WHERE id = $1`, [pay.id]); return fail('Stripe couldn\'t start the payment: ' + e.message, 502); }
   await q('UPDATE payments SET stripe_session = $2, updated_at = now() WHERE id = $1', [pay.id, s.id]);
   return json({ url: s.url, partnerId: meta && meta.partnerId ? meta.partnerId : undefined });

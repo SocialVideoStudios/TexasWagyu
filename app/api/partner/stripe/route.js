@@ -4,6 +4,7 @@ import { currentMember, json, fail, sameOrigin } from '../../../../lib/auth.js';
 import { handler } from '../../../../lib/handler.js';
 import { stripeConfig, stripeApi } from '../../../../lib/stripe.js';
 import { memberPartner } from '../../../../lib/partner-billing.js';
+import { accountParams, accountState } from '../../../../lib/payouts.js';
 export const dynamic = 'force-dynamic';
 
 // Industry Partners connect their own Stripe account through Stripe Connect (Stripe-hosted onboarding).
@@ -17,11 +18,7 @@ async function mine(req) {
   const companies = (await q('SELECT id, company FROM partners WHERE member_id = $1 ORDER BY (paid_until IS NULL), created_at, id', [m.id])).map((r) => ({ id: r.id, company: r.company || 'Company name not entered' }));
   return { m, p, companies };
 }
-function state(a) {
-  return { chargesEnabled: !!a.charges_enabled, payoutsEnabled: !!a.payouts_enabled, detailsSubmitted: !!a.details_submitted,
-    name: (a.business_profile && a.business_profile.name) || (a.settings && a.settings.dashboard && a.settings.dashboard.display_name) || a.email || '',
-    due: ((a.requirements && a.requirements.currently_due) || []).length, country: a.country || '', type: a.type || '' };
-}
+const state = accountState;
 async function status(cfg, p) {
   const base = { available: !!cfg, partner: !!p, mode: cfg ? cfg.mode : null, connected: false, account: null };
   if (!cfg || !p || !p.stripe_account) return base;
@@ -30,7 +27,7 @@ async function status(cfg, p) {
     const a = await stripeApi(cfg.secret, 'GET', 'accounts/' + encodeURIComponent(p.stripe_account));
     const st = state(a);
     await q('UPDATE partners SET stripe_state = $2, stripe_connected_at = CASE WHEN $3 THEN coalesce(stripe_connected_at, now()) ELSE stripe_connected_at END WHERE id = $1', [p.id, JSON.stringify(st), st.chargesEnabled]);
-    return Object.assign(base, { connected: st.chargesEnabled && st.detailsSubmitted, account: p.stripe_account }, st);
+    return Object.assign(base, { connected: st.chargesEnabled, account: p.stripe_account }, st);
   } catch (e) {
     if (e.status === 404 || /No such account/i.test(e.message)) { await q('UPDATE partners SET stripe_account = NULL, stripe_mode = NULL, stripe_state = \'{}\' WHERE id = $1', [p.id]); return base; }
     return Object.assign(base, { account: p.stripe_account, error: 'Stripe couldn\'t be reached just now.' }, p.stripe_state || {});
@@ -53,12 +50,11 @@ export const POST = handler(async (req) => {
   if (!cfg) return fail('Payments aren\'t switched on yet. TWA is still setting them up.', 503);
   const h = await headers();
   const site = (h.get('x-forwarded-proto') || 'https').split(',')[0] + '://' + (h.get('x-forwarded-host') || h.get('host'));
-  let acct = p.stripe_mode === cfg.mode ? p.stripe_account : null;
+  let acct = p.stripe_mode === cfg.mode && !(p.stripe_state && p.stripe_state.legacy) ? p.stripe_account : null; // old Standard accounts: start a new one
   try {
     if (!acct) {
-      const a = await stripeApi(cfg.secret, 'POST', 'accounts', { type: 'standard', email: p.email || m.email || undefined,
-        business_profile: { name: p.company || m.company || undefined, url: /^https?:\/\//.test(p.website || '') ? p.website : undefined },
-        metadata: { twa_partner_id: String(p.id), twa_member_id: String(m.id) } });
+      const a = await stripeApi(cfg.secret, 'POST', 'accounts', accountParams({ country: p.country || 'US', email: p.email || m.email, name: p.company || m.company,
+        url: /^https?:\/\//.test(p.website || '') ? p.website : undefined, metadata: { twa_partner_id: String(p.id), twa_member_id: String(m.id) } }));
       acct = a.id;
       await q('UPDATE partners SET stripe_account = $2, stripe_mode = $3, stripe_state = $4 WHERE id = $1', [p.id, acct, cfg.mode, JSON.stringify(state(a))]);
     }

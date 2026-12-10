@@ -16,12 +16,12 @@ async function partnerList(usedIds) {
   const out = [];
   for (const r of rows) {
     let st = r.stripe_state || {};
-    if (cfg && r.stripe_account && (r.association || usedIds.includes(r.id))) {
+    if (cfg && r.stripe_account && r.stripe_mode === cfg.mode) {
       try { st = await refreshAccount(cfg.secret, r.stripe_account, stripeApi); await q(`UPDATE partners SET stripe_state = $2, stripe_connected_at = CASE WHEN $3 THEN coalesce(stripe_connected_at, now()) ELSE stripe_connected_at END WHERE id = $1`, [r.id, JSON.stringify(st), st.chargesEnabled]); } catch (e) {}
     }
     const wrongMode = !!(cfg && r.stripe_mode && r.stripe_mode !== cfg.mode);
     out.push({ id: r.id, company: r.company || 'Industry Partner', association: !!r.association, email: r.email || '', contact: r.contact_name || '', country: r.country || 'US',
-      member: r.member_name || '', paidUntil: r.paid_until, started: !!r.stripe_account, connected: !!(r.stripe_account && st.chargesEnabled && !wrongMode), wrongMode, mode: r.stripe_mode,
+      member: r.member_name || '', paidUntil: r.paid_until, started: !!r.stripe_account, connected: !!(r.stripe_account && st.chargesEnabled && !wrongMode), wrongMode, legacy: !!st.legacy, mode: r.stripe_mode,
       stripeName: st.name || '', link: r.connect_token ? base + '/api/partner/connect?t=' + r.connect_token : '' });
   }
   return out;

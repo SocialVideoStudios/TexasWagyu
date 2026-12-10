@@ -103,6 +103,7 @@
     '.co-brand{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.15)}.co-brand img{width:40px;height:40px;object-fit:contain;padding:3px;border-radius:9px;background:#fff}.co-brand b{display:block;font:400 18px/1.1 "DM Serif Display",Georgia,serif}.co-brand small{color:#e0c27f;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}' +
     '.co-lab{margin:16px 0 8px;color:rgba(255,255,255,.6);font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}' +
     '.co-line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.16);font-size:14px}.co-line b{display:block;font-size:15px}.co-line small{display:block;margin-top:2px;color:rgba(255,255,255,.65);font-size:12px;line-height:1.35}.co-line strong{white-space:nowrap;font-size:15px}.co-line .free{color:#8fe0b5}' +
+    '.co-offer{position:relative;padding-right:26px}.co-rm{position:absolute;right:-4px;top:8px;width:24px;height:24px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:15px;line-height:1;cursor:pointer}.co-rm:hover,.co-rm:focus-visible{background:rgba(255,255,255,.25)}' +
     '.co-hy b{display:flex;align-items:center;gap:6px}.co-hy b img{width:12px;height:auto;filter:brightness(0) invert(1)}' +
     '.co-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:auto;padding-top:16px}.co-total span{color:rgba(255,255,255,.75);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.co-total b{font:400 38px/1 "DM Serif Display",Georgia,serif}' +
     '.co-renew{margin:6px 0 0;color:rgba(255,255,255,.6);font-size:12px;text-align:right}' +
@@ -157,8 +158,32 @@
       if (f) f.focus({ preventScroll: true });
     }, 380);
   }
+  /* Industry Partner offers the visitor added to their cart on the Member Benefits page are bought (or claimed, if
+     they have no one-time price) in this same checkout; the server re-checks every price. */
+  var CART_KEY = 'twa-benefit-cart', OFFERS = null;
+  function cartIds() { try { return JSON.parse(localStorage.getItem(CART_KEY) || '[]') || []; } catch (e) { return []; } }
+  function setCart(ids) { try { localStorage.setItem(CART_KEY, JSON.stringify(ids)); } catch (e) {} }
+  function offersCfg() {
+    if (!cartIds().length) { OFFERS = OFFERS || {}; return Promise.resolve(); }
+    return fetch('/api/benefits', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : { partners: [] }; }).then(function (j) {
+      var map = {}, now = new Date(), today = now.toISOString().slice(0, 10);
+      (j.partners || []).forEach(function (p) {
+        if (!p.paidUntil || new Date(p.paidUntil) < now) return;
+        (p.offerings || []).forEach(function (o) { if (o.status === 'approved' && !(o.expires && o.expires < today)) map[o.id] = { o: o, p: p }; });
+      });
+      OFFERS = map;
+    }).catch(function () { OFFERS = {}; });
+  }
+  function cartLines() {
+    return cartIds().map(function (id) { return OFFERS && OFFERS[id]; }).filter(Boolean).map(function (x) {
+      var price = Number(String(x.o.price || '').replace(/[$,]/g, '')) || 0, paid = price > 0 && (x.o.pricePeriod || 'once') === 'once';
+      return { id: x.o.id, name: (x.p.company ? x.p.company + ' · ' : '') + x.o.title, company: x.p.company || 'the partner', price: paid ? price : 0, paid: paid };
+    });
+  }
   function toCheckout(activate) {
     if (!PAY) { payCfg().then(function () { toCheckout(activate); }); return; }
+    if (!OFFERS) { offersCfg().then(function () { toCheckout(activate); }); return; }
+    lastActivate = activate;
     hyOn = activate;
     var web = !!(ov.querySelector('#hy-web') || {}).checked;
     try { localStorage.setItem('twa-hy-web-interest', web ? '1' : '0'); } catch (e) {}
@@ -166,21 +191,24 @@
     var start = new Date(); start.setMonth(start.getMonth() + 3);
     var startTxt = start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     var verb = mode === 'renew' ? 'Renewing' : mode === 'return' ? 'Rejoining' : 'Joining';
+    var due = plan.price + (cxOn ? cxTotal : 0) + cartLines().reduce(function (t, l) { return t + l.price; }, 0);
     ov.querySelector('#co-sum').innerHTML =
       '<div class="co-brand"><img src="assets/twa-texas-logo.png" alt=""><div><b>Texas Wagyu Association</b><small>Secure checkout</small></div></div>' +
       '<div class="co-lab">' + verb + ' the TWA</div>' +
       '<div class="co-line"><div><b>' + esc(plan.name) + ' membership</b><small>' + (plan.key === 'lifetime' ? 'One-time payment · member for life' : 'Billed yearly') + '</small></div><strong>' + money2(plan.price) + '</strong></div>' +
       (activate ? '<div class="co-line co-hy"><div><b><img src="assets/herdyard-pin.png" alt="">Herd Yard membership</b><small>3 months free, then $79/mo starting ' + esc(startTxt) + '. 100% first-year money-back guarantee. Cancel anytime.</small></div><strong class="free">$0.00</strong></div>' : '') +
       (cxOn ? cxItems.map(function (n) { var x = [].concat(cxEvent && cxEvent.options ? [].concat(cxEvent.options.admissions || [], cxEvent.options.addons || [], cxEvent.options.sponsors || []) : []).filter(function (y) { return y.name === n; })[0] || { price: 0 }; return '<div class="co-line"><div><b>WagyuConX 2027 · ' + esc(n) + '</b><small>' + (x.price ? 'Fort Worth, Texas · conference partnership' : 'Pricing and dates to be announced. We\'ll email you when registration opens.') + '</small></div><strong' + (x.price ? '' : ' class="free"') + '>' + money2(x.price || 0) + '</strong></div>'; }).join('') : '') +
+      (function () { var ls = cartLines(); if (!ls.length) return ''; return '<div class="co-lab">Industry Partner offers</div>' + ls.map(function (l) {
+        return '<div class="co-line co-offer"><div><b>' + esc(l.name) + '</b><small>' + (l.paid ? 'Member price · TWA sends this payment to ' + esc(l.company) : 'Claimed with your membership · ' + esc(l.company) + ' will see you took this offer') + '</small></div><strong' + (l.paid ? '' : ' class="free"') + '>' + money2(l.price) + '</strong><button type="button" class="co-rm" data-co-rm="' + esc(l.id) + '" aria-label="Remove ' + esc(l.name) + '">×</button></div>'; }).join(''); })() +
       (web ? '<div class="co-line"><div><b>Herd Yard Sites</b><small>Interested in member pricing. Herd Yard will follow up after registration.</small></div><strong>No charge</strong></div>' : '') +
-      '<div class="co-total"><span>Due today</span><b>' + money2(plan.price + (cxOn ? cxTotal : 0)) + '</b></div>' +
+      '<div class="co-total"><span>Due today</span><b>' + money2(due) + '</b></div>' +
       '<p class="co-renew">' + (plan.key === 'lifetime' ? 'No renewals.' : 'TWA membership renews yearly.') + (activate ? ' Herd Yard billed separately after your free months.' : '') + '</p>';
-    ov.querySelector('#co-btn').textContent = 'Pay ' + money2(plan.price + (cxOn ? cxTotal : 0));
+    ov.querySelector('#co-btn').textContent = 'Pay ' + money2(due);
     ov.querySelector('#co-form').hidden = false; ov.querySelector('#co-sum').hidden = false; ov.querySelector('.co-back').hidden = false; ov.querySelector('#co-done').hidden = true; ov.querySelector('#co-err').textContent = '';
     var live = !!(PAY && PAY.enabled);
     [ov.querySelector('#co-num'), ov.querySelector('#co-zip')].forEach(function (x) { var box = x && (x.id === 'co-num' ? x.closest('.co-f') : x.closest('.co-two')); if (box) box.hidden = live; });
     var note = ov.querySelector('.co-note'); if (note) note.innerHTML = live ? (PAY.mode === 'test' ? '<b>Test mode:</b> on the next page use Stripe\'s test card 4242 4242 4242 4242. No real money moves.' : 'You\'ll enter your card on Stripe\'s secure checkout page.') : '<b>Preview:</b> payments aren\'t connected yet, so no card is charged. A test card is filled in; please don\'t enter real card details.';
-    if (live) ov.querySelector('#co-btn').textContent = 'Continue to secure payment · ' + money2(plan.price + (cxOn ? cxTotal : 0));
+    if (live) ov.querySelector('#co-btn').textContent = 'Continue to secure payment · ' + money2(due);
     if (TEST_PREFILL && !live) {
       // Testing only: Stripe's standard test card. Turn off with TEST_PREFILL = false before going live.
       var v = { 'co-num': '4242 4242 4242 4242', 'co-exp': '12 / 30', 'co-cvc': '123', 'co-zip': '75001' };
@@ -197,8 +225,14 @@
     return fetch('/api/member/join', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: $('co-name').value.trim(), email: $('co-email').value.trim(), plan: chosen, mode: mode || 'join', herdyard: !!hyOn }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Your account couldn\'t be created. Please try again.'); if (j.setup && window.sessionStorage) { try { sessionStorage.setItem('twa-setpw', JSON.stringify({ t: j.setup, email: $('co-email').value.trim() })); } catch (e) {} } if (cxOn) return conxSignup($).then(function () { return j; }); return j; }); });
   }
+  var lastActivate = false;
   function wireCheckout() {
     var $ = function (id) { return ov.querySelector('#' + id); };
+    $('co-sum').addEventListener('click', function (e) { // remove a partner offer from the order (and the cart)
+      var b = e.target.closest && e.target.closest('[data-co-rm]'); if (!b) return;
+      var id = b.getAttribute('data-co-rm'); setCart(cartIds().filter(function (x) { return x !== id; }));
+      var keepName = $('co-name').value, keepEmail = $('co-email').value; toCheckout(lastActivate); $('co-name').value = keepName; $('co-email').value = keepEmail;
+    });
     $('co-num').addEventListener('input', function () { var v = this.value.replace(/\D/g, '').slice(0, 16); this.value = v.replace(/(\d{4})(?=\d)/g, '$1 '); });
     $('co-exp').addEventListener('input', function () { var v = this.value.replace(/\D/g, '').slice(0, 4); this.value = v.length > 2 ? v.slice(0, 2) + ' / ' + v.slice(2) : v; });
     $('co-cvc').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 4); });
@@ -210,7 +244,7 @@
         chk('co-email', /^\S+@\S+\.\S+$/.test($('co-email').value.trim()));
         if (bad.length) { $('co-err').textContent = 'Please enter your name and email.'; $(bad[0]).focus(); return; }
         var btn = $('co-btn'), was = btn.textContent; btn.disabled = true; btn.textContent = 'Creating your account…'; $('co-err').textContent = '';
-        createAccount($).then(function () { btn.textContent = 'Opening secure checkout…'; return fetch('/api/pay/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'membership', plan: chosen, name: $('co-name').value.trim(), email: $('co-email').value.trim(), mode: mode || 'join', herdyard: !!hyOn, herdyardSites: !!(ov.querySelector('#hy-web') || {}).checked, conxRef: cxOn && cxTotal > 0 ? cxRef : '' }) })
+        createAccount($).then(function () { btn.textContent = 'Opening secure checkout…'; return fetch('/api/pay/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'membership', plan: chosen, name: $('co-name').value.trim(), email: $('co-email').value.trim(), mode: mode || 'join', herdyard: !!hyOn, herdyardSites: !!(ov.querySelector('#hy-web') || {}).checked, conxRef: cxOn && cxTotal > 0 ? cxRef : '', offers: cartLines().map(function (l) { return l.id; }) }) })
           .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.url) throw new Error(j.error || 'The payment page couldn\'t open. Please try again.'); location.href = j.url; }); }); })
           .catch(function (err) { $('co-err').textContent = err.message; btn.disabled = false; btn.textContent = was; });
         return;
@@ -362,6 +396,7 @@
     });
   }
   function open(m) {
+    OFFERS = null; // re-read the Member Benefits cart each time the pop-up opens
     if (!ov) build();
     payCfg();
     mode = /^(join|return|renew)$/.test(m || '') ? m : '';
