@@ -86,7 +86,7 @@ table.at{width:100%;border-collapse:collapse;margin-top:14px;background:#fff;bor
   md.addEventListener('click',function(e){if(e.target===md)close()});document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
 
   api('/api/admin/reg').then(function(j){
-    if(j._s===401){app.innerHTML='<div class="rg-card gate rg-center"><h2>Staff sign-in needed</h2><p class="rg-muted">Sign in to the TWA admin dashboard, then come back to this page.</p><a class="rg-btn" href="/admin-login.html">Sign in</a></div>';return}
+    if(j._s===401){app.innerHTML='<div class="rg-card gate rg-center"><h2>Staff sign-in needed</h2><p class="rg-muted">Sign in to the TWA admin dashboard, then come back to this page.</p><a class="rg-btn" href="/admin-login.html?next='+encodeURIComponent(location.pathname.slice(1)+location.search)+'">Sign in</a></div>';return}
     EVENTS=j.events||[];
     var p=new URLSearchParams(location.search);KEY=p.get('event')||'';
     try{KEY=KEY||localStorage.getItem('twa-reg-admin-event')||''}catch(e){}

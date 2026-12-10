@@ -42,7 +42,7 @@
   
   <script>
   (function(){const $=id=>document.getElementById(id);
-    const go=()=>{location.href='admin-dashboard.html'};
+    const go=()=>{var n=new URLSearchParams(location.search).get('next')||'';location.href=/^\/?[a-z0-9-]+\.html(\?[\w=&%.-]*)?$/i.test(n)?'/'+n.replace(/^\//,''):'admin-dashboard.html'};
     const post=(url,body)=>fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json().then(d=>({ok:r.ok,d})));
     if(!new URLSearchParams(location.search).get('invite'))fetch('/api/admin/me',{cache:'no-store'}).then(r=>{if(r.ok)go()}).catch(()=>{});
     const inv=new URLSearchParams(location.search).get('invite');

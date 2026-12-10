@@ -53,7 +53,7 @@
     var h=hero();
     if(E.status!=='open'&&!E.staffPreview){
       app.innerHTML=h+'<div class="rg-card rg-center"><h2>'+(E.status==='closed'?'Registration is closed':'Registration opens soon')+'</h2><p class="rg-muted">'+(E.status==='closed'?'Registration for this event has closed.':'Check back soon.')+'</p>'+
-        (E.status==='closed'?'<button class="rg-btn alt" type="button" data-wl>Join the waitlist</button>':'')+'</div>';
+        (E.status==='closed'?'<button class="rg-btn alt" type="button" data-wl>Join the waitlist</button>':'<p class="rg-muted" style="font-size:13px;margin-top:18px">TWA staff: <a href="/admin-login.html?next='+encodeURIComponent(location.pathname.slice(1)+location.search)+'">sign in</a> to preview this page while it’s a draft.</p>')+'</div>';
       bindWl();return;
     }
     var note='';
