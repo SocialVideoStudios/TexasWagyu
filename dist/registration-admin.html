@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<title>Registration console | Texas Wagyu Association</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/twa-reg.css?v=1">
+<style>
+.rg-wrap{max-width:1240px}
+.ad-top{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.ad-top h1{margin:0;font:400 36px/1.1 var(--serif);color:var(--navy)}
+.ad-top select{min-height:44px;padding:8px 12px;border:1px solid #d9d1c1;border-radius:12px;background:#fff;font-weight:700;max-width:340px}
+.tabs{display:flex;gap:4px;margin-top:20px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;background:none;padding:12px 16px;font-weight:800;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}.tabs button.on{color:var(--navy);border-color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}
+.stat{background:#fff;border:1px solid #ebe4d6;border-radius:16px;padding:14px 16px}.stat b{display:block;font-size:26px;color:var(--navy);line-height:1.1}.stat span{font-size:13px;color:var(--muted);font-weight:600}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.tools input,.tools select{min-height:42px;padding:8px 12px;border:1px solid #d9d1c1;border-radius:12px;background:#fff}.tools input[type=search]{flex:1;min-width:220px}
+table.at{width:100%;border-collapse:collapse;margin-top:14px;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #ebe4d6;font-size:14px}
+.at th{text-align:left;padding:10px 12px;background:#f3eee2;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#4c5559;position:sticky;top:0}
+.at td{padding:10px 12px;border-top:1px solid #f0ebe0;vertical-align:top}.at tr.row{cursor:pointer}.at tr.row:hover td{background:#faf7ef}.at tr.x td{opacity:.5}
+.at td b{color:var(--navy)}.at td small{display:block;color:var(--muted)}
+.st{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:#eee;color:#555}
+.st.paid,.st.free,.st.comp,.st.offline,.st.in{background:#e7f4ea;color:#126b3c}.st.pending,.st.preview{background:#fff3d6;color:#8a6200}.st.cancelled,.st.refunded,.st.x{background:#f8e4e8;color:var(--red)}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:.05em}
+.rg-modal>div{max-width:760px}
+.sec{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.sec h4{margin:0 0 10px;color:var(--navy);font-size:15px;text-transform:uppercase;letter-spacing:.06em}
+.hist{font-size:13px;color:var(--muted);max-height:160px;overflow:auto}.hist div{padding:3px 0;border-bottom:1px dotted #e7e1d4}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.trow{display:grid;grid-template-columns:1.6fr .8fr .8fr .8fr .8fr 1fr .7fr .9fr auto;gap:8px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:14px;margin-top:10px;background:#fdfcf9}
+.trow .rg-f label{font-size:11px}.trow .rg-f input,.trow .rg-f select{min-height:40px;padding:6px 9px;font-size:14px}
+.trow .wide{grid-column:1/-2}.qrow,.crow,.yrow{display:grid;gap:8px;align-items:end;padding:10px 12px;border:1px solid var(--line);border-radius:14px;margin-top:8px;background:#fdfcf9}
+.qrow{grid-template-columns:2fr 1fr 2fr auto auto}.crow{grid-template-columns:1.2fr 1fr .8fr .8fr .8fr 1fr 1.4fr auto auto}.yrow{grid-template-columns:2fr 90px auto}
+.qrow .rg-f input,.qrow .rg-f select,.qrow .rg-f textarea,.crow .rg-f input,.crow .rg-f select,.yrow .rg-f input{min-height:40px;padding:6px 9px;font-size:14px}.qrow textarea{min-height:40px!important;height:40px}
+.x-btn{border:0;background:#f8e4e8;color:var(--red);width:36px;height:36px;border-radius:10px;cursor:pointer;font-weight:800}
+.fmodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.fmodes .rg-f select{min-height:40px}
+.sw{display:flex;align-items:center;gap:10px;font-weight:700}.sw input{width:22px;height:22px}
+.scan{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.scan-in{font:800 26px ui-monospace,Menlo,monospace;letter-spacing:.15em;text-transform:uppercase;width:100%;padding:14px;border:2px solid var(--navy);border-radius:14px;text-align:center}
+.res{border-radius:18px;padding:22px;text-align:center;min-height:190px;display:flex;flex-direction:column;justify-content:center;background:#fff;border:1px solid #ebe4d6}
+.res.ok{background:#e7f4ea;border-color:#9fd3ae}.res.warn{background:#fff3d6;border-color:#f0dfae}.res.bad{background:#f8e4e8;border-color:#eab4c0}
+.res .big{font:400 32px/1.1 var(--serif);color:var(--navy)}.res .msg{font-weight:800;font-size:18px;margin-bottom:6px}
+#cam{width:100%;border-radius:14px;background:#000;display:none;margin-top:10px;max-height:300px;object-fit:cover}
+.gate{max-width:460px;margin:60px auto}
+/* Avery 5392 name badge inserts: 4" x 3", 6 per US Letter sheet (2 x 3), 1" top margin, 0.25" side margins */
+#print{display:none}
+@media print{
+  @page{size:letter;margin:0}
+  body{background:#fff}body>*:not(#print){display:none!important}
+  #print{display:block}
+  .sheet{width:8.5in;height:11in;padding:1in .25in 0;display:grid;grid-template-columns:4in 4in;grid-auto-rows:3in;page-break-after:always;break-after:page}
+  .sheet:last-child{page-break-after:auto;break-after:auto}
+  .bd{width:4in;height:3in;display:flex;flex-direction:column;text-align:center;overflow:hidden;font-family:var(--sans);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bd .t{background:#102b60;color:#fff;font-size:10pt;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:.09in}
+  .bd .m{flex:1;display:flex;align-items:center;gap:.12in;padding:.08in .2in;text-align:left}
+  .bd .m .w{flex:1;min-width:0}.bd .n{font:400 26pt/1.02 'DM Serif Display',Georgia,serif;color:#102b60;word-break:break-word}.bd .n.s{font-size:20pt}.bd .n.xs{font-size:16pt}
+  .bd .c{font-size:11pt;margin-top:.04in}.bd .k{font-size:9pt;color:#555}.bd .m svg{width:.8in;height:.8in;flex:none}
+  .bd .y{color:#fff;font-size:12pt;font-weight:800;letter-spacing:.16em;text-transform:uppercase;padding:.07in}
+  .bd.guide{outline:1px dashed #bbb;outline-offset:-1px}
+}
+@media (max-width:900px){.trow,.qrow,.crow{grid-template-columns:1fr 1fr}.trow .wide{grid-column:1/-1}.scan{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<!-- PREVIEW: staff registration console. Not linked from the site yet. -->
+<div class="rg-bar"><a href="/admin-dashboard.html"><img src="/assets/twa-texas-logo.png" alt="">TWA staff · Registration</a><span class="rg-pill">Preview</span></div>
+<main class="rg-wrap" id="app"><p class="rg-muted rg-center">Loading…</p></main>
+<div class="rg-modal" id="md" role="dialog" aria-modal="true"><div id="md-in"></div></div>
+<div id="print"></div>
+<script src="/assets/qrcode.js"></script>
+<script>
+(function(){
+  var app=document.getElementById('app'),md=document.getElementById('md'),mdIn=document.getElementById('md-in');
+  var EVENTS=[],KEY='',CFG=null,CODES=[],DATA=null,TAB='people',filt={q:'',ticket:'',type:'',status:'valid',checked:''};
+  var VALID=['paid','free','comp','offline','preview'];
+  function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function money(n,c){return (c==='aud'?'A$':'$')+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+  function when(d){return d?new Date(d).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''}
+  function api(u,method,b){return fetch(u,{method:method||'GET',credentials:'same-origin',cache:'no-store',headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){j._ok=r.ok;j._s=r.status;return j})})}
+  function typeColor(n){var t=(CFG&&CFG.types||[]).find(function(x){return x.name===n});return t?t.color:'#102b60'}
+  function toast(m){var d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#102b60;color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.25)';document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
+  function open(h){mdIn.innerHTML=h;md.classList.add('on');var f=mdIn.querySelector('input,select,button');if(f)f.focus()}
+  function close(){md.classList.remove('on')}
+  md.addEventListener('click',function(e){if(e.target===md)close()});document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+
+  api('/api/admin/reg').then(function(j){
+    if(j._s===401){app.innerHTML='<div class="rg-card gate rg-center"><h2>Staff sign-in needed</h2><p class="rg-muted">Sign in to the TWA admin dashboard, then come back to this page.</p><a class="rg-btn" href="/admin-login.html">Sign in</a></div>';return}
+    EVENTS=j.events||[];
+    var p=new URLSearchParams(location.search);KEY=p.get('event')||'';
+    try{KEY=KEY||localStorage.getItem('twa-reg-admin-event')||''}catch(e){}
+    if(!EVENTS.some(function(e){return e.key===KEY}))KEY=(EVENTS[0]||{}).key||'';
+    if(p.get('tab'))TAB=p.get('tab');
+    loadEvent();
+  });
+  function loadEvent(){
+    if(!KEY){app.innerHTML='<div class="rg-card rg-center"><h2>No events yet</h2><p class="rg-muted">Add an event in the admin dashboard first.</p></div>';return}
+    try{localStorage.setItem('twa-reg-admin-event',KEY)}catch(e){}
+    Promise.all([api('/api/admin/reg/'+encodeURIComponent(KEY)),api('/api/admin/reg/'+encodeURIComponent(KEY)+'/people')]).then(function(r){CFG=r[0].config;CODES=r[0].codes||[];DATA=r[1];render()});
+  }
+  function reloadPeople(quiet){return api('/api/admin/reg/'+encodeURIComponent(KEY)+'/people').then(function(j){DATA=j;if(!quiet&&TAB!=='setup'&&TAB!=='checkin')renderTab()})}
+  function render(){
+    var ev=EVENTS.find(function(e){return e.key===KEY})||{};
+    app.innerHTML='<div class="ad-top"><div><div class="rg-kick" style="color:var(--red)">Event registration · preview</div><h1>'+esc(ev.title||'')+'</h1><div class="rg-muted">'+esc(ev.when||'')+' · Registration <span class="st '+(CFG.status==='open'?'paid':CFG.status==='closed'?'x':'pending')+'">'+esc(CFG.status)+'</span> · Payments <span class="st '+(CFG.paymentsOn?'paid':'pending')+'">'+(CFG.paymentsOn?'on':'off')+'</span></div></div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="ev" aria-label="Event">'+EVENTS.map(function(e){return '<option value="'+esc(e.key)+'"'+(e.key===KEY?' selected':'')+'>'+esc(e.title)+'</option>'}).join('')+'</select>'+
+      '<a class="rg-btn alt sm" target="_blank" href="registration-preview.html?event='+encodeURIComponent(KEY)+'">Open booking page ↗</a></div></div>'+
+      '<div class="tabs" role="tablist">'+[['people','Attendees'],['bookings','Bookings'],['checkin','Check-in'],['badges','Badges'],['waitlist','Waitlist ('+((DATA.waitlist||[]).filter(function(w){return w.status==='waiting'}).length)+')'],['setup','Setup']].map(function(t){return '<button role="tab" type="button" data-tab="'+t[0]+'" class="'+(TAB===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div><div id="tab"></div>';
+    document.getElementById('ev').onchange=function(){KEY=this.value;loadEvent()};
+    app.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){TAB=b.dataset.tab;app.querySelectorAll('[data-tab]').forEach(function(x){x.classList.toggle('on',x===b)});stopCam();renderTab()}});
+    renderTab();
+  }
+  function renderTab(){({people:tPeople,bookings:tBookings,checkin:tCheckin,badges:tBadges,waitlist:tWait,setup:tSetup})[TAB]()}
+  function allPeople(){var out=[];DATA.bookings.forEach(function(b){b.attendees.forEach(function(a){out.push(Object.assign({},a,{booking:b}))})});return out}
+  function statsHtml(){
+    var s=DATA.stats,cap=CFG.capacity,col=Object.keys(s.collected).map(function(c){return money(s.collected[c],c)+' '+c.toUpperCase()}).join(' + ')||'$0';
+    var byT={};allPeople().forEach(function(a){if(a.status==='active'&&VALID.indexOf(a.booking.status)>=0)byT[a.ticket]=(byT[a.ticket]||0)+1});
+    return '<div class="stats"><div class="stat"><b>'+s.people+(cap!=null?' <small style="font-size:15px;color:var(--muted)">/ '+cap+'</small>':'')+'</b><span>People registered</span></div><div class="stat"><b>'+s.checkedIn+'</b><span>Checked in</span></div><div class="stat"><b>'+s.bookings+'</b><span>Bookings</span></div><div class="stat"><b style="font-size:20px">'+col+'</b><span>Collected by card (after refunds)</span></div>'+
+      (s.pending?'<div class="stat"><b>'+s.pending+'</b><span>Awaiting payment</span></div>':'')+(s.preview?'<div class="stat"><b>'+s.preview+'</b><span>Preview bookings</span></div>':'')+'</div>'+
+      (Object.keys(byT).length?'<p class="rg-muted" style="margin:10px 2px 0;font-size:14px">'+Object.keys(byT).map(function(k){return esc(k)+': <b>'+byT[k]+'</b>'}).join(' · ')+'</p>':'');
+  }
+  // ---------- Attendees ----------
+  function matches(a){
+    var q=filt.q.toLowerCase();
+    if(q&&[a.first,a.last,a.badgeName,a.email,a.company,a.code,a.booking.ref,a.booking.buyer.name,a.booking.buyer.email].join(' ').toLowerCase().indexOf(q)<0)return false;
+    if(filt.ticket&&a.ticketId!==filt.ticket)return false;if(filt.type&&a.type!==filt.type)return false;
+    var ok=a.status==='active'&&VALID.indexOf(a.booking.status)>=0;
+    if(filt.status==='valid'&&!ok)return false;if(filt.status==='other'&&ok)return false;
+    if(filt.checked==='in'&&!a.checkedInAt)return false;if(filt.checked==='out'&&a.checkedInAt)return false;
+    return true;
+  }
+  function filtersHtml(withChecked){
+    return '<div class="tools"><input type="search" id="q" placeholder="Search name, email, company, ticket code or booking ref" value="'+esc(filt.q)+'">'+
+      '<select id="f-t"><option value="">All tickets</option>'+CFG.tickets.map(function(t){return '<option value="'+t.id+'"'+(filt.ticket===t.id?' selected':'')+'>'+esc(t.name)+'</option>'}).join('')+'</select>'+
+      '<select id="f-y"><option value="">All types</option>'+CFG.types.map(function(t){return '<option'+(filt.type===t.name?' selected':'')+'>'+esc(t.name)+'</option>'}).join('')+'</select>'+
+      '<select id="f-s"><option value="valid"'+(filt.status==='valid'?' selected':'')+'>Confirmed</option><option value="other"'+(filt.status==='other'?' selected':'')+'>Cancelled / unpaid</option><option value=""'+(!filt.status?' selected':'')+'>Everyone</option></select>'+
+      (withChecked?'<select id="f-c"><option value="">Checked in or not</option><option value="in"'+(filt.checked==='in'?' selected':'')+'>Checked in</option><option value="out"'+(filt.checked==='out'?' selected':'')+'>Not checked in</option></select>':'')+'</div>';
+  }
+  function bindFilters(cb){
+    var q=document.getElementById('q');q.oninput=function(){filt.q=q.value;cb()};
+    [['f-t','ticket'],['f-y','type'],['f-s','status'],['f-c','checked']].forEach(function(x){var e=document.getElementById(x[0]);if(e)e.onchange=function(){filt[x[1]]=e.value;cb()}});
+  }
+  function tPeople(){
+    var T=document.getElementById('tab');
+    T.innerHTML=statsHtml()+filtersHtml(true)+'<div class="tools" style="margin-top:8px"><button class="rg-btn sm" type="button" id="add">+ Add registration</button><button class="rg-btn alt sm" type="button" id="csv">Download CSV</button><span class="rg-muted" id="cnt" style="font-size:14px"></span></div><div id="tbl"></div>';
+    bindFilters(table);document.getElementById('add').onclick=addReg;document.getElementById('csv').onclick=csv;table();
+    function table(){
+      var rows=allPeople().filter(matches);document.getElementById('cnt').textContent=rows.length+' shown';
+      document.getElementById('tbl').innerHTML=rows.length?'<table class="at"><thead><tr><th>Name</th><th>Company</th><th>Ticket</th><th>Type</th><th>Booking</th><th>Check-in</th></tr></thead><tbody>'+rows.map(function(a){
+        var ok=a.status==='active'&&VALID.indexOf(a.booking.status)>=0;
+        return '<tr class="row'+(ok?'':' x')+'" data-a="'+a.id+'"><td><b>'+esc(a.first+' '+a.last)+'</b><small>'+esc(a.email)+'</small></td><td>'+esc(a.company)+'<small>'+esc(a.country)+'</small></td><td>'+esc(a.ticket)+'<small>'+(a.price?money(a.price,a.booking.currency):'Free')+'</small></td>'+
+          '<td><span class="chip" style="background:'+typeColor(a.type)+'">'+esc(a.type)+'</span></td><td>'+esc(a.booking.ref)+'<small><span class="st '+(a.status!=='active'?'x':a.booking.status)+'">'+(a.status!=='active'?'cancelled':esc(a.booking.status))+'</span></small></td>'+
+          '<td>'+(a.checkedInAt?'<span class="st in">✓ '+esc(when(a.checkedInAt))+'</span>':'<span class="rg-muted">—</span>')+'</td></tr>'}).join('')+'</tbody></table>':'<div class="rg-card rg-center rg-muted">'+(DATA.bookings.length?'No one matches these filters.':'No registrations yet. Share the booking page or add one here.')+'</div>';
+      document.querySelectorAll('[data-a]').forEach(function(r){r.onclick=function(){person(+r.dataset.a)}});
+    }
+  }
+  var FL={badgeName:'Name on badge',title:'Job title',company:'Company / ranch',country:'Country',phone:'Mobile phone',dietary:'Dietary requirements',accessibility:'Accessibility needs'};
+  function personForm(a,withTicket){
+    a=a||{answers:{}};
+    var h='<div class="rg-grid">'+f('first','First name',a.first)+f('last','Last name',a.last)+f('email','Email',a.email,'email')+
+      Object.keys(FL).filter(function(k){return CFG.fields[k]!=='off'}).map(function(k){return f(k,FL[k],a[k])}).join('')+
+      '<div class="rg-f"><label for="x-type">Attendee type (badge colour)</label><select id="x-type">'+CFG.types.map(function(t){return '<option'+(t.name===a.type?' selected':'')+'>'+esc(t.name)+'</option>'}).join('')+'</select></div>'+
+      (withTicket?'<div class="rg-f"><label for="x-ticket">Ticket</label><select id="x-ticket">'+CFG.tickets.filter(function(t){return t.active}).map(function(t){return '<option value="'+t.id+'">'+esc(t.name)+'</option>'}).join('')+'</select></div>':'');
+    CFG.questions.forEach(function(q){var v=(a.answers||{})[q.id];
+      if(q.type==='checkbox')h+='<div class="rg-f check full"><label><input type="checkbox" data-qa="'+q.id+'"'+(v?' checked':'')+'>'+esc(q.label)+'</label></div>';
+      else if(q.type==='select')h+='<div class="rg-f full"><label>'+esc(q.label)+'</label><select data-qa="'+q.id+'"><option value="">—</option>'+q.options.map(function(o){return '<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select></div>';
+      else h+='<div class="rg-f full"><label>'+esc(q.label)+'</label><input data-qa="'+q.id+'" value="'+esc(v||'')+'"></div>'});
+    return h+'</div>';
+    function f(k,l,v,t){return '<div class="rg-f"><label for="x-'+k+'">'+l+'</label><input id="x-'+k+'"'+(t?' type="'+t+'"':'')+' value="'+esc(v||'')+'"></div>'}
+  }
+  function readPerson(){
+    var o={answers:{}};['first','last','email'].concat(Object.keys(FL)).forEach(function(k){var e=document.getElementById('x-'+k);if(e)o[k]=e.value.trim()});
+    o.type=document.getElementById('x-type').value;var t=document.getElementById('x-ticket');if(t)o.ticketId=t.value;
+    mdIn.querySelectorAll('[data-qa]').forEach(function(e){o.answers[e.dataset.qa]=e.type==='checkbox'?e.checked:e.value});return o;
+  }
+  function person(id){
+    var a=allPeople().find(function(x){return x.id===id});if(!a)return;var b=a.booking;
+    open('<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><h3>'+esc(a.first+' '+a.last)+'</h3><div class="rg-muted">'+esc(a.ticket)+' · ticket code <b style="font-family:monospace;letter-spacing:.1em">'+esc(a.code)+'</b>'+(a.status!=='active'?' · <span class="st x">cancelled</span>':'')+'</div></div><button class="x-btn" type="button" data-close aria-label="Close">✕</button></div>'+
+      '<div class="acts">'+(a.status==='active'?(a.checkedInAt?'<button class="rg-btn alt sm" data-act="undo-checkin">Undo check-in</button>':'<button class="rg-btn navy sm" data-act="checkin">✓ Check in</button>'):'')+'<button class="rg-btn alt sm" data-badge>Print badge</button><a class="rg-btn alt sm" target="_blank" href="ticket.html?b='+encodeURIComponent(b.token)+'">Ticket page ↗</a>'+
+      (a.status==='active'?'<button class="rg-btn alt sm" data-act="cancel">Cancel this person</button>':'<button class="rg-btn alt sm" data-act="restore">Restore</button>')+'</div>'+
+      '<div class="sec"><h4>Details</h4>'+personForm(a)+'<div class="acts"><button class="rg-btn sm" data-save="edit">Save changes</button><button class="rg-btn alt sm" data-save="transfer" title="Gives this place to a different person and issues a new ticket code">Save as transfer to a new person</button></div><div class="rg-err" id="perr"></div></div>'+
+      bookingHtml(b)+
+      '<div class="sec"><h4>History</h4><div class="hist">'+(a.history||[]).slice().reverse().map(function(h){return '<div><b>'+esc(when(h.at))+'</b> · '+esc(h.change)+' <i>('+esc(h.by)+')</i></div>'}).join('')+'</div></div>');
+    bindBooking(b);
+    mdIn.querySelector('[data-close]').onclick=close;
+    mdIn.querySelector('[data-badge]').onclick=function(){printBadges([a],true)};
+    mdIn.querySelectorAll('[data-act]').forEach(function(btn){btn.onclick=function(){
+      if(btn.dataset.act==='cancel'&&!confirm('Cancel '+a.first+' '+a.last+'? Their place is released. Refunds are separate (see the booking below).'))return;
+      api('/api/admin/reg/attendee/'+id,'PATCH',{action:btn.dataset.act}).then(function(j){if(!j._ok){alert(j.error);return}reloadPeople().then(function(){person(id)})})}});
+    mdIn.querySelectorAll('[data-save]').forEach(function(btn){btn.onclick=function(){
+      var p=readPerson(),act=btn.dataset.save;
+      if(act==='transfer'&&!confirm('Transfer this place to '+p.first+' '+p.last+'? The old ticket code stops working and a new one is issued.'))return;
+      api('/api/admin/reg/attendee/'+id,'PATCH',{action:act,attendee:p}).then(function(j){var e=document.getElementById('perr');if(!j._ok){e.textContent=j.error;e.classList.add('on');return}toast(act==='transfer'?'Transferred. New ticket code '+j.attendee.code:'Saved');reloadPeople().then(function(){person(id)})})}});
+  }
+  function bookingHtml(b){
+    var paidCard=b.status==='paid',left=b.total-b.refunded;
+    return '<div class="sec"><h4>Booking '+esc(b.ref)+' <span class="st '+b.status+'">'+esc(b.status)+'</span></h4>'+
+      '<div class="rg-muted" style="font-size:14px">Booked '+esc(when(b.createdAt))+' by <b>'+esc(b.buyer.name)+'</b> ('+esc(b.buyer.email)+(b.buyer.phone?', '+esc(b.buyer.phone):'')+')'+(b.buyer.org?' · '+esc(b.buyer.org):'')+' · '+(b.source==='staff'?'added by staff':'online')+'</div>'+
+      '<div class="rg-lines">'+b.attendees.map(function(x){return '<div class="rg-line"><span>'+esc(x.first+' '+x.last)+' · '+esc(x.ticket)+(x.status!=='active'?' (cancelled)':'')+'</span><span>'+money(x.price,b.currency)+'</span></div>'}).join('')+
+      (b.discount?'<div class="rg-line disc"><span>Code '+esc(b.code||'')+'</span><span>−'+money(b.discount,b.currency)+'</span></div>':'')+
+      '<div class="rg-line total"><span>Total</span><span>'+money(b.total,b.currency)+' '+b.currency.toUpperCase()+'</span></div>'+(b.refunded?'<div class="rg-line" style="color:var(--red)"><span>Refunded</span><span>−'+money(b.refunded,b.currency)+'</span></div>':'')+'</div>'+
+      '<div class="acts">'+(['pending','preview','cancelled'].indexOf(b.status)>=0?'<button class="rg-btn alt sm" data-bk="mark-paid">Mark paid (cheque / transfer)</button>':'')+
+      (paidCard&&left>0?'<button class="rg-btn alt sm" data-bk="refund">Refund…</button>':'')+
+      (b.attendees.some(function(x){return x.status==='active'})?'<button class="rg-btn alt sm" data-bk="cancel">Cancel whole booking</button>':'')+
+      '<button class="rg-btn alt sm" data-bk="buyer">Edit booker</button></div>'+
+      '<div class="rg-f" style="margin-top:12px"><label for="bk-notes">Staff notes (not shown to the attendee)</label><textarea id="bk-notes">'+esc(b.notes||'')+'</textarea></div><button class="rg-link" type="button" id="bk-ns">Save notes</button></div>';
+  }
+  function bindBooking(b){
+    function after(j,msg){if(!j._ok){alert(j.error);return}toast(j.note||msg);reloadPeople().then(function(){var a=allPeople().find(function(x){return x.booking.id===b.id});if(a)person(a.id);else close()})}
+    mdIn.querySelectorAll('[data-bk]').forEach(function(btn){btn.onclick=function(){
+      var act=btn.dataset.bk,body={action:act};
+      if(act==='cancel'&&!confirm('Cancel all '+b.attendees.length+' people in booking '+b.ref+'? Their places are released.'+(b.status==='paid'?' This does NOT refund the card; use Refund for that.':'')))return;
+      if(act==='mark-paid'){var how=prompt('How was it paid? (for example: cheque 1042, bank transfer)','');if(how===null)return;body.how=how}
+      if(act==='refund'){var left=b.total-b.refunded,amt=prompt('Refund how much? Leave as is for a full refund ('+money(left,b.currency)+'). A full refund also cancels the tickets.',left.toFixed(2));if(amt===null)return;body.amount=amt;if(!confirm('Refund '+money(Number(amt),b.currency)+' to the card used for '+b.ref+'? This can’t be undone.'))return}
+      if(act==='buyer'){var n=prompt('Booker name',b.buyer.name);if(n===null)return;var e=prompt('Booker email',b.buyer.email);if(e===null)return;body.name=n;body.email=e;body.phone=b.buyer.phone;body.org=b.buyer.org}
+      api('/api/admin/reg/booking/'+b.id,'POST',body).then(function(j){after(j,act==='refund'?'Refund sent to Stripe':'Done')});
+    }});
+    var ns=document.getElementById('bk-ns');if(ns)ns.onclick=function(){api('/api/admin/reg/booking/'+b.id,'POST',{action:'note',notes:document.getElementById('bk-notes').value}).then(function(j){if(j._ok){b.notes=document.getElementById('bk-notes').value;toast('Notes saved')}})};
+  }
+  function addReg(){
+    if(!CFG.tickets.some(function(t){return t.active})){alert('Add a ticket type in Setup first.');return}
+    open('<h3>Add a registration</h3><p class="rg-muted">For speakers, sponsors’ guests, staff and phone bookings. Staff bookings can go over capacity. Only name and email are required.</p>'+personForm(null,true)+
+      '<div class="sec"><h4>Payment</h4><div class="rg-grid"><div class="rg-f"><label for="x-pay">How is it paid?</label><select id="x-pay"><option value="comp">Complimentary (no charge)</option><option value="offline">Paid offline (cheque / transfer / cash)</option></select></div>'+
+      '<div class="rg-f"><label for="x-note">Note <i>(optional)</i></label><input id="x-note" placeholder="e.g. Keynote speaker"></div>'+
+      '<div class="rg-f"><label for="x-bname">Booker name <i>(blank = attendee)</i></label><input id="x-bname"></div><div class="rg-f"><label for="x-bemail">Booker email <i>(blank = attendee)</i></label><input id="x-bemail" type="email"></div></div></div>'+
+      '<div class="rg-err" id="perr"></div><div class="acts" style="justify-content:flex-end"><button class="rg-btn alt" type="button" data-close>Cancel</button><button class="rg-btn" type="button" id="x-go">Add registration</button></div>');
+    mdIn.querySelector('[data-close]').onclick=close;
+    document.getElementById('x-go').onclick=function(){
+      var p=readPerson(),bn=document.getElementById('x-bname').value.trim(),be=document.getElementById('x-bemail').value.trim();
+      api('/api/admin/reg/'+encodeURIComponent(KEY)+'/people','POST',{payment:document.getElementById('x-pay').value,note:document.getElementById('x-note').value,currency:CFG.currencies[0],buyer:{name:bn||(p.first+' '+p.last).trim(),email:be||p.email},attendees:[p]}).then(function(j){
+        if(!j._ok){var e=document.getElementById('perr');e.textContent=j.error;e.classList.add('on');return}
+        DATA={bookings:j.bookings,waitlist:j.waitlist,stats:j.stats};close();toast('Added '+p.first+' '+p.last);renderTab();
+      });
+    };
+  }
+  function csv(){
+    var rows=allPeople().filter(matches),qs=CFG.questions;
+    var head=['Booking ref','Booking status','Attendee status','First name','Last name','Name on badge','Email','Phone','Job title','Company','Country','Attendee type','Ticket','Price','Currency','Ticket code','Checked in','Dietary','Accessibility'].concat(qs.map(function(q){return q.label}),['Booked by','Booker email','Booked at','Discount code','Notes']);
+    var lines=[head].concat(rows.map(function(a){var b=a.booking;return [b.ref,b.status,a.status,a.first,a.last,a.badgeName,a.email,a.phone,a.title,a.company,a.country,a.type,a.ticket,a.price,b.currency.toUpperCase(),a.code,a.checkedInAt?new Date(a.checkedInAt).toISOString():'',a.dietary,a.accessibility].concat(qs.map(function(q){var v=(a.answers||{})[q.id];return v===true?'Yes':v===false?'No':v||''}),[b.buyer.name,b.buyer.email,new Date(b.createdAt).toISOString(),b.code||'',b.notes||''])}));
+    var text='﻿'+lines.map(function(r){return r.map(function(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')}).join('\r\n');
+    var u=URL.createObjectURL(new Blob([text],{type:'text/csv'})),l=document.createElement('a');l.href=u;l.download=KEY+'-attendees-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(l);l.click();l.remove();
+  }
+  // ---------- Bookings ----------
+  function tBookings(){
+    var T=document.getElementById('tab'),q='';
+    T.innerHTML=statsHtml()+'<div class="tools"><input type="search" id="bq" placeholder="Search booking ref, booker name or email"></div><div id="btbl"></div>';
+    document.getElementById('bq').oninput=function(){q=this.value.toLowerCase();tbl()};tbl();
+    function tbl(){
+      var rows=DATA.bookings.filter(function(b){return !q||[b.ref,b.buyer.name,b.buyer.email,b.buyer.org].join(' ').toLowerCase().indexOf(q)>=0});
+      document.getElementById('btbl').innerHTML=rows.length?'<table class="at"><thead><tr><th>Booking</th><th>Booked by</th><th>People</th><th>Total</th><th>Status</th><th>When</th></tr></thead><tbody>'+rows.map(function(b){
+        return '<tr class="row" data-b="'+b.id+'"><td><b>'+esc(b.ref)+'</b><small>'+(b.source==='staff'?'Added by staff':'Online')+'</small></td><td>'+esc(b.buyer.name)+'<small>'+esc(b.buyer.email)+'</small></td><td>'+b.attendees.filter(function(a){return a.status==='active'}).length+' of '+b.attendees.length+'</td>'+
+          '<td>'+money(b.total,b.currency)+' '+b.currency.toUpperCase()+(b.code?'<small>Code '+esc(b.code)+'</small>':'')+(b.refunded?'<small style="color:var(--red)">Refunded '+money(b.refunded,b.currency)+'</small>':'')+'</td><td><span class="st '+b.status+'">'+esc(b.status)+'</span></td><td>'+esc(when(b.createdAt))+'</td></tr>'}).join('')+'</tbody></table>':'<div class="rg-card rg-center rg-muted">No bookings yet.</div>';
+      document.querySelectorAll('[data-b]').forEach(function(r){r.onclick=function(){var b=DATA.bookings.find(function(x){return x.id===+r.dataset.b});if(b&&b.attendees[0])person(b.attendees[0].id)}});
+    }
+  }
+  // ---------- Check-in ----------
+  var stream=null,scanTimer=null,lastCode='',lastAt=0,recent=[];
+  function stopCam(){if(scanTimer)clearInterval(scanTimer);scanTimer=null;if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}}
+  function tCheckin(){
+    var T=document.getElementById('tab'),s=DATA.stats,canCam='BarcodeDetector' in window&&navigator.mediaDevices;
+    T.innerHTML='<div class="stats"><div class="stat"><b id="ci-n">'+s.checkedIn+' / '+s.people+'</b><span>Checked in</span></div></div><div class="scan"><div class="rg-card" style="margin:0"><h2>Scan or type a ticket code</h2><p class="sub">A USB or Bluetooth QR scanner types the code here. You can also type the 8-letter code from the ticket.</p>'+
+      '<input class="scan-in" id="ci" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD2345" aria-label="Ticket code">'+
+      (canCam?'<div class="acts"><button class="rg-btn alt sm" type="button" id="camb">📷 Use this device’s camera</button></div><video id="cam" playsinline muted></video>':'<p class="rg-muted" style="font-size:13px;margin-top:10px">Camera scanning works in Chrome on Android and desktop. On iPhone, use a scanner or search by name.</p>')+
+      '<h2 style="margin-top:20px;font-size:22px">Or find by name</h2><input type="search" id="ci-s" style="width:100%;min-height:44px;padding:8px 12px;border:1px solid #d9d1c1;border-radius:12px" placeholder="Start typing a name, email or company"><div id="ci-l"></div></div>'+
+      '<div><div class="res" id="res"><div class="rg-muted">Ready to scan.</div></div><h4 style="margin:18px 0 6px;color:var(--navy)">Recent</h4><div id="recent" class="hist" style="max-height:none"></div></div></div>';
+    var ci=document.getElementById('ci');ci.focus();
+    ci.onkeydown=function(e){if(e.key==='Enter'){var v=ci.value.trim();ci.value='';if(v)check(v)}};
+    var cs=document.getElementById('ci-s');cs.oninput=function(){
+      var q=cs.value.trim().toLowerCase(),L=document.getElementById('ci-l');if(q.length<2){L.innerHTML='';return}
+      var rows=allPeople().filter(function(a){return [a.first,a.last,a.badgeName,a.email,a.company].join(' ').toLowerCase().indexOf(q)>=0}).slice(0,8);
+      L.innerHTML=rows.map(function(a){var ok=a.status==='active'&&VALID.indexOf(a.booking.status)>=0;return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><div><b>'+esc(a.first+' '+a.last)+'</b><small class="rg-muted" style="display:block">'+esc([a.company,a.ticket].filter(Boolean).join(' · '))+'</small></div>'+
+        (a.checkedInAt?'<span class="st in">✓ In</span>':ok?'<button class="rg-btn navy sm" data-code="'+a.code+'">Check in</button>':'<span class="st x">'+esc(a.status!=='active'?'cancelled':a.booking.status)+'</span>')+'</div>'}).join('')||'<p class="rg-muted">No match.</p>';
+      L.querySelectorAll('[data-code]').forEach(function(b){b.onclick=function(){check(b.dataset.code)}});
+    };
+    var cb=document.getElementById('camb');if(cb)cb.onclick=function(){
+      if(stream){stopCam();document.getElementById('cam').style.display='none';cb.textContent='📷 Use this device’s camera';return}
+      navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(st){
+        stream=st;var v=document.getElementById('cam');v.srcObject=st;v.style.display='block';v.play();cb.textContent='Stop camera';
+        var det=new BarcodeDetector({formats:['qr_code']});
+        scanTimer=setInterval(function(){det.detect(v).then(function(c){if(c&&c[0]){var code=c[0].rawValue;if(code===lastCode&&Date.now()-lastAt<4000)return;lastCode=code;lastAt=Date.now();check(code)}}).catch(function(){})},350);
+      }).catch(function(){alert('The camera couldn’t be opened. Check the browser’s camera permission.')});
+    };
+    renderRecent();
+  }
+  function check(code){
+    var res=document.getElementById('res');res.className='res';res.innerHTML='<div class="rg-muted">Checking…</div>';
+    api('/api/admin/reg/'+encodeURIComponent(KEY)+'/checkin','POST',{code:code}).then(function(j){
+      if(!j._ok){res.className='res bad';res.innerHTML='<div class="msg">'+esc(j.error||'Error')+'</div>';return}
+      var a=j.attendee,cls=j.result==='checked-in'?'ok':j.result==='already'?'warn':'bad';
+      res.className='res '+cls;
+      res.innerHTML='<div class="msg">'+(cls==='ok'?'✓ ':cls==='warn'?'⚠ ':'✕ ')+esc(j.message)+'</div>'+(a?'<div class="big">'+esc(a.badgeName||a.first+' '+a.last)+'</div><div>'+esc([a.company,a.ticket].filter(Boolean).join(' · '))+'</div><div style="margin-top:8px"><span class="chip" style="background:'+typeColor(a.type)+'">'+esc(a.type)+'</span></div>'+
+        (a.dietary||a.accessibility?'<div class="rg-note" style="text-align:left">'+(a.dietary?'<b>Dietary:</b> '+esc(a.dietary)+'<br>':'')+(a.accessibility?'<b>Accessibility:</b> '+esc(a.accessibility):'')+'</div>':''):'')+
+        (a&&j.result==='checked-in'?'<div class="acts" style="justify-content:center"><button class="rg-btn alt sm" id="res-b">Print badge</button></div>':'');
+      if(cls==='ok'){try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}recent.unshift({at:new Date(),a:a});renderRecent();var rb=document.getElementById('res-b');if(rb)rb.onclick=function(){printBadges([a],true)};reloadPeople(true).then(function(){var n=document.getElementById('ci-n');if(n)n.textContent=DATA.stats.checkedIn+' / '+DATA.stats.people})}
+      var ci=document.getElementById('ci');if(ci)ci.focus();
+    });
+  }
+  function renderRecent(){var r=document.getElementById('recent');if(r)r.innerHTML=recent.slice(0,15).map(function(x){return '<div><b>'+esc(x.at.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}))+'</b> · '+esc(x.a.first+' '+x.a.last)+' · '+esc(x.a.ticket)+'</div>'}).join('')||'<div>None yet this session.</div>'}
+  // ---------- Badges ----------
+  function tBadges(){
+    var T=document.getElementById('tab');
+    T.innerHTML='<div class="rg-card"><h2>Print name badges</h2><p class="sub">Prints on <b>Avery 5392</b> name badge inserts (4" × 3", 6 per US Letter sheet). In the print window choose <b>Actual size / 100%</b> (not “Fit to page”) and turn off headers and footers. Do a test on plain paper first and hold it against a badge sheet.</p>'+
+      filtersHtml(true)+'<div class="acts"><label class="sw"><input type="checkbox" id="b-qr" checked> QR code on badge</label><label class="sw"><input type="checkbox" id="b-guide"> Show cut lines (plain-paper test)</label></div><div class="acts"><button class="rg-btn" type="button" id="b-go">Print badges</button><span class="rg-muted" id="b-n"></span></div></div>';
+    bindFilters(cnt);cnt();
+    function cnt(){var n=allPeople().filter(matches).length;document.getElementById('b-n').textContent=n+' badges · '+Math.ceil(n/6)+' sheets'}
+    document.getElementById('b-go').onclick=function(){var rows=allPeople().filter(matches);if(!rows.length){alert('No one matches these filters.');return}printBadges(rows,document.getElementById('b-qr').checked,document.getElementById('b-guide').checked)};
+  }
+  function printBadges(rows,withQr,guide){
+    var title=CFG.badgeTitle||'',h='';
+    for(var i=0;i<rows.length;i+=6){h+='<div class="sheet">'+rows.slice(i,i+6).map(function(a){
+      var name=a.badgeName||(a.first+' '+a.last),sz=name.length>22?' xs':name.length>15?' s':'',qr='';
+      if(withQr){var q=qrcode(0,'M');q.addData(a.code);q.make();qr=q.createSvgTag({cellSize:3,margin:0,scalable:true})}
+      return '<div class="bd'+(guide?' guide':'')+'"><div class="t">'+esc(title)+'</div><div class="m"><div class="w"><div class="n'+sz+'">'+esc(name)+'</div>'+(a.company?'<div class="c">'+esc(a.company)+'</div>':'')+(a.country?'<div class="k">'+esc(a.country)+'</div>':'')+'</div>'+qr+'</div><div class="y" style="background:'+typeColor(a.type)+'">'+esc(a.type)+'</div></div>'}).join('')+'</div>'}
+    document.getElementById('print').innerHTML=h;setTimeout(function(){print()},150);
+  }
+  // ---------- Waitlist ----------
+  function tWait(){
+    var T=document.getElementById('tab'),W=DATA.waitlist||[];
+    T.innerHTML='<div class="rg-card"><h2>Waitlist</h2><p class="sub">People who asked to be told if a place opens up. Contact them yourself, then add them under Attendees (or send them the booking page) and mark them booked here.</p>'+
+      (W.length?'<table class="at"><thead><tr><th>Name</th><th>Places</th><th>Ticket</th><th>Joined</th><th>Status</th></tr></thead><tbody>'+W.map(function(w){var t=CFG.tickets.find(function(x){return x.id===w.ticketId});
+        return '<tr><td><b>'+esc(w.name)+'</b><small><a href="mailto:'+esc(w.email)+'">'+esc(w.email)+'</a>'+(w.phone?' · '+esc(w.phone):'')+'</small>'+(w.note?'<small>“'+esc(w.note)+'”</small>':'')+'</td><td>'+w.qty+'</td><td>'+esc(t?t.name:'Any')+'</td><td>'+esc(when(w.createdAt))+'</td>'+
+          '<td><select data-w="'+w.id+'">'+['waiting','contacted','booked','removed'].map(function(s){return '<option'+(s===w.status?' selected':'')+'>'+s+'</option>'}).join('')+'</select></td></tr>'}).join('')+'</tbody></table>':'<p class="rg-muted">No one on the waitlist.</p>')+'</div>';
+    T.querySelectorAll('[data-w]').forEach(function(s){s.onchange=function(){api('/api/admin/reg/'+encodeURIComponent(KEY)+'/people','POST',{waitlist:s.dataset.w,status:s.value}).then(function(j){if(j._ok){DATA.waitlist=j.waitlist;toast('Updated')}})}});
+  }
+  // ---------- Setup ----------
+  function tSetup(){
+    var T=document.getElementById('tab'),c=JSON.parse(JSON.stringify(CFG)),codes=JSON.parse(JSON.stringify(CODES));
+    function draw(){
+      T.innerHTML='<div class="rg-card"><h2>Registration</h2><div class="rg-grid">'+
+        '<div class="rg-f"><label for="s-status">Status</label><select id="s-status">'+[['draft','Draft: only staff can see the booking page'],['open','Open: anyone with the link can book'],['closed','Closed: no new bookings (waitlist only)']].map(function(o){return '<option value="'+o[0]+'"'+(c.status===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></div>'+
+        '<div class="rg-f"><label>&nbsp;</label><label class="sw"><input type="checkbox" id="s-pay"'+(c.paymentsOn?' checked':'')+'> Take payments by card (Stripe)</label></div>'+
+        '<div class="rg-f"><label>Currencies offered</label><label class="sw" style="display:inline-flex;margin-right:16px"><input type="checkbox" data-cur="usd"'+(c.currencies.indexOf('usd')>=0?' checked':'')+'> USD</label><label class="sw" style="display:inline-flex"><input type="checkbox" data-cur="aud"'+(c.currencies.indexOf('aud')>=0?' checked':'')+'> AUD</label></div>'+
+        '<div class="rg-f"><label for="s-cap">Event capacity <i>(blank = no limit)</i></label><input id="s-cap" type="number" min="0" value="'+(c.capacity==null?'':c.capacity)+'"></div>'+
+        '<div class="rg-f"><label for="s-max">Most people per booking</label><input id="s-max" type="number" min="1" max="50" value="'+c.maxPerBooking+'"></div>'+
+        '<div class="rg-f"><label for="s-badge">Title on badges</label><input id="s-badge" maxlength="60" value="'+esc(c.badgeTitle)+'"></div>'+
+        '<div class="rg-f full"><label for="s-intro">Intro on the booking page <i>(optional)</i></label><textarea id="s-intro">'+esc(c.intro)+'</textarea></div>'+
+        '<div class="rg-f full"><label for="s-conf">Message after booking and on tickets <i>(optional: venue, hotel, parking…)</i></label><textarea id="s-conf">'+esc(c.confirmNote)+'</textarea></div></div>'+
+        (c.paymentsOn?'':'<div class="rg-note">While card payments are off, every booking is saved as a <b>preview</b> booking and nobody is charged. Turn payments on when you’re ready to sell.</div>')+'</div>'+
+        // tickets
+        '<div class="rg-card"><h2>Ticket types</h2><p class="sub">Early-bird prices apply up to and including the date you set. Leave capacity blank for no limit on that ticket (the event capacity still applies).</p><div id="tks">'+c.tickets.map(function(t,i){
+          var aud=c.currencies.indexOf('aud')>=0;
+          return '<div class="trow" data-t="'+i+'">'+tf('name','Name',t.name)+tf('price','Price USD',t.price,'number')+(aud?tf('priceAud','Price AUD',t.priceAud,'number'):'<div></div>')+tf('early','Early USD',t.early,'number')+(aud?tf('earlyAud','Early AUD',t.earlyAud,'number'):'<div></div>')+tf('earlyUntil','Early bird ends',t.earlyUntil,'date')+tf('capacity','Capacity',t.capacity,'number')+
+            '<div class="rg-f"><label>Badge type</label><select data-tf="attendeeType">'+c.types.map(function(y){return '<option'+(y.name===t.attendeeType?' selected':'')+'>'+esc(y.name)+'</option>'}).join('')+'</select></div>'+
+            '<button class="x-btn" type="button" data-tdel="'+i+'" aria-label="Remove ticket type">✕</button>'+
+            '<div class="wide rg-grid" style="grid-template-columns:2fr 1fr 1fr .7fr auto;gap:8px">'+tf('description','Description (optional)',t.description)+tf('salesStart','On sale from',t.salesStart,'date')+tf('salesEnd','On sale until',t.salesEnd,'date')+tf('maxQty','Max per booking',t.maxQty,'number')+
+            '<div class="rg-f"><label>&nbsp;</label><label class="sw"><input type="checkbox" data-tf="active"'+(t.active!==false?' checked':'')+'> On sale</label></div></div></div>';
+          function tf(k,l,v,ty){return '<div class="rg-f"><label>'+l+'</label><input data-tf="'+k+'"'+(ty?' type="'+ty+'"':'')+(ty==='number'?' min="0" step="any"':'')+' value="'+esc(v==null?'':v)+'"></div>'}
+        }).join('')+'</div><button class="rg-btn alt sm" type="button" id="tadd" style="margin-top:12px">+ Add ticket type</button></div>'+
+        // fields + questions
+        '<div class="rg-card"><h2>Attendee form</h2><p class="sub">First name, last name and email are always asked. Choose what else to ask each attendee.</p><div class="fmodes">'+Object.keys(FL).map(function(k){return '<div class="rg-f"><label>'+FL[k]+'</label><select data-fm="'+k+'">'+[['required','Required'],['optional','Optional'],['off','Don’t ask']].map(function(o){return '<option value="'+o[0]+'"'+(c.fields[k]===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></div>'}).join('')+'</div>'+
+        '<h4 style="margin:20px 0 4px;color:var(--navy)">Extra questions</h4><p class="sub" style="font-size:14px">For example: gala dinner, ranch tour, shirt size. For a dropdown, put one choice per line.</p><div id="qs">'+c.questions.map(function(q,i){
+          return '<div class="qrow" data-q="'+i+'"><div class="rg-f"><label>Question</label><input data-qf="label" value="'+esc(q.label)+'"></div><div class="rg-f"><label>Answer type</label><select data-qf="type">'+[['text','Short text'],['select','Dropdown'],['checkbox','Tick box (yes/no)']].map(function(o){return '<option value="'+o[0]+'"'+(q.type===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></div>'+
+            '<div class="rg-f"><label>Choices (dropdown)</label><textarea data-qf="options"'+(q.type==='select'?'':' disabled')+'>'+esc((q.options||[]).join('\n'))+'</textarea></div><label class="sw" style="font-size:13px"><input type="checkbox" data-qf="required"'+(q.required?' checked':'')+'> Required</label><button class="x-btn" type="button" data-qdel="'+i+'" aria-label="Remove question">✕</button></div>'}).join('')+'</div><button class="rg-btn alt sm" type="button" id="qadd" style="margin-top:10px">+ Add question</button></div>'+
+        // types
+        '<div class="rg-card"><h2>Attendee types</h2><p class="sub">The coloured band on each badge. Staff can change a person’s type at any time.</p><div id="ys" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 10px">'+c.types.map(function(y,i){return '<div class="yrow" data-y="'+i+'"><div class="rg-f"><label>Name</label><input data-yf="name" value="'+esc(y.name)+'"></div><div class="rg-f"><label>Colour</label><input type="color" data-yf="color" value="'+esc(y.color)+'" style="padding:2px;height:40px"></div><button class="x-btn" type="button" data-ydel="'+i+'" aria-label="Remove type">✕</button></div>'}).join('')+'</div><button class="rg-btn alt sm" type="button" id="yadd" style="margin-top:10px">+ Add type</button></div>'+
+        // codes
+        '<div class="rg-card"><h2>Discount codes</h2><p class="sub">Codes aren’t case-sensitive. “Free” makes the eligible tickets free (good for speakers and sponsors). Leave tickets empty for all tickets.</p><div id="cs">'+codes.map(function(k,i){
+          return '<div class="crow" data-c="'+i+'"><div class="rg-f"><label>Code</label><input data-cf="code" value="'+esc(k.code)+'" style="text-transform:uppercase"></div><div class="rg-f"><label>Type</label><select data-cf="kind">'+[['percent','% off'],['amount','Amount off'],['free','Free']].map(function(o){return '<option value="'+o[0]+'"'+(k.kind===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></div>'+
+            '<div class="rg-f"><label>'+(k.kind==='amount'?'USD off':'%')+'</label><input data-cf="value" type="number" min="0" step="any" value="'+(k.kind==='free'?'':esc(k.value))+'"'+(k.kind==='free'?' disabled':'')+'></div>'+
+            '<div class="rg-f"><label>AUD off</label><input data-cf="valueAud" type="number" min="0" step="any" value="'+esc(k.valueAud==null?'':k.valueAud)+'"'+(k.kind!=='amount'?' disabled':'')+'></div>'+
+            '<div class="rg-f"><label>Max uses</label><input data-cf="maxUses" type="number" min="1" value="'+esc(k.maxUses==null?'':k.maxUses)+'" placeholder="∞"></div><div class="rg-f"><label>Expires</label><input data-cf="expires" type="date" value="'+esc(k.expires)+'"></div>'+
+            '<div class="rg-f"><label>Tickets</label><select data-cf="ticketIds" multiple size="2" style="min-height:40px">'+c.tickets.map(function(t){return '<option value="'+esc(t.id)+'"'+((k.ticketIds||[]).indexOf(t.id)>=0?' selected':'')+'>'+esc(t.name)+'</option>'}).join('')+'</select></div>'+
+            '<div class="rg-muted" style="font-size:12px;align-self:center">'+(k.used||0)+' used</div><button class="x-btn" type="button" data-cdel="'+i+'" aria-label="Remove code">✕</button></div>'}).join('')+'</div><button class="rg-btn alt sm" type="button" id="cadd" style="margin-top:10px">+ Add code</button></div>'+
+        '<div class="rg-sum"><div><b>Setup</b><small>Changes apply to the booking page as soon as you save.</small></div><div style="display:flex;gap:10px;align-items:center"><span class="rg-err" id="s-err" style="margin:0"></span><button class="rg-btn" type="button" id="s-save">Save setup</button></div></div>';
+      bindSetup();
+    }
+    function readAll(){
+      c.status=val('s-status');c.paymentsOn=document.getElementById('s-pay').checked;c.capacity=val('s-cap');c.maxPerBooking=val('s-max');c.badgeTitle=val('s-badge');c.intro=val('s-intro');c.confirmNote=val('s-conf');
+      c.currencies=[].slice.call(T.querySelectorAll('[data-cur]')).filter(function(e){return e.checked}).map(function(e){return e.dataset.cur});
+      T.querySelectorAll('[data-t]').forEach(function(r){var t=c.tickets[+r.dataset.t];r.querySelectorAll('[data-tf]').forEach(function(e){t[e.dataset.tf]=e.type==='checkbox'?e.checked:e.value})});
+      T.querySelectorAll('[data-fm]').forEach(function(e){c.fields[e.dataset.fm]=e.value});
+      T.querySelectorAll('[data-q]').forEach(function(r){var q=c.questions[+r.dataset.q];r.querySelectorAll('[data-qf]').forEach(function(e){q[e.dataset.qf]=e.type==='checkbox'?e.checked:e.dataset.qf==='options'?e.value.split('\n'):e.value})});
+      T.querySelectorAll('[data-y]').forEach(function(r){var y=c.types[+r.dataset.y];r.querySelectorAll('[data-yf]').forEach(function(e){y[e.dataset.yf]=e.value})});
+      T.querySelectorAll('[data-c]').forEach(function(r){var k=codes[+r.dataset.c];r.querySelectorAll('[data-cf]').forEach(function(e){k[e.dataset.cf]=e.multiple?[].slice.call(e.selectedOptions).map(function(o){return o.value}):e.value})});
+    }
+    function val(id){return document.getElementById(id).value}
+    function bindSetup(){
+      T.querySelector('#s-pay').onchange=function(){if(this.checked&&!confirm('Turn on card payments? From now on, online bookings for paid tickets go through Stripe and are charged.')){this.checked=false}};
+      T.querySelectorAll('[data-cur]').forEach(function(e){e.onchange=function(){readAll();draw()}});
+      T.querySelectorAll('[data-qf=type],[data-cf=kind]').forEach(function(e){e.onchange=function(){readAll();draw()}});
+      T.querySelector('#tadd').onclick=function(){readAll();c.tickets.push({name:'',price:'',attendeeType:(c.types[0]||{}).name||'Delegate',maxQty:10,active:true});draw()};
+      T.querySelector('#qadd').onclick=function(){readAll();c.questions.push({label:'',type:'text',options:[],required:false});draw()};
+      T.querySelector('#yadd').onclick=function(){readAll();c.types.push({name:'',color:'#555555'});draw()};
+      T.querySelector('#cadd').onclick=function(){readAll();codes.push({code:'',kind:'percent',value:'',ticketIds:[],active:true});draw()};
+      T.querySelectorAll('[data-tdel]').forEach(function(b){b.onclick=function(){readAll();c.tickets.splice(+b.dataset.tdel,1);draw()}});
+      T.querySelectorAll('[data-qdel]').forEach(function(b){b.onclick=function(){readAll();c.questions.splice(+b.dataset.qdel,1);draw()}});
+      T.querySelectorAll('[data-ydel]').forEach(function(b){b.onclick=function(){readAll();c.types.splice(+b.dataset.ydel,1);draw()}});
+      T.querySelectorAll('[data-cdel]').forEach(function(b){b.onclick=function(){readAll();codes.splice(+b.dataset.cdel,1);draw()}});
+      T.querySelector('#s-save').onclick=function(){
+        readAll();var btn=this,er=document.getElementById('s-err');btn.disabled=true;er.classList.remove('on');
+        api('/api/admin/reg/'+encodeURIComponent(KEY),'PUT',Object.assign({},c,{codes:codes})).then(function(j){
+          btn.disabled=false;if(!j._ok){er.textContent=j.error;er.classList.add('on');return}
+          CFG=j.config;CODES=j.codes;var ev=EVENTS.find(function(e){return e.key===KEY});if(ev){ev.status=CFG.status;ev.paymentsOn=CFG.paymentsOn}toast('Setup saved');render();
+        });
+      };
+    }
+    draw();
+  }
+})();
+</script>
+</body>
+</html>

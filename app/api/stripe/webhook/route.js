@@ -26,6 +26,7 @@ export async function POST(req) {
       await q(`UPDATE payments SET status = $2, updated_at = now() WHERE stripe_session = $1 AND status = 'pending'`, [s.id, ev.type.endsWith('expired') ? 'expired' : 'failed']);
     } else if (s && ev.type === 'charge.refunded' && s.payment_intent) {
       await q(`UPDATE payments SET status = 'refunded', updated_at = now() WHERE stripe_payment_intent = $1`, [s.payment_intent]);
+      if (s.refunded) await q(`UPDATE reg_bookings b SET status = 'refunded', refunded_cents = b.total_cents, updated_at = now() FROM payments p WHERE p.id = b.payment_id AND p.stripe_payment_intent = $1 AND b.status = 'paid'`, [s.payment_intent]);
       if (s.refunded) { const { reverseMembershipSplit, reverseItemTransfers } = await import('../../../../lib/payouts.js'); await reverseMembershipSplit(s.payment_intent); await reverseItemTransfers(s.payment_intent); }
     }
   } catch (e) { console.error('[stripe webhook]', e); return fail('Error', 500); }

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<title>Event registration | Texas Wagyu Association</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/twa-reg.css?v=1">
+</head>
+<body>
+<!-- PREVIEW: event registration. Not linked from the site yet. -->
+<div class="rg-bar"><a href="/"><img src="/assets/twa-texas-logo.png" alt="">Texas Wagyu Association</a><span class="rg-pill" id="rg-pill" hidden>Preview</span></div>
+<main class="rg-wrap" id="app"><p class="rg-muted rg-center">Loading…</p></main>
+
+<div class="rg-modal" id="wl" role="dialog" aria-modal="true" aria-labelledby="wl-h"><div>
+  <h3 id="wl-h">Join the waitlist</h3><p class="rg-muted" id="wl-sub">We’ll contact you if a place opens up.</p>
+  <div class="rg-grid"><div class="rg-f"><label for="wl-name">Your name</label><input id="wl-name" autocomplete="name"></div>
+  <div class="rg-f"><label for="wl-email">Email</label><input id="wl-email" type="email" autocomplete="email"></div>
+  <div class="rg-f"><label for="wl-phone">Phone <i>(optional)</i></label><input id="wl-phone" type="tel" autocomplete="tel"></div>
+  <div class="rg-f"><label for="wl-qty">How many places?</label><input id="wl-qty" type="number" min="1" max="20" value="1"></div>
+  <div class="rg-f full"><label for="wl-note">Anything we should know? <i>(optional)</i></label><textarea id="wl-note"></textarea></div></div>
+  <div class="rg-err" id="wl-err"></div>
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px"><button class="rg-btn alt" type="button" id="wl-x">Cancel</button><button class="rg-btn" type="button" id="wl-go">Join waitlist</button></div>
+</div></div>
+
+<script>
+(function(){
+  var P=new URLSearchParams(location.search),KEY=P.get('event')||'',app=document.getElementById('app');
+  var E=null,cur='usd',qty={},code='',quote=null,people=[],busy=false,buyer={};
+  var COUNTRIES=['United States','Australia','Canada','Mexico','United Kingdom','New Zealand','Japan','South Africa','Brazil','Argentina','Other'];
+  function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function money(n,c){c=c||cur;return (c==='aud'?'A$':'$')+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:Number(n)%1?2:0,maximumFractionDigits:2})}
+  function api(u,b){return fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{}).then(function(r){return r.json().then(function(j){j._ok=r.ok;return j})})}
+  function fmtDate(d){if(!d)return'';var x=new Date(d+'T12:00:00');return x.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}
+
+  if(P.get('booking')){return done(P.get('booking'),P.get('session_id'),P.get('payment'))}
+  if(!KEY){app.innerHTML='<div class="rg-card rg-center"><h2>Event registration</h2><p class="rg-muted">Open this page from an event’s registration link.</p></div>';return}
+  api('/api/reg/'+encodeURIComponent(KEY)).then(function(j){
+    if(!j._ok){app.innerHTML='<div class="rg-card rg-center"><h2>Event not found</h2><p class="rg-muted">Check the link and try again.</p></div>';return}
+    E=j;cur=E.currencies[0]||'usd';
+    try{var saved=localStorage.getItem('twa-reg-cur');if(saved&&E.currencies.indexOf(saved)>=0)cur=saved}catch(e){}
+    if(E.status!=='open'||!E.paymentsOn)document.getElementById('rg-pill').hidden=false;
+    render();
+  });
+
+  function hero(){
+    var ev=E.event;
+    return '<section class="rg-hero'+(ev.photo?' has-photo':'')+'"'+(ev.photo?' style="--photo:url(\''+esc(ev.photo)+'\')"':'')+'><div class="rg-kick">Registration</div><h1>'+esc(ev.title)+'</h1>'+(ev.tagline?'<p>'+esc(ev.tagline)+'</p>':'')+
+      '<div class="rg-meta">'+(ev.when?'<span>📅 '+esc(ev.when)+'</span>':'')+(ev.where?'<span>📍 '+esc(ev.where)+'</span>':'')+'</div></section>';
+  }
+  function render(){
+    var h=hero();
+    if(E.status!=='open'&&!E.staffPreview){
+      app.innerHTML=h+'<div class="rg-card rg-center"><h2>'+(E.status==='closed'?'Registration is closed':'Registration opens soon')+'</h2><p class="rg-muted">'+(E.status==='closed'?'Registration for this event has closed.':'Check back soon.')+'</p>'+
+        (E.status==='closed'?'<button class="rg-btn alt" type="button" data-wl>Join the waitlist</button>':'')+'</div>';
+      bindWl();return;
+    }
+    var note='';
+    if(E.status!=='open')note+='<div class="rg-note"><b>Staff preview.</b> Registration is still '+esc(E.status)+'. You can see the page because you’re signed in as TWA staff; bookings you make now are marked as tests.</div>';
+    if(!E.paymentsOn)note+='<div class="rg-note"><b>Payments are off for this event.</b> Bookings are saved as <b>preview</b> bookings and nobody is charged.</div>';
+    h+=note;
+    if(E.intro)h+='<div class="rg-card"><p style="margin:0;white-space:pre-line">'+esc(E.intro)+'</p></div>';
+    // Step 1: tickets
+    h+='<div class="rg-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><h2><span class="rg-step">1</span>Choose tickets</h2><p class="sub">Up to '+E.maxPerBooking+' people per booking.</p></div>'+
+      (E.currencies.length>1?'<div class="rg-cur" role="group" aria-label="Currency">'+E.currencies.map(function(c){return '<button type="button" data-cur="'+c+'" class="'+(c===cur?'on':'')+'">'+c.toUpperCase()+'</button>'}).join('')+'</div>':'')+'</div>';
+    if(E.soldOut)h+='<div class="rg-note">This event is sold out. <button class="rg-link" type="button" data-wl>Join the waitlist</button> and we’ll be in touch if places open up.</div>';
+    E.tickets.forEach(function(t){
+      var p=t.prices[cur]||{},n=qty[t.id]||0,can=t.onSale&&!t.soldOut&&p.price!=null;
+      var tags=(p.early?'<span class="rg-tag early">Early bird'+(t.earlyUntil?' · ends '+esc(fmtDate(t.earlyUntil)):'')+'</span>':'')+(t.soldOut?'<span class="rg-tag out">Sold out</span>':t.left!=null&&t.left<=10?'<span class="rg-tag low">'+t.left+' left</span>':'')+(!t.onSale&&t.salesStart?'<span class="rg-tag low">On sale '+esc(fmtDate(t.salesStart))+'</span>':'');
+      h+='<div class="rg-tk"><div><b>'+esc(t.name)+'</b>'+tags+(t.description?'<small>'+esc(t.description)+'</small>':'')+'<div class="rg-price">'+(p.price==null?'<span class="rg-muted">Not available in '+cur.toUpperCase()+'</span>':p.price===0?'Free':money(p.price)+(p.early&&p.full>p.price?'<s>'+money(p.full)+'</s>':''))+'</div></div>'+
+        '<div>'+(can?'<div class="rg-qty"><button type="button" data-q="'+t.id+'" data-d="-1" aria-label="One fewer '+esc(t.name)+'"'+(n?'':' disabled')+'>−</button><span aria-live="polite">'+n+'</span><button type="button" data-q="'+t.id+'" data-d="1" aria-label="One more '+esc(t.name)+'"'+(n>=Math.min(t.maxQty,t.left==null?99:t.left)?' disabled':'')+'>+</button></div>'
+          :t.soldOut?'<button class="rg-btn alt sm" type="button" data-wl="'+t.id+'">Join waitlist</button>':'')+'</div></div>';
+    });
+    h+='<div class="rg-code"><input id="code" placeholder="Discount code" value="'+esc(code)+'" aria-label="Discount code"><button class="rg-btn alt sm" type="button" id="code-go">'+(code?'Change':'Apply')+'</button>'+(code&&quote&&quote.code?'<span style="color:var(--ok);font-weight:700">✓ '+esc(quote.code)+' applied</span> <button class="rg-link" type="button" id="code-x">Remove</button>':'')+'</div><div class="rg-err" id="err1"></div></div>';
+    // Step 2: attendees
+    var total=sumQty();
+    if(total){
+      syncPeople();
+      h+='<div class="rg-card"><h2><span class="rg-step">2</span>Who’s coming?</h2><p class="sub">These details go on each person’s name badge and ticket. Each person gets their own ticket with a QR code for check-in.</p>';
+      people.forEach(function(p,i){h+=personHtml(p,i)});
+      h+='</div>';
+      // Step 3: booker
+      h+='<div class="rg-card"><h2><span class="rg-step">3</span>Your details</h2><p class="sub">Who should we send the confirmation and receipt to?</p>'+
+        '<div style="margin-bottom:10px"><button class="rg-link" type="button" id="same">Same as the first attendee</button></div>'+
+        '<div class="rg-grid">'+bf('name','Full name','name')+bf('email','Email','email','email')+bf('phone','Phone <i>(optional)</i>','tel','tel')+bf('org','Company / ranch <i>(optional)</i>','organization')+'</div>'+
+        '<div id="lines"></div><div class="rg-err" id="err2"></div></div>';
+      h+='<div class="rg-sum"><div><small>'+total+' '+(total===1?'person':'people')+'</small><div class="tot" id="tot">…</div></div><button class="rg-btn" type="button" id="go">Continue</button></div>';
+    }
+    app.innerHTML=h;bind();if(total)requote();
+  }
+  function bf(k,label,ac,type){return '<div class="rg-f"><label for="b-'+k+'">'+label+'</label><input id="b-'+k+'" data-b="'+k+'" autocomplete="'+ac+'"'+(type?' type="'+type+'"':'')+' value="'+esc(buyer[k]||'')+'"></div>'}
+  function sumQty(){var t=0;for(var k in qty)t+=qty[k];return t}
+  // Keep one attendee per ticket chosen, keeping details already typed.
+  function syncPeople(){
+    var want=[];E.tickets.forEach(function(t){for(var i=0;i<(qty[t.id]||0);i++)want.push(t.id)});
+    var pool=people.slice(),out=[];
+    want.forEach(function(id){var k=pool.findIndex(function(p){return p.ticketId===id});if(k>=0){out.push(pool.splice(k,1)[0])}else out.push({ticketId:id,answers:{}})});
+    people=out;
+  }
+  function fld(i,k,label,mode,type,full){
+    if(mode==='off')return '';
+    var v=people[i][k]||'',id='p'+i+'-'+k;
+    var input=k==='country'?'<select id="'+id+'" data-p="'+i+'" data-k="'+k+'"><option value="">Choose…</option>'+COUNTRIES.map(function(c){return '<option'+(c===v?' selected':'')+'>'+c+'</option>'}).join('')+'</select>'
+      :'<input id="'+id+'" data-p="'+i+'" data-k="'+k+'" value="'+esc(v)+'"'+(type?' type="'+type+'"':'')+(k==='badgeName'?' maxlength="24" placeholder="'+esc(((people[i].first||'')+' '+(people[i].last||'')).trim())+'"':'')+'>';
+    return '<div class="rg-f'+(full?' full':'')+'"><label for="'+id+'">'+label+(mode==='optional'?' <i>(optional)</i>':'')+'</label>'+input+'</div>';
+  }
+  function personHtml(p,i){
+    var t=E.tickets.find(function(x){return x.id===p.ticketId})||{},F=E.fields,L=E.fieldLabels;
+    var h='<div class="rg-person"><div><h3>Attendee '+(i+1)+' <small>· '+esc(t.name)+'</small></h3><div class="rg-grid">'+
+      fld(i,'first','First name','required')+fld(i,'last','Last name','required')+fld(i,'email','Email','required','email',true)+
+      fld(i,'badgeName',L.badgeName,F.badgeName)+fld(i,'title',L.title,F.title)+fld(i,'company',L.company,F.company)+fld(i,'country',L.country,F.country)+fld(i,'phone',L.phone,F.phone,'tel')+
+      fld(i,'dietary',L.dietary,F.dietary,'',true)+fld(i,'accessibility',L.accessibility,F.accessibility,'',true);
+    E.questions.forEach(function(q){
+      var v=p.answers[q.id],id='p'+i+'-q-'+q.id;
+      if(q.type==='checkbox')h+='<div class="rg-f check full"><label><input type="checkbox" id="'+id+'" data-p="'+i+'" data-qa="'+q.id+'"'+(v?' checked':'')+'>'+esc(q.label)+(q.required?'':' <i>(optional)</i>')+'</label></div>';
+      else if(q.type==='select')h+='<div class="rg-f full"><label for="'+id+'">'+esc(q.label)+(q.required?'':' <i>(optional)</i>')+'</label><select id="'+id+'" data-p="'+i+'" data-qa="'+q.id+'"><option value="">Choose…</option>'+q.options.map(function(o){return '<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select></div>';
+      else h+='<div class="rg-f full"><label for="'+id+'">'+esc(q.label)+(q.required?'':' <i>(optional)</i>')+'</label><input id="'+id+'" data-p="'+i+'" data-qa="'+q.id+'" value="'+esc(v||'')+'"></div>';
+    });
+    h+='</div></div><div><div class="rg-badge" id="badge'+i+'" aria-hidden="true">'+badgeInner(p,t)+'</div><div class="rg-badge-cap">Badge preview</div></div></div>';
+    return h;
+  }
+  function badgeInner(p,t){
+    var name=(p.badgeName||((p.first||'')+' '+(p.last||'')).trim())||'Your name';
+    var col=({Delegate:'#102b60',Speaker:'#af102c',Exhibitor:'#1f7a47',Sponsor:'#b8860b',Media:'#6a3d9a',Staff:'#333333'})[t.attendeeType]||'#102b60';
+    return '<div class="bt">'+esc(E.event.title)+'</div><div class="bn"><b>'+esc(name)+'</b>'+(p.company?'<span>'+esc(p.company)+'</span>':'')+(p.country?'<small>'+esc(p.country)+'</small>':'')+'</div><div class="bty" style="background:'+col+'">'+esc(t.attendeeType||'Delegate')+'</div>';
+  }
+  function bind(){
+    app.querySelectorAll('[data-cur]').forEach(function(b){b.onclick=function(){cur=b.dataset.cur;try{localStorage.setItem('twa-reg-cur',cur)}catch(e){}render()}});
+    app.querySelectorAll('[data-q]').forEach(function(b){b.onclick=function(){var id=b.dataset.q;qty[id]=Math.max(0,(qty[id]||0)+Number(b.dataset.d));if(sumQty()>E.maxPerBooking){qty[id]--;err('err1','You can book up to '+E.maxPerBooking+' people at a time.');return}render()}});
+    var cg=document.getElementById('code-go');if(cg)cg.onclick=function(){code=document.getElementById('code').value.trim().toUpperCase();if(!sumQty()){err('err1','Choose your tickets first, then apply the code.');return}requote(true)};
+    var cx=document.getElementById('code-x');if(cx)cx.onclick=function(){code='';render()};
+    app.querySelectorAll('[data-p]').forEach(function(el){
+      el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input',function(){
+        var i=+el.dataset.p,p=people[i];
+        if(el.dataset.qa)p.answers[el.dataset.qa]=el.type==='checkbox'?el.checked:el.value;else p[el.dataset.k]=el.value;
+        var t=E.tickets.find(function(x){return x.id===p.ticketId})||{},bd=document.getElementById('badge'+i);if(bd)bd.innerHTML=badgeInner(p,t);
+        var bn=document.getElementById('p'+i+'-badgeName');if(bn)bn.placeholder=((p.first||'')+' '+(p.last||'')).trim();
+      });
+    });
+    app.querySelectorAll('[data-b]').forEach(function(el){el.oninput=function(){buyer[el.dataset.b]=el.value}});
+    var same=document.getElementById('same');if(same)same.onclick=function(){var p=people[0]||{};buyer={name:((p.first||'')+' '+(p.last||'')).trim(),email:p.email||'',phone:p.phone||buyer.phone||'',org:p.company||buyer.org||''};['name','email','phone','org'].forEach(function(k){document.getElementById('b-'+k).value=buyer[k]})};
+    var go=document.getElementById('go');if(go)go.onclick=book;
+    bindWl();
+  }
+  function err(id,m){var e=document.getElementById(id);if(!e)return;e.textContent=m||'';e.classList.toggle('on',!!m);if(m)e.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  function requote(fromCode){
+    var items=Object.keys(qty).filter(function(k){return qty[k]}).map(function(k){return{ticketId:k,qty:qty[k]}});
+    api('/api/reg/'+encodeURIComponent(KEY)+'/quote',{items:items,currency:cur,code:code}).then(function(j){
+      if(!j._ok){if(code&&/code/i.test(j.error||'')){var bad=code;code='';quote=null;render();err('err1',j.error.replace('That discount code','The code '+bad));return}quote=null;err('err1',j.error);var t=document.getElementById('tot');if(t)t.textContent='—';return}
+      quote=j;if(fromCode){render();return}
+      var t=document.getElementById('tot');if(t)t.textContent=j.total?money(j.total):'Free';
+      var go=document.getElementById('go');if(go)go.textContent=!j.total?'Complete registration':E.paymentsOn?'Pay '+money(j.total)+' ›':'Save preview booking';
+      var L=document.getElementById('lines');if(L)L.innerHTML='<div class="rg-lines">'+j.lines.map(function(l){return '<div class="rg-line"><span>'+l.qty+' × '+esc(l.name)+(l.early?' (early bird)':'')+'</span><span>'+money(l.unit*l.qty)+'</span></div>'}).join('')+
+        (j.discount?'<div class="rg-line disc"><span>Code '+esc(j.code)+'</span><span>−'+money(j.discount)+'</span></div>':'')+'<div class="rg-line total"><span>Total</span><span>'+(j.total?money(j.total)+' '+cur.toUpperCase():'Free')+'</span></div></div>';
+    });
+  }
+  function book(){
+    if(busy)return;err('err2','');
+    var body={currency:cur,code:code,buyer:{name:val('b-name'),email:val('b-email'),phone:val('b-phone'),org:val('b-org')},attendees:people};
+    // Quick checks here; the server checks everything again.
+    for(var i=0;i<people.length;i++){var p=people[i];if(!(p.first||'').trim()||!(p.last||'').trim()||!/^\S+@\S+\.\S+$/.test(p.email||'')){err('err2','Fill in the name and email for attendee '+(i+1)+'.');var f=document.getElementById('p'+i+'-first');if(f)f.focus();return}}
+    var go=document.getElementById('go');busy=true;go.disabled=true;go.textContent='Saving…';
+    api('/api/reg/'+encodeURIComponent(KEY)+'/book',body).then(function(j){
+      if(!j._ok){busy=false;go.disabled=false;err('err2',j.error||'Something went wrong.');requote();return}
+      if(j.url){go.textContent='Opening secure checkout…';location.href=j.url;return}
+      location.href='registration-preview.html?event='+encodeURIComponent(KEY)+'&booking='+encodeURIComponent(j.token);
+    }).catch(function(){busy=false;go.disabled=false;err('err2','Couldn’t reach the server. Check your connection and try again.')});
+  }
+  function val(id){var e=document.getElementById(id);return e?e.value.trim():''}
+  // Waitlist
+  var wl=document.getElementById('wl'),wlTicket='';
+  function bindWl(){app.querySelectorAll('[data-wl]').forEach(function(b){b.onclick=function(){wlTicket=b.dataset.wl||'';err('wl-err','');wl.classList.add('on');document.getElementById('wl-name').focus()}})}
+  document.getElementById('wl-x').onclick=function(){wl.classList.remove('on')};
+  wl.addEventListener('click',function(e){if(e.target===wl)wl.classList.remove('on')});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')wl.classList.remove('on')});
+  document.getElementById('wl-go').onclick=function(){
+    var b=this;b.disabled=true;
+    api('/api/reg/'+encodeURIComponent(KEY)+'/waitlist',{ticketId:wlTicket,name:val('wl-name'),email:val('wl-email'),phone:val('wl-phone'),qty:val('wl-qty'),note:val('wl-note')}).then(function(j){
+      b.disabled=false;if(!j._ok){err('wl-err',j.error);return}
+      wl.querySelector('div').innerHTML='<div class="rg-done"><div class="ic">✓</div><h3>You’re on the waitlist</h3><p class="rg-muted">'+(j.already?'You were already on it. ':'')+'We’ll email you if a place opens up.</p><button class="rg-btn alt" type="button" onclick="this.closest(\'.rg-modal\').classList.remove(\'on\')">Close</button></div>';
+    });
+  };
+
+  // After booking (and after Stripe sends the buyer back).
+  function done(token,sid,cancelled){
+    function load(n){
+      (sid?api('/api/pay/status?session_id='+encodeURIComponent(sid)).catch(function(){return{}}):Promise.resolve({})).then(function(){return api('/api/reg/booking?t='+encodeURIComponent(token))}).then(function(j){
+        if(!j._ok){app.innerHTML='<div class="rg-card rg-center"><h2>Booking not found</h2></div>';return}
+        var b=j.booking,ok=['paid','free','comp','offline','preview'].indexOf(b.status)>=0,first=(b.buyer.name||'').split(/\s+/)[0];
+        if(b.status==='pending'&&sid&&n<6){setTimeout(function(){load(n+1)},2000)}
+        var title=ok?'You’re registered!':b.status==='pending'?(cancelled?'Payment not completed':'Almost there'):'Booking '+b.status;
+        var msg=ok?'Thanks'+(first?', '+esc(first):'')+'. Your booking reference is <b>'+esc(b.ref)+'</b>.'+(b.status==='paid'?' Stripe has emailed your receipt to '+esc(b.buyer.email)+'.':'')
+          :b.status==='pending'?(cancelled?'You left the payment page, so nothing was charged. Your places are held for about 40 minutes.':'Stripe hasn’t confirmed the payment yet. This page will update on its own.'):'';
+        var h='<div class="rg-card rg-done"><div class="ic'+(ok?'':b.status==='pending'?' wait':' bad')+'">'+(ok?'✓':b.status==='pending'?'…':'!')+'</div><h2>'+title+'</h2><p class="rg-muted">'+msg+'</p>'+
+          (b.status==='preview'?'<div class="rg-note" style="text-align:left">This is a <b>preview booking</b>: payments are off for this event, so nothing was charged.</div>':'')+
+          '<div class="rg-lines" style="text-align:left;max-width:520px;margin:18px auto 0">'+b.attendees.map(function(a){return '<div class="rg-line"><span>'+esc(a.first+' '+a.last)+' · '+esc(a.ticket)+'</span><span>'+(a.price?money(a.price,b.currency):'Free')+'</span></div>'}).join('')+
+          (b.discount?'<div class="rg-line disc"><span>Code '+esc(b.code||'')+'</span><span>−'+money(b.discount,b.currency)+'</span></div>':'')+'<div class="rg-line total"><span>Total</span><span>'+(b.total?money(b.total,b.currency)+' '+b.currency.toUpperCase():'Free')+'</span></div></div>'+
+          (j.confirmNote&&ok?'<p style="white-space:pre-line;max-width:520px;margin:16px auto 0">'+esc(j.confirmNote)+'</p>':'')+
+          '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px">'+(ok?'<a class="rg-btn" href="ticket.html?b='+encodeURIComponent(b.token)+'">View tickets &amp; QR codes</a>':'')+
+          (b.status==='pending'&&cancelled?'<a class="rg-btn" href="registration-preview.html?event='+encodeURIComponent(b.eventKey)+'">Start again</a>':'')+'</div>'+
+          (ok?'<p class="rg-muted" style="font-size:14px;margin-top:14px">Save this link: it’s how you get back to your tickets.</p>':'')+'</div>';
+        app.innerHTML=h;
+      });
+    }
+    load(0);
+  }
+})();
+</script>
+</body>
+</html>
