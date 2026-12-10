@@ -37,7 +37,11 @@ export const POST = handler(async (req) => {
   const by = a.name || a.email || 'Staff', note = String(b.note || '').trim().slice(0, 300);
   let p = await newPartnerCompany(m, company);
   p = (await q(`UPDATE partners SET fee_discount_type = $2, fee_discount_value = $3, fee_note = $4, fee_set_by = $5, updated_at = now() WHERE id = $1 RETURNING *`, [p.id, d.type, d.value, note, by]))[0];
-  const qt = quote(p, 'join');
+  // The member's partnership is already active: the new company is included, nothing to charge.
+  if (d.type !== 'free' && p.paid_until && new Date(p.paid_until) > new Date())
+    return json({ partner: (await loadPartners('id = $1', [p.id]))[0], payBy: 'included', total: 0, full: 0, discount: '', url: null, testMode: false });
+  const { poolFor } = await import('../../../../lib/partner-billing.js');
+  const qt = quote(p, 'join', await poolFor(p));
   const payBy = qt.cents === 0 ? 'free' : b.payBy === 'offline' ? 'offline' : 'card';
   const method = String(b.method || 'Check').trim().slice(0, 40) || 'Check';
   const name = m.name || m.company || '', email = m.email || '';

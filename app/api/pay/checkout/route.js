@@ -89,10 +89,13 @@ export const POST = handler(async (req) => {
     // One member can have several partner companies: b.partnerId picks which one, b.company names a new one.
     const action = ['join', 'renew', 'offering'].includes(b.action) ? b.action : 'renew';
     let pt;
-    if (action === 'join') pt = await newPartnerCompany(m, clip(b.company, 200));
+    // 'join' with partnerId activates a company the member already added (free to add; paid when its first offer is made).
+    if (action === 'join' && b.partnerId) { pt = await memberPartner(m.id, b.partnerId); if (!pt || pt.id !== b.partnerId) return fail('That company wasn\'t found.', 404); if (pt.paid_until && new Date(pt.paid_until) > new Date()) return fail((pt.company || 'This company') + ' is already active.'); }
+    else if (action === 'join') pt = await newPartnerCompany(m, clip(b.company, 200));
     else { pt = await memberPartner(m.id, b.partnerId); if (!pt) return fail('Become an Industry Partner first.', 404); }
     if (action === 'offering' && !(pt.paid_until && new Date(pt.paid_until) > new Date())) return fail('Renew this partnership before adding offerings.');
-    const qt = quote(pt, action === 'join' && pt.paid_until ? 'renew' : action);
+    const { poolFor } = await import('../../../../lib/partner-billing.js');
+    const qt = quote(pt, action === 'join' && pt.paid_until ? 'renew' : action, await poolFor(pt));
     name = m.name || m.company || ''; email = m.email || ''; meta = { memberId: m.id, partnerId: pt.id, action, discount: qt.discount || null, fullCents: qt.full }; ref = 'PARTNER-' + m.id;
     if (qt.cents === 0) { // complimentary: nothing to charge
       await recordPartnerCharge({ partnerId: pt.id, memberId: m.id, action, cents: 0, desc: qt.name + ' · ' + (pt.company || '') + ' (complimentary)', name, email, meta: { discount: qt.discount } });

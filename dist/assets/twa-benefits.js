@@ -7,7 +7,7 @@
   var PRICE_CHANGE = new Date('2027-03-01T00:00:00-06:00');
   // Industry Partner pricing, per year: $495 includes the first offering,
   // the second offering adds $295, and each offering after that adds $195.
-  var PARTNER_PRICES = { base: 495, second: 295, extra: 195 };
+  var PARTNER_PRICES = { base: 495, second: 99, extra: 99 };
   var PARTNER_FEE = PARTNER_PRICES.base;
   function partnerFee(n) { n = Math.max(1, Number(n) || 0); return PARTNER_PRICES.base + (n >= 2 ? PARTNER_PRICES.second : 0) + Math.max(0, n - 2) * PARTNER_PRICES.extra; }
   function offeringPrice(i) { return i <= 0 ? 0 : i === 1 ? PARTNER_PRICES.second : PARTNER_PRICES.extra; } // i = how many offerings already exist
@@ -90,6 +90,9 @@
   function optIn() { return api('POST', '/api/partner/optin').then(function (d) { setMine({ partner: d.partner }); changed(); return d.partner; }); }
   // Partner charges go through Stripe checkout; complimentary ones (set by TWA staff) finish right away.
   function checkout(action, company) { return api('POST', '/api/pay/checkout', { kind: 'partner', action: action, partnerId: action === 'join' ? undefined : state.myId, company: company }).then(function (d) { if (d.partnerId) setSel(d.partnerId); if (d.done) return load().then(function () { return d; }); return d; }); }
+  // Add a partner company (free), or activate the selected one (its yearly fee; free if TWA made it complimentary).
+  function addCompany(name) { return api('POST', '/api/partner/company', { company: name }).then(function (d) { setSel(d.partnerId); return load().then(function () { return d; }); }); }
+  function activate() { return api('POST', '/api/pay/checkout', { kind: 'partner', action: 'join', partnerId: state.myId }).then(function (d) { if (d.partnerId) setSel(d.partnerId); if (d.done) return load().then(function () { return d; }); return d; }); }
   function renew() { return api('POST', '/api/partner/renew').then(function (d) { setMine({ partner: d.partner }); changed(); return d.partner; }); }
   function myPartnerId() { return state.myId; }
   function setMyPartnerId() {}
@@ -161,7 +164,7 @@
 
   window.TWA = {
     pricing: { PRICE_CHANGE: PRICE_CHANGE, PLANS: PLANS, PARTNER_FEE: PARTNER_FEE, PARTNER_PRICES: PARTNER_PRICES, partnerFee: partnerFee, offeringPrice: offeringPrice, beforeIncrease: beforeIncrease, yearlyPrice: yearlyPrice, planPrice: planPrice, money: money },
-    partners: { all: allPartners, get: getPartner, save: savePartner, updateOffering: updateOffering, myId: myPartnerId, setMyId: setMyPartnerId, optIn: optIn, renew: renew, checkout: checkout, select: selectCompany, companies: function () { return state.companies || []; }, reload: load, state: state, scope: SCOPE,
+    partners: { all: allPartners, get: getPartner, save: savePartner, updateOffering: updateOffering, myId: myPartnerId, setMyId: setMyPartnerId, optIn: optIn, renew: renew, checkout: checkout, addCompany: addCompany, activate: activate, select: selectCompany, companies: function () { return state.companies || []; }, reload: load, state: state, scope: SCOPE,
       isActive: partnerActive, create: newPartner, newOffering: newOffering, discountLabel: discountLabel, priceLabel: priceLabel, savingsOf: savingsOf,
       offerExpired: offerExpired, flat: flat, homepageLogos: homepageLogos, publicBenefits: publicBenefits, checkoutBenefits: checkoutBenefits, resizeImage: resizeImage },
     esc: esc,

@@ -35,7 +35,8 @@ export const PATCH = handler(async (req, { params }) => {
       [id, d.type, d.value, String(b.pricing.note || '').trim().slice(0, 300), d.type ? by : null]);
   } else if (b.grant === 'year' || b.grant === 'offering') {
     const action = b.grant === 'year' ? 'renew' : 'offering';
-    const qt = quote(p, action);
+    const { poolFor } = await import('../../../../../lib/partner-billing.js');
+    const qt = quote(p, action, await poolFor(p));
     await recordPartnerCharge({ partnerId: p.id, memberId: p.member_id, action, cents: 0, name: p.contact_name || p.company, email: p.email,
       desc: qt.name + ' · ' + (p.company || '') + ' (complimentary, granted by staff)', meta: { by, fullCents: qt.full, note: String(b.note || '').trim().slice(0, 300) || null } });
   } else return fail('Nothing to change.');

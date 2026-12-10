@@ -42,8 +42,13 @@ export const PUT = handler(async (req) => {
   // Sync offerings
   const existing = await q('SELECT * FROM offerings WHERE partner_id = $1', [p.id]);
   const incoming = Array.isArray(b.offerings) ? b.offerings.slice(0, 50) : [];
-  const slots = Math.max(1, p.offering_slots || 1);
-  if (incoming.length > Math.max(slots, existing.length)) return fail('Pay for another offering before adding it.', 402);
+  const active = !!(p.paid_until && new Date(p.paid_until) > new Date());
+  if (!active && incoming.length > existing.length) return fail('Activate ' + (p.company || 'this company') + ' before adding an offering.', 402);
+  // Offerings share the member's pool of paid slots across their companies (a free company has its own).
+  const { poolFor } = await import('../../../../lib/partner-billing.js');
+  const pool = await poolFor(p), added = Math.max(0, incoming.length - existing.length);
+  const allowed = pool.shared ? pool.slots - pool.used : Math.max(1, p.offering_slots || 1) - existing.length;
+  if (added > Math.max(0, allowed)) return fail('Pay for another offering before adding it.', 402);
   const keep = new Set();
   for (const o of incoming) {
     const v = offeringFromClient(o);
