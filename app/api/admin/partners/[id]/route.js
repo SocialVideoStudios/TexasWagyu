@@ -34,3 +34,22 @@ export const PATCH = handler(async (req, { params }) => {
   } else return fail('Nothing to change.');
   return json({ partner: (await loadPartners('id = $1', [id]))[0] });
 });
+
+// Staff: delete an Industry Partner and its offerings. Refused while a joint membership package (Admin → Pricing)
+// or an event's payments (Edit event → Payments) still point at it, so nothing is left sending money nowhere.
+// Past payments stay in Membership & billing; the member stays a member; their own Stripe account isn't touched.
+export const DELETE = handler(async (req, { params }) => {
+  if (!(await sameOrigin())) return fail('Not allowed', 403);
+  const a = await currentAdmin(); if (!a) return fail('Not signed in', 401);
+  const { id } = await params;
+  const p = (await q('SELECT id, company FROM partners WHERE id = $1', [id]))[0];
+  if (!p) return fail('Partner not found', 404);
+  const name = p.company || 'This partner';
+  const pricing = ((await q(`SELECT value FROM settings WHERE key = 'pricing'`))[0] || {}).value || {};
+  const pk = (pricing.packages || []).filter((x) => x.partnerId === id).map((x) => x.name);
+  if (pk.length) return fail(name + ' is the partner association for ' + pk.join(' and ') + '. Choose a different partner for ' + (pk.length > 1 ? 'those packages' : 'that package') + ' in Pricing first.', 409);
+  const ev = await q(`SELECT title FROM events WHERE payee = $1 ORDER BY starts_on NULLS LAST`, ['partner:' + id]);
+  if (ev.length) return fail(name + ' receives the payments for ' + ev.map((e) => e.title).join(', ') + '. Change who gets paid under Edit event → Payments first.', 409);
+  await q('DELETE FROM partners WHERE id = $1', [id]); // offerings go with it (ON DELETE CASCADE)
+  return json({ ok: true, deleted: id, by: a.name || a.email || 'Staff' });
+});
