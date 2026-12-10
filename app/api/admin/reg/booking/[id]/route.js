@@ -1,3 +1,4 @@
+import { staffFor } from '../../../../../../lib/reg-demo.js';
 import { json, fail, readJson, sameOrigin, currentAdmin } from '../../../../../../lib/auth.js';
 import { handler } from '../../../../../../lib/handler.js';
 import { q } from '../../../../../../lib/db.js';
@@ -8,9 +9,11 @@ export const dynamic = 'force-dynamic';
 // full or part, through Stripe), 'note' (staff notes), 'buyer' (fix the booker's details).
 export const POST = handler(async (req, { params }) => {
   if (!(await sameOrigin())) return fail('Not allowed', 403);
-  const admin = await currentAdmin(); if (!admin) return fail('Not signed in', 401);
-  const by = admin.name || admin.email, id = parseInt((await params).id, 10), b = await readJson(req);
-  const bk = (await q('SELECT * FROM reg_bookings WHERE id = $1', [id]))[0]; if (!bk) return fail('Booking not found.', 404);
+  const id = parseInt((await params).id, 10), b = await readJson(req);
+  const bk = (await q('SELECT * FROM reg_bookings WHERE id = $1', [id]))[0];
+  const admin = await staffFor(bk ? bk.event_key : ''); if (!admin) return fail('Not signed in', 401);
+  if (!bk) return fail('Booking not found.', 404);
+  const by = admin.name || admin.email;
   const att = await q('SELECT id FROM reg_attendees WHERE booking_id = $1', [id]);
   const logAll = (x, msg) => Promise.all(att.map((a) => logChange(x, a.id, by, msg)));
   if (b.action === 'note') { await q('UPDATE reg_bookings SET notes = $2, updated_at = now() WHERE id = $1', [id, String(b.notes || '').slice(0, 2000)]); return json({ ok: true }); }

@@ -1,3 +1,4 @@
+import { staffFor } from '../../../../../../lib/reg-demo.js';
 import { json, fail, readJson, sameOrigin, currentAdmin } from '../../../../../../lib/auth.js';
 import { handler } from '../../../../../../lib/handler.js';
 import { q } from '../../../../../../lib/db.js';
@@ -7,9 +8,11 @@ export const dynamic = 'force-dynamic';
 // 'cancel', 'restore', 'checkin', 'undo-checkin'.
 export const PATCH = handler(async (req, { params }) => {
   if (!(await sameOrigin())) return fail('Not allowed', 403);
-  const admin = await currentAdmin(); if (!admin) return fail('Not signed in', 401);
-  const by = admin.name || admin.email, id = parseInt((await params).id, 10), b = await readJson(req);
-  const a = (await q('SELECT * FROM reg_attendees WHERE id = $1', [id]))[0]; if (!a) return fail('Attendee not found.', 404);
+  const id = parseInt((await params).id, 10), b = await readJson(req);
+  const a = (await q('SELECT * FROM reg_attendees WHERE id = $1', [id]))[0];
+  const admin = await staffFor(a ? a.event_key : ''); if (!admin) return fail('Not signed in', 401);
+  if (!a) return fail('Attendee not found.', 404);
+  const by = admin.name || admin.email;
   const cfg = await getConfig(a.event_key);
   const r = await tx(async (x) => {
     if (b.action === 'edit' || b.action === 'transfer') {

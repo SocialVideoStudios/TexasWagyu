@@ -40,13 +40,13 @@
     if(!j._ok){app.innerHTML='<div class="rg-card rg-center"><h2>Event not found</h2><p class="rg-muted">Check the link and try again.</p></div>';return}
     E=j;cur=E.currencies[0]||'usd';
     try{var saved=localStorage.getItem('twa-reg-cur');if(saved&&E.currencies.indexOf(saved)>=0)cur=saved}catch(e){}
-    if(E.status!=='open'||!E.paymentsOn)document.getElementById('rg-pill').hidden=false;
+    if(E.status!=='open'||!E.paymentsOn||KEY==='reg-demo')document.getElementById('rg-pill').hidden=false;
     render();
   });
 
   function hero(){
     var ev=E.event;
-    return '<section class="rg-hero'+(ev.photo?' has-photo':'')+'"'+(ev.photo?' style="--photo:url(\''+esc(ev.photo)+'\')"':'')+'><div class="rg-kick">Registration</div><h1>'+esc(ev.title)+'</h1>'+(ev.tagline?'<p>'+esc(ev.tagline)+'</p>':'')+
+    return '<section class="rg-hero'+(ev.photo?' has-photo':'')+'"'+(ev.photo?' style="--photo:url(\''+esc(/^(https?:)?\//.test(ev.photo)?ev.photo:'/'+ev.photo)+'\')"':'')+'><div class="rg-kick">Registration</div><h1>'+esc(ev.title)+'</h1>'+(ev.tagline?'<p>'+esc(ev.tagline)+'</p>':'')+
       '<div class="rg-meta">'+(ev.when?'<span>📅 '+esc(ev.when)+'</span>':'')+(ev.where?'<span>📍 '+esc(ev.where)+'</span>':'')+'</div></section>';
   }
   function render(){
@@ -58,7 +58,8 @@
     }
     var note='';
     if(E.status!=='open')note+='<div class="rg-note"><b>Staff preview.</b> Registration is still '+esc(E.status)+'. You can see the page because you’re signed in as TWA staff; bookings you make now are marked as tests.</div>';
-    if(!E.paymentsOn)note+='<div class="rg-note"><b>Payments are off for this event.</b> Bookings are saved as <b>preview</b> bookings and nobody is charged.</div>';
+    if(KEY==='reg-demo')note+='<div class="rg-note" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span><b>Practice event.</b> Book as many people as you like; nothing is charged. Try codes <b>SPEAKER</b> (free) and <b>EARLY10</b>.</span><a class="rg-btn alt sm" href="registration-portal.html">← Demo portal</a></div>';
+    else if(!E.paymentsOn)note+='<div class="rg-note"><b>Payments are off for this event.</b> Bookings are saved as <b>preview</b> bookings and nobody is charged.</div>';
     h+=note;
     if(E.intro)h+='<div class="rg-card"><p style="margin:0;white-space:pre-line">'+esc(E.intro)+'</p></div>';
     // Step 1: tickets

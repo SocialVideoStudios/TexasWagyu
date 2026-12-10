@@ -1,3 +1,4 @@
+import { staffFor } from '../../../../../../lib/reg-demo.js';
 import { json, fail, readJson, sameOrigin, currentAdmin } from '../../../../../../lib/auth.js';
 import { handler } from '../../../../../../lib/handler.js';
 import { q } from '../../../../../../lib/db.js';
@@ -7,8 +8,9 @@ export const dynamic = 'force-dynamic';
 // another event, cancelled, unpaid or already used.
 export const POST = handler(async (req, { params }) => {
   if (!(await sameOrigin())) return fail('Not allowed', 403);
-  const admin = await currentAdmin(); if (!admin) return fail('Not signed in', 401);
-  const key = (await params).key, b = await readJson(req);
+  const key = (await params).key;
+  const admin = await staffFor(key); if (!admin) return fail('Not signed in', 401);
+  const _k = key, b = await readJson(req);
   const raw = String(b.code || '').trim().toUpperCase();
   const code = (raw.match(/[A-Z0-9]{8}$/) || [raw])[0];
   const a = (await q(`SELECT a.*, bk.status AS booking_status, bk.ref FROM reg_attendees a JOIN reg_bookings bk ON bk.id = a.booking_id WHERE a.code = $1`, [code]))[0];

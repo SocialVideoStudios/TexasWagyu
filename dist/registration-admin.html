@@ -73,7 +73,7 @@ table.at{width:100%;border-collapse:collapse;margin-top:14px;background:#fff;bor
 <script>
 (function(){
   var app=document.getElementById('app'),md=document.getElementById('md'),mdIn=document.getElementById('md-in');
-  var EVENTS=[],KEY='',CFG=null,CODES=[],DATA=null,TAB='people',filt={q:'',ticket:'',type:'',status:'valid',checked:''};
+  var EVENTS=[],ADMIN=false,DEMO='reg-demo',KEY='',CFG=null,CODES=[],DATA=null,TAB='people',filt={q:'',ticket:'',type:'',status:'valid',checked:''};
   var VALID=['paid','free','comp','offline','preview'];
   function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function money(n,c){return (c==='aud'?'A$':'$')+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -87,10 +87,10 @@ table.at{width:100%;border-collapse:collapse;margin-top:14px;background:#fff;bor
 
   api('/api/admin/reg').then(function(j){
     if(j._s===401){app.innerHTML='<div class="rg-card gate rg-center"><h2>Staff sign-in needed</h2><p class="rg-muted">Sign in to the TWA admin dashboard, then come back to this page.</p><a class="rg-btn" href="/admin-login.html?next='+encodeURIComponent(location.pathname.slice(1)+location.search)+'">Sign in</a></div>';return}
-    EVENTS=j.events||[];
+    EVENTS=j.events||[];ADMIN=!!j.admin;DEMO=j.demoKey||DEMO;
     var p=new URLSearchParams(location.search);KEY=p.get('event')||'';
     try{KEY=KEY||localStorage.getItem('twa-reg-admin-event')||''}catch(e){}
-    if(!EVENTS.some(function(e){return e.key===KEY}))KEY=(EVENTS[0]||{}).key||'';
+    if(!EVENTS.some(function(e){return e.key===KEY}))KEY=ADMIN?((EVENTS.find(function(e){return e.key!==DEMO})||EVENTS[0]||{}).key||''):DEMO;
     if(p.get('tab'))TAB=p.get('tab');
     loadEvent();
   });
@@ -102,7 +102,8 @@ table.at{width:100%;border-collapse:collapse;margin-top:14px;background:#fff;bor
   function reloadPeople(quiet){return api('/api/admin/reg/'+encodeURIComponent(KEY)+'/people').then(function(j){DATA=j;if(!quiet&&TAB!=='setup'&&TAB!=='checkin')renderTab()})}
   function render(){
     var ev=EVENTS.find(function(e){return e.key===KEY})||{};
-    app.innerHTML='<div class="ad-top"><div><div class="rg-kick" style="color:var(--red)">Event registration · preview</div><h1>'+esc(ev.title||'')+'</h1><div class="rg-muted">'+esc(ev.when||'')+' · Registration <span class="st '+(CFG.status==='open'?'paid':CFG.status==='closed'?'x':'pending')+'">'+esc(CFG.status)+'</span> · Payments <span class="st '+(CFG.paymentsOn?'paid':'pending')+'">'+(CFG.paymentsOn?'on':'off')+'</span></div></div>'+
+    var demoBar=KEY===DEMO?'<div class="rg-note" style="margin:0 0 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span><b>Practice event.</b> Everything here is sample data and nothing is charged. Try anything: you can reset it from the portal.'+(ADMIN?'':' Real events need a staff sign-in.')+'</span><a class="rg-btn alt sm" href="registration-portal.html">← Demo portal</a></div>':'';
+    app.innerHTML=demoBar+'<div class="ad-top"><div><div class="rg-kick" style="color:var(--red)">Event registration · preview</div><h1>'+esc(ev.title||'')+'</h1><div class="rg-muted">'+esc(ev.when||'')+' · Registration <span class="st '+(CFG.status==='open'?'paid':CFG.status==='closed'?'x':'pending')+'">'+esc(CFG.status)+'</span> · Payments <span class="st '+(CFG.paymentsOn?'paid':'pending')+'">'+(CFG.paymentsOn?'on':'off')+'</span></div></div>'+
       '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="ev" aria-label="Event">'+EVENTS.map(function(e){return '<option value="'+esc(e.key)+'"'+(e.key===KEY?' selected':'')+'>'+esc(e.title)+'</option>'}).join('')+'</select>'+
       '<a class="rg-btn alt sm" target="_blank" href="registration-preview.html?event='+encodeURIComponent(KEY)+'">Open booking page ↗</a></div></div>'+
       '<div class="tabs" role="tablist">'+[['people','Attendees'],['bookings','Bookings'],['checkin','Check-in'],['badges','Badges'],['waitlist','Waitlist ('+((DATA.waitlist||[]).filter(function(w){return w.status==='waiting'}).length)+')'],['setup','Setup']].map(function(t){return '<button role="tab" type="button" data-tab="'+t[0]+'" class="'+(TAB===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div><div id="tab"></div>';
@@ -328,7 +329,7 @@ table.at{width:100%;border-collapse:collapse;margin-top:14px;background:#fff;bor
     function draw(){
       T.innerHTML='<div class="rg-card"><h2>Registration</h2><div class="rg-grid">'+
         '<div class="rg-f"><label for="s-status">Status</label><select id="s-status">'+[['draft','Draft: only staff can see the booking page'],['open','Open: anyone with the link can book'],['closed','Closed: no new bookings (waitlist only)']].map(function(o){return '<option value="'+o[0]+'"'+(c.status===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></div>'+
-        '<div class="rg-f"><label>&nbsp;</label><label class="sw"><input type="checkbox" id="s-pay"'+(c.paymentsOn?' checked':'')+'> Take payments by card (Stripe)</label></div>'+
+        '<div class="rg-f"><label>&nbsp;</label><label class="sw"><input type="checkbox" id="s-pay"'+(c.paymentsOn?' checked':'')+(KEY===DEMO?' disabled':'')+'> Take payments by card (Stripe)'+(KEY===DEMO?' <i style="font-weight:500;color:var(--muted)">(always off on the practice event)</i>':'')+'</label></div>'+
         '<div class="rg-f"><label>Currencies offered</label><label class="sw" style="display:inline-flex;margin-right:16px"><input type="checkbox" data-cur="usd"'+(c.currencies.indexOf('usd')>=0?' checked':'')+'> USD</label><label class="sw" style="display:inline-flex"><input type="checkbox" data-cur="aud"'+(c.currencies.indexOf('aud')>=0?' checked':'')+'> AUD</label></div>'+
         '<div class="rg-f"><label for="s-cap">Event capacity <i>(blank = no limit)</i></label><input id="s-cap" type="number" min="0" value="'+(c.capacity==null?'':c.capacity)+'"></div>'+
         '<div class="rg-f"><label for="s-max">Most people per booking</label><input id="s-max" type="number" min="1" max="50" value="'+c.maxPerBooking+'"></div>'+
