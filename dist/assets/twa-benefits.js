@@ -26,6 +26,8 @@
     return yearlyPrice(planKey, d);
   }
   function money(n) { return '$' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 }); }
+  // Business categories from Admin (partners can add their own via "Other").
+  try { fetch('/api/partner-categories', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (!j || !j.categories) return; var c = window.TWA && TWA.CATEGORIES; if (c) { c.length = 0; j.categories.concat([j.other || 'Other']).forEach(function (x) { c.push(x); }); } try { window.dispatchEvent(new Event('twa-categories')); } catch (e) {} }).catch(function () {}); } catch (e) {}
   // Live prices from Admin → Pricing replace the defaults above once they load.
   try {
     fetch('/api/pricing', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -74,7 +76,9 @@
     var i = cache.partners.findIndex(function (p) { return p.id === partner.id; });
     if (i >= 0) cache.partners[i] = partner; else cache.partners.push(partner);
     var req;
-    if (SCOPE === 'mine') req = api('PUT', '/api/partner/mine', partner).then(function (d) { setMine(d); });
+    if (SCOPE === 'mine') req = api('PUT', '/api/partner/mine', partner).then(function (d) { setMine(d);
+      var c = d.category; if (c && (c.added || c.corrected)) { var L = window.TWA && TWA.CATEGORIES; if (L && L.indexOf(c.category) < 0) { L.splice(Math.max(0, L.length - 1), 0, c.category); L.sort(function (a, b) { return a === 'Other' ? 1 : b === 'Other' ? -1 : a.localeCompare(b); }); } try { window.dispatchEvent(new Event('twa-categories')); } catch (e) {}
+        notify(c.added ? 'Added “' + c.category + '” to the business categories.' : 'Saved under “' + c.category + '”, which is already on the list.'); } });
     else if (SCOPE === 'admin') req = api('PATCH', '/api/admin/partners/' + encodeURIComponent(partner.id), { logoStatus: partner.logoStatus }).then(function (d) { var j = cache.partners.findIndex(function (p) { return p.id === partner.id; }); if (j >= 0 && d.partner) cache.partners[j] = d.partner; });
     else req = Promise.resolve();
     req.then(changed).catch(function (e) { notify(e.message || 'Could not save. Please try again.'); load(); });

@@ -68,7 +68,7 @@
       <div class="ipf-sec"><div class="ipf-head"><b>Business</b><span>How your company appears to TWA members.</span></div>
         <div class="ip-grid">
           <div class="field"><label for="ip-name">Company name <i>*</i></label><input class="control" id="ip-name" required placeholder="Company name"></div>
-          <div class="field"><label for="ip-category">Category <i>*</i></label><select class="control" id="ip-category" required></select></div>
+          <div class="field"><label for="ip-category">Category <i>*</i></label><select class="control" id="ip-category" required></select><div id="ip-cat-other-box" hidden style="margin-top:8px"><input class="control" id="ip-cat-other" maxlength="40" spellcheck="true" autocapitalize="sentences" placeholder="Name your category, e.g. Fencing & corrals"><small style="display:block;margin-top:4px;color:#6b7680;font-size:12px">We’ll add it to the list. Check the spelling; TWA may tidy it up.</small></div></div>
           <div class="field"><label for="ip-ein">EIN, if your business has one <span class="ipf-lock">🔒 Private · TWA staff only</span></label><input class="control" id="ip-ein" inputmode="numeric" placeholder="12-3456789" maxlength="10"><small style="display:block;margin-top:4px;color:#6b7680;font-size:12px">Sole proprietor? Leave this blank. Don’t enter your Social Security number here; Stripe asks for it securely when you connect payments.</small></div>
           <div class="field"><label for="ip-website">Website</label><input class="control" id="ip-website" type="url" placeholder="https://yourcompany.com"></div>
         </div></div>
@@ -191,7 +191,11 @@
   const $=id=>document.getElementById(id);
   const join=$('ip-join'),portal=$('ip-portal'),pill=$('ip-pill'),editor=$('ip-editor'),offersEl=$('ip-offers');
   let logoData='';
-  $('ip-category').innerHTML='<option value="">Choose a category</option>'+TWA.CATEGORIES.map(c=>'<option>'+esc(c)+'</option>').join('');
+  function fillCats(cur){const sel=$('ip-category'),v=cur!=null?cur:sel.value,list=TWA.CATEGORIES.filter(c=>c!=='Other');if(v&&v!=='Other'&&!list.includes(v))list.push(v);
+    sel.innerHTML='<option value="">Choose a category</option>'+list.map(c=>'<option>'+esc(c)+'</option>').join('')+'<option value="Other">Other (name your own)…</option>';sel.value=v||'';otherBox()}
+  function otherBox(){const o=$('ip-category').value==='Other';$('ip-cat-other-box').hidden=!o;if(!o)$('ip-cat-other').value=''}
+  fillCats('');$('ip-category').addEventListener('change',()=>{otherBox();if($('ip-category').value==='Other')$('ip-cat-other').focus()});
+  window.addEventListener('twa-categories',()=>fillCats());
   const fmtDate=iso=>iso?new Date(iso).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'—';
   const mine=()=>{const id=P.myId();return id?P.get(id):null};const st=P.state;
   const STATUS={draft:['Draft','gray'],pending:['Pending TWA review','gold'],approved:['Live on Member Benefits','green'],hidden:['Not shown publicly','red']};
@@ -208,7 +212,7 @@
     const logoTile=!p.logo?'<div class="ip-tile"><small>Homepage logo</small><label class="ip-tile-act" for="ip-logo">+ Upload your logo</label><span>Scrolls on the TWA homepage</span></div>':'<div class="ip-tile ip-tile-logo"><img src="'+esc(p.logo)+'" alt=""><div><small>Homepage logo</small><b>'+(p.logoStatus==='approved'?(active?'On the homepage':'Paused'):p.logoStatus==='hidden'?'Not shown':'Pending approval')+'</b><span>'+(p.logoStatus==='approved'?(active?'Scrolling now':'Renew to show it'):p.logoStatus==='hidden'?'Hidden by TWA':'TWA reviews new logos')+'</span></div></div>';
     $('ip-status').innerHTML='<div class="ip-tiles'+(active?'':' expired')+'"><div class="ip-tile"><small>Partnership</small><b class="ip-state">'+(active?'Active':unpaid?'Not active yet':'Expired')+'</b><span>'+(p.paidUntil?(active?'Paid through ':'Ended ')+fmtDate(p.paidUntil):'Activates with your first offering')+'</span>'+(soon&&!unpaid?'<button type="button" class="ip-tile-act" id="ip-renew" style="border:0;background:none;padding:0;cursor:pointer;text-align:left">'+(p.paidUntil?'Renew for 1 year':'Pay to activate')+' · '+(fee>0?money(fee):'free')+'</button>':'')+'</div><div class="ip-tile"><small>Annual fee</small><b>'+(bl.discountType==='free'?'Free':money(fee))+'</b><span>'+(bl.discountLabel&&bl.discountType!=='free'?esc(bl.discountLabel)+' · ':bl.discountType==='free'?'Complimentary · ':'')+(slots<=1?'Includes 1 offering':slots+' offerings')+(bl.shared&&bl.poolCompanies>1?' · all '+bl.poolCompanies+' companies':'')+'</span></div><div class="ip-tile"><small>Offerings</small><b>'+nO+'</b><span>'+((p.offerings||[]).filter(o=>o.status==='approved').length)+' live · '+((p.offerings||[]).filter(o=>o.status==='pending').length)+' in review</span></div>'+logoTile+'</div>';
     const r=$('ip-renew');if(r)r.onclick=()=>{r.disabled=true;r.textContent='Opening secure payment…';P.checkout('renew').then(d=>{if(d.url){location.href=d.url;return}announce('Partnership renewed through '+fmtDate(((d.partner)||mine()||{}).paidUntil)+'.');render()}).catch(e=>{r.disabled=false;announce(e.message);render()})};
-    $('ip-name').value=p.company||'';$('ip-ein').value=p.ein||'';$('ip-website').value=p.website||'';$('ip-category').value=p.category||'';$('ip-contact').value=p.contactName||'';$('ip-email').value=p.email||'';$('ip-phone').value=p.phone||'';$('ip-about').value=p.description||'';
+    $('ip-name').value=p.company||'';$('ip-ein').value=p.ein||'';$('ip-website').value=p.website||'';fillCats(p.category||'');$('ip-contact').value=p.contactName||'';$('ip-email').value=p.email||'';$('ip-phone').value=p.phone||'';$('ip-about').value=p.description||'';
     logoData=p.logo||'';showLogo();
     const req=[['Company name',p.company],['Category',p.category],['Contact email',p.email]],done=req.filter(x=>x[1]).length;
     $('ip-progress').innerHTML=done===req.length?'<span class="ip-ok">✓ Complete</span> Shown with your offerings on the Member Benefits page.':'<span class="ipf-bar"><i style="width:'+Math.round(done/req.length*100)+'%"></i></span><span class="ip-need">'+done+' of '+req.length+' required</span>'+req.filter(x=>!x[1]).map(x=>'<span class="ipf-chip">'+x[0]+'</span>').join('');
@@ -349,8 +353,9 @@
     if(!v('ip-name')){msg.textContent='Enter your company name.';return}
     if(v('ip-ein')&&!/^\d{2}-\d{7}$/.test(v('ip-ein'))){msg.textContent='Enter a 9-digit EIN, like 12-3456789, or leave it blank if you don’t have one.';return}
     if(!v('ip-category')){msg.textContent='Choose a category.';return}
+    if(v('ip-category')==='Other'&&v('ip-cat-other').length<3){msg.textContent='Name your category (at least 3 letters), or choose one from the list.';$('ip-cat-other').focus();return}
     if(!/^\S+@\S+\.\S+$/.test(v('ip-email'))){msg.textContent='Enter a valid contact email.';return}
-    if((p.logo||'')!==logoData)p.logoStatus=logoData?'pending':'';Object.assign(p,{company:v('ip-name'),ein:v('ip-ein'),website:v('ip-website'),category:v('ip-category'),contactName:v('ip-contact'),email:v('ip-email'),phone:v('ip-phone'),description:v('ip-about'),logo:logoData});
+    if((p.logo||'')!==logoData)p.logoStatus=logoData?'pending':'';Object.assign(p,{company:v('ip-name'),ein:v('ip-ein'),website:v('ip-website'),category:v('ip-category'),categoryOther:v('ip-category')==='Other'?v('ip-cat-other'):'',contactName:v('ip-contact'),email:v('ip-email'),phone:v('ip-phone'),description:v('ip-about'),logo:logoData});
     try{P.save(p);$('ip-save').classList.remove('dirty');msg.textContent='✓ Saved';msg.style.color='#2f6b34';announce('Company details saved.');render()}catch(err){msg.textContent=err.message}});
   window.addEventListener('twa-partners-changed',()=>{if(editor.hidden)render()});
   render();

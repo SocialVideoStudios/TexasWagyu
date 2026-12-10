@@ -37,6 +37,11 @@ export const PUT = handler(async (req) => {
   }
   const ein = s(b.ein, 10);
   if (ein && !/^\d{2}-\d{7}$/.test(ein)) return fail('Enter a 9-digit EIN, like 12-3456789.');
+  // "Other" with a typed name adds it to the category list (tidied, and matched to an existing one if it's a near-miss).
+  const { resolveCategory } = await import('../../../../lib/categories.js');
+  const cat = await resolveCategory(s(b.category, 80), s(b.categoryOther, 60));
+  if (cat.error) return fail(cat.error);
+  b.category = cat.category;
   await q(`UPDATE partners SET company=$1, ein=$2, website=$3, category=$4, contact_name=$5, email=$6, phone=$7, description=$8, logo=$9, logo_status=$10, updated_at=now() WHERE id=$11`,
     [s(b.company, 200), ein, s(b.website, 300), s(b.category, 80), s(b.contactName, 120), s(b.email, 200), s(b.phone, 40), s(b.description, 2000), logo, logoStatus, p.id]);
   // Sync offerings
@@ -77,5 +82,5 @@ export const PUT = handler(async (req) => {
   }
   const gone = existing.filter((e) => !keep.has(e.id)).map((e) => e.id);
   if (gone.length) await q('DELETE FROM offerings WHERE id = ANY($1)', [gone]);
-  return json({ partner: await mine(m.id, p.id), partners: await list(m.id) });
+  return json({ partner: await mine(m.id, p.id), partners: await list(m.id), category: cat });
 });
