@@ -50,7 +50,7 @@
 .deal-price .none{color:var(--muted);font:600 12.5px var(--sans)}
 .deal-actions{position:relative;z-index:2;margin-top:0}
 .deal-actions .add{display:inline-flex;align-items:center;justify-content:center;gap:7px}
-.deal-actions .more{border:0;background:none;color:var(--navy);font-size:12px;font-weight:700;cursor:pointer;padding:6px 2px}
+.deal-actions a.more{text-decoration:none}.deal-actions .more{border:0;background:none;color:var(--navy);font-size:12px;font-weight:700;cursor:pointer;padding:6px 2px}
 .deal-card.soon{cursor:pointer}
 .deal-card.soon .deal-img img{filter:grayscale(.15)}
 .deal-soon{display:inline-block;align-self:flex-start;margin-top:auto;padding:6px 11px;border-radius:999px;background:#f1eee6;color:#5c6670;font-size:11.5px;font-weight:700}
@@ -87,7 +87,7 @@
 .bx-fact b{display:block;margin-top:3px;color:var(--navy);font-size:15px}
 .bx-fact.save{background:#e8f4ec}.bx-fact.save b{color:#11693d}
 .bx-redeem{margin:0 0 16px;padding:0;list-style:none;display:grid;gap:7px}
-.bx-redeem li{position:relative;padding-left:24px;color:#3d4d58;font-size:13.5px;line-height:1.45}
+.bx-redeem a{color:var(--navy);font-weight:800}.bx-redeem li{position:relative;padding-left:24px;color:#3d4d58;font-size:13.5px;line-height:1.45}
 .bx-redeem li:before{content:"✓";position:absolute;left:0;top:0;width:17px;height:17px;border-radius:50%;background:#e8f4ec;color:#1f7a47;font-size:10px;font-weight:900;display:grid;place-items:center}
 .bx-h{margin:0 0 8px;color:var(--navy);font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
 .bx-code{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 18px;padding:12px 14px;border:1.5px dashed #d4cfc3;border-radius:10px;font-size:13px;color:var(--muted)}
@@ -228,7 +228,7 @@ footer{background:var(--navy-deep)}.footer-inner small{color:rgba(255,255,255,.6
     return '<article class="deal-card'+(inCart?' in-cart':'')+'" data-offer="'+esc(o.id)+'"><div class="deal-img">'+logoHTML(p)+'</div>'+
       '<div class="deal-body"><span class="deal-badge">'+esc(P.discountLabel(o))+'</span><span class="deal-by">'+esc(p.company)+(p.category?' · '+esc(p.category):'')+'</span><button type="button" class="deal-open" data-offer="'+esc(o.id)+'" aria-haspopup="dialog">'+esc(o.title)+'</button><p>'+esc(o.description)+'</p>'+
       '<div class="deal-price">'+(sav?'<b>~'+money(sav)+'</b><small>est. savings / year</small>':pl?'<b style="font-size:19px">'+esc(pl)+'</b><small>member price</small>':'<span class="none">Member-only discount</span>')+'</div>'+
-      '<div class="deal-actions"><button type="button" class="add" data-add="'+esc(o.id)+'" aria-pressed="'+inCart+'">'+(inCart?'✓ In your cart':cartIcon+' Add to cart')+'</button><button type="button" class="more" data-offer="'+esc(o.id)+'">Details</button></div></div></article>';
+      '<div class="deal-actions"><button type="button" class="add" data-add="'+esc(o.id)+'" aria-pressed="'+inCart+'">'+(inCart?'✓ In your cart':cartIcon+' Add to cart')+'</button><button type="button" class="more" data-offer="'+esc(o.id)+'">Details</button>'+(String(o.redeemMethods||'').split(',').includes('visit')&&safeUrl(o.link)?'<a class="more" href="'+esc(safeUrl(o.link))+'" target="_blank" rel="noopener noreferrer" title="Opens '+esc(p.company)+'’s website">Website ↗</a>':'')+'</div></div></article>';
   }
   function soonCard(p){return '<article class="deal-card soon" data-partner="'+esc(p.id)+'"><div class="deal-img">'+logoHTML(p)+'</div><div class="deal-body"><span class="deal-by">Industry Partner'+(p.category?' · '+esc(p.category):'')+'</span><button type="button" class="deal-open" data-partner="'+esc(p.id)+'" aria-haspopup="dialog">'+esc(p.company)+'</button>'+(p.description?'<p>'+esc(p.description)+'</p>':'')+'<span class="deal-soon">Member offer coming soon</span></div></article>'}
   function render(){
@@ -262,7 +262,7 @@ footer{background:var(--navy-deep)}.footer-inner small{color:rgba(255,255,255,.6
   }
   // ---- details pop-up
   const ov=document.createElement('div');ov.className='bx-ov';ov.hidden=true;ov.innerHTML='<div class="bx" role="dialog" aria-modal="true" aria-labelledby="bx-title"><button type="button" class="bx-x" aria-label="Close">×</button><div id="bx-body"></div></div>';document.body.appendChild(ov);
-  const REDEEM={auto:'Applied automatically when you order through the partner as a TWA member',code:'Use your TWA member promo code at checkout',call:'Call the partner and mention your TWA membership'};
+  const REDEEM={auto:'Applied automatically when you order through the partner as a TWA member',code:'Use your TWA member promo code at checkout',call:'Call the partner and mention your TWA membership',visit:'Order on the partner’s website'};
   function findOffer(id){return offers().find(x=>x.offering.id===id)}
   function drawModal(){
     const body=$('bx-body');let p,o=null;
@@ -272,7 +272,7 @@ footer{background:var(--navy-deep)}.footer-inner small{color:rgba(255,255,255,.6
     if(o){const inCart=cart.includes(o.id),sav=P.savingsOf(o),pl=P.priceLabel(o),how=String(o.redeemMethods||'').split(',').filter(m=>REDEEM[m]);
       main='<span class="deal-badge">'+esc(P.discountLabel(o))+'</span><h2 id="bx-title">'+esc(o.title)+'</h2>'+(o.description?'<p class="bx-desc">'+esc(o.description)+'</p>':'')+
         '<div class="bx-facts">'+(sav?'<div class="bx-fact save"><small>Est. savings</small><b>~'+money(sav)+' / year</b></div>':'')+(pl?'<div class="bx-fact"><small>Member price</small><b>'+esc(pl)+'</b></div>':'')+'<div class="bx-fact"><small>Offer ends</small><b>'+(o.expires?esc(fdate(o.expires)):'Ongoing')+'</b></div></div>'+
-        (how.length?'<div class="bx-h">How to redeem</div><ul class="bx-redeem">'+how.map(m=>'<li>'+REDEEM[m]+'</li>').join('')+'</ul>':'')+
+        (how.length?'<div class="bx-h">How to redeem</div><ul class="bx-redeem">'+how.map(m=>'<li>'+(m==='visit'&&safeUrl(o.link)?'<a href="'+esc(safeUrl(o.link))+'" target="_blank" rel="noopener noreferrer">Order on '+esc(p.company)+'’s website ↗</a>':REDEEM[m])+'</li>').join('')+'</ul>':'')+
         '<div class="bx-code"><span>Member code &amp; redemption details</span><b>Unlock with TWA membership</b></div>'+
         '<div class="bx-buy"><button type="button" class="bx-add'+(inCart?' in':'')+'" data-add="'+esc(o.id)+'" aria-pressed="'+inCart+'">'+(inCart?'✓ In your cart · Remove':cartIcon+' Add to cart')+'</button>'+(link?'<a class="bx-visit" href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">Visit '+esc(p.company)+' ↗</a>':'')+'</div>'+
         '<p class="bx-cart" id="bx-cart"'+(cart.length?'':' hidden')+'>'+cart.length+' offer'+(cart.length===1?'':'s')+' in your cart. <a href="#" data-join>Join TWA to unlock '+(cart.length===1?'it':'them')+' ›</a></p>';

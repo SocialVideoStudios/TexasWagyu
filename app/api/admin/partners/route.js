@@ -11,7 +11,12 @@ export const dynamic = 'force-dynamic';
 export const GET = handler(async () => {
   await loadPartnerPrices();
   if (!(await currentAdmin())) return fail('Not signed in', 401);
-  return json({ partners: await loadPartners() });
+  const list = await loadPartners();
+  // Which member account each company belongs to (one member can own several partner companies).
+  const ids = [...new Set(list.map((p) => p.memberId).filter(Boolean))];
+  const mem = ids.length ? await q('SELECT id, name, email FROM members WHERE id = ANY($1)', [ids]) : [];
+  for (const p of list) { const m = mem.find((x) => x.id === p.memberId); p.owner = m ? { id: m.id, name: m.name || '', email: m.email || '' } : null; }
+  return json({ partners: list });
 });
 
 // Staff make a member an Industry Partner: full price, a discount, or free.

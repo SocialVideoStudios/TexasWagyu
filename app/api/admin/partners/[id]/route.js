@@ -19,6 +19,13 @@ export const PATCH = handler(async (req, { params }) => {
   const p = (await q('SELECT * FROM partners WHERE id = $1', [id]))[0];
   if (!p) return fail('Partner not found', 404);
   const by = a.name || a.email || 'Staff';
+  if (b.ownerEmail !== undefined) { // move this company to another member's account
+    const email = String(b.ownerEmail || '').trim().toLowerCase();
+    const m = (await q('SELECT id, name, email FROM members WHERE lower(email) = $1 AND archived_at IS NULL', [email]))[0];
+    if (!m) return fail('No member has the email ' + email + '. Add them as a member first.');
+    await q('UPDATE partners SET member_id = $2, updated_at = now() WHERE id = $1', [id, m.id]);
+    return json({ ok: true, owner: { id: m.id, name: m.name, email: m.email } });
+  }
   if (b.logoStatus !== undefined) {
     if (!['approved', 'hidden', 'pending'].includes(b.logoStatus)) return fail('Unknown logo status');
     await q('UPDATE partners SET logo_status = $1, updated_at = now() WHERE id = $2', [b.logoStatus, id]);
