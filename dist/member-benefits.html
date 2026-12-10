@@ -57,9 +57,9 @@
 .store-sub{grid-column:1/-1;margin:14px 0 -4px;color:var(--navy);font:normal 22px var(--serif)}
 /* cart */
 .cart-head .cart-icon{position:relative}
-.cart-n{position:absolute;z-index:1;top:-6px;right:-8px;box-shadow:0 0 0 2px #fff;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font:800 11px/20px var(--sans);text-align:center}
-.cart-n[hidden]{display:none}
-.cart-list li span{cursor:pointer}
+.cart-head .cart-n{position:absolute;z-index:1;top:-6px;right:-8px;box-shadow:0 0 0 2px #fff;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font:800 11px/20px var(--sans);text-align:center}
+.cart-head .cart-n{font:800 11px/20px var(--sans);color:#fff;display:block}.cart-head .cart-n[hidden]{display:none}
+.cart-list li span{cursor:pointer;line-height:1.3}.cart-list li small{margin-top:2px}.cart-compare{line-height:1.45}.cart-note{display:block;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);color:var(--muted);font-size:11.5px;line-height:1.45}
 .cart-pop{animation:cartPop .45s ease}
 @keyframes cartPop{0%{transform:scale(1)}30%{transform:scale(1.18)}100%{transform:scale(1)}}
 /* details pop-up */
@@ -195,7 +195,7 @@ footer{background:var(--navy-deep)}.footer-inner small{color:rgba(255,255,255,.6
   <div class="store-bar"><div class="store-filters" id="mb-cats" role="group" aria-label="Filter by category"></div><div class="store-search"><input id="mb-search" type="search" placeholder="Search partners and offers…" aria-label="Search member benefits"></div></div>
   <div class="store-layout">
     <div><p class="store-count" id="mb-result" aria-live="polite"></p><div class="store-grid" id="mb-grid"></div></div>
-    <aside class="cart" aria-label="Your cart"><div class="cart-head"><span class="cart-icon" aria-hidden="true"><b class="cart-n" id="cart-n" hidden>0</b><svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19.5" r="1.4" fill="currentColor"/><circle cx="17" cy="19.5" r="1.4" fill="currentColor"/></svg></span><div><small>Your cart · member savings</small><b id="cart-total">$0</b><span>estimated per year</span></div></div><ul class="cart-list" id="cart-list"></ul><p class="cart-empty" id="cart-empty">Add the partner offers you'd use to your cart to see what TWA membership saves you.</p><div class="cart-compare" id="cart-compare"></div><a class="cart-cta" id="cart-cta" data-join href="membership-checkout.html">Join TWA to unlock ›</a><a class="cart-renew" href="membership-checkout.html?mode=renew">Already a member? Renew here</a><p class="cart-fine">Savings are estimates provided by each Industry Partner. Promo codes are shared with active TWA members.</p></aside>
+    <aside class="cart" aria-label="Your cart"><div class="cart-head"><span class="cart-icon" aria-hidden="true"><b class="cart-n" id="cart-n" hidden>0</b><svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19.5" r="1.4" fill="currentColor"/><circle cx="17" cy="19.5" r="1.4" fill="currentColor"/></svg></span><div><small>Your cart</small><b id="cart-total">$0</b><span>estimated savings per year</span></div></div><ul class="cart-list" id="cart-list"></ul><p class="cart-empty" id="cart-empty">Add the partner offers you'd use to your cart to see what TWA membership saves you.</p><div class="cart-compare" id="cart-compare"></div><a class="cart-cta" id="cart-cta" data-join href="membership-checkout.html">Join TWA to unlock ›</a><a class="cart-renew" href="membership-checkout.html?mode=renew">Already a member? Renew here</a><p class="cart-fine">Savings are estimates provided by each Industry Partner. Promo codes are shared with active TWA members.</p></aside>
   </div>
   <div class="partner-cta"><div><h2>Become a TWA Industry Partner</h2><p>Reach Wagyu producers across the country. Industry Partners are listed here with their member benefit discounts. Starting at $495 per year.</p></div><a class="join" href="member-dashboard.html#industry-partner">Partner with TWA ›</a></div>
 </section>
@@ -253,12 +253,12 @@ footer{background:var(--navy-deep)}.footer-inner small{color:rgba(255,255,255,.6
     const picked=all.filter(x=>cart.includes(x.offering.id)),total=picked.reduce((s,x)=>s+P.savingsOf(x.offering),0),dues=TWA.pricing.yearlyPrice('preferred');
     $('cart-total').textContent=money(total);
     const n=$('cart-n');n.textContent=picked.length;n.hidden=!picked.length;
-    $('cart-list').innerHTML=picked.map(x=>'<li><span data-offer="'+esc(x.offering.id)+'" title="See details">'+esc(x.partner.company)+'<small>'+esc(x.offering.title)+' · '+esc(P.discountLabel(x.offering))+'</small></span><b>'+(P.savingsOf(x.offering)?money(P.savingsOf(x.offering)):'')+'</b><button type="button" aria-label="Remove '+esc(x.offering.title)+' from cart" data-rm="'+esc(x.offering.id)+'">×</button></li>').join('');
+    $('cart-list').innerHTML=picked.map(x=>'<li><span data-offer="'+esc(x.offering.id)+'" title="See details">'+esc(x.partner.company)+'<small>'+esc(x.offering.title)+'</small></span><b>'+(P.savingsOf(x.offering)?money(P.savingsOf(x.offering)):'')+'</b><button type="button" aria-label="Remove '+esc(x.offering.title)+' from cart" data-rm="'+esc(x.offering.id)+'">×</button></li>').join('');
     $('cart-empty').hidden=!!picked.length;
-    $('cart-compare').innerHTML=picked.length?(total>=dues&&total>0?'<b>Your membership pays for itself.</b> You\'d save about '+money(total)+' a year on a '+money(dues)+' membership.':total>0?'Membership is '+money(dues)+' a year. These picks save you about '+money(total)+'.':'Membership is '+money(dues)+' a year and unlocks every offer in your cart.'):'';
+    $('cart-compare').innerHTML=picked.length?(total>=dues&&total>0?'<b>Your membership pays for itself.</b> About '+money(total)+' a year in savings on a '+money(dues)+' membership.':total>0?'About '+money(total)+' a year in savings on a '+money(dues)+' membership.':'A '+money(dues)+' membership unlocks every offer in your cart.'):'';
     const buy=picked.reduce((t,x)=>{const n=Number(String(x.offering.price||'').replace(/[$,]/g,''))||0;return t+(n>0&&(x.offering.pricePeriod||'once')==='once'?n:0)},0);
-    $('cart-cta').textContent=picked.length?'Join TWA & check out · '+picked.length+' offer'+(picked.length===1?'':'s')+' ›':'Join TWA to unlock ›';
-    $('cart-compare').innerHTML+=picked.length?'<br><small style="color:var(--muted)">Your partner offers are added to your membership checkout'+(buy?' (partner purchases: '+money(buy)+')':'')+', so you pay for everything at once.</small>':'';
+    $('cart-cta').textContent=picked.length?'Join TWA & check out ›':'Join TWA to unlock ›';
+    $('cart-compare').innerHTML+=picked.length?'<span class="cart-note">'+(buy?'Partner purchases ('+money(buy)+') are added to your membership checkout, so you pay once.':'Your offers are added to your membership checkout.')+'</span>':'';
   }
   // ---- details pop-up
   const ov=document.createElement('div');ov.className='bx-ov';ov.hidden=true;ov.innerHTML='<div class="bx" role="dialog" aria-modal="true" aria-labelledby="bx-title"><button type="button" class="bx-x" aria-label="Close">×</button><div id="bx-body"></div></div>';document.body.appendChild(ov);
