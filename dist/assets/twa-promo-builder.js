@@ -62,7 +62,8 @@
     var note = '';
     if (p.status === 'rejected') note = '<div class="pb-note bad"><b>TWA asked for changes:</b> ' + esc(p.reviewNote || 'See the note from TWA.') + '</div>';
     else if (p.status === 'pending') note = '<div class="pb-note warn"><b>Waiting for TWA to approve.</b> ' + (p.hasLive ? 'Your approved version keeps running until then.' : 'It goes live once approved.') + '</div>';
-    else if (p.status === 'approved') note = '<div class="pb-note ok"><b>Live.</b> ' + (p.funnel ? 'TWA is showing it in the membership sign-up.' : 'Share the link or button below. TWA chooses which pop-up banners show in the membership sign-up.') + '</div>';
+    if (p.hasLive) { var where = ['from your <b>button and link</b> (below)']; if (p.scroll) where.push('as a <b>pop-up when visitors scroll</b> ' + (p.scrollPages ? 'these pages: ' + esc(p.scrollPages.split(/,\s*/).map(function (x) { return x === '/' ? 'home page' : x.replace(/^\//, '').replace(/\.html$/, ''); }).join(', ')) : 'the TWA website')); if (p.funnel) where.push('in the <b>membership sign-up</b>');
+      note += '<div class="pb-note ok"><b>' + (p.status === 'approved' ? 'Live' : 'Your approved version is live') + '</b> ' + where.join(', ') + '.' + (p.scroll || p.funnel ? '' : ' TWA chooses which banners also pop up on scroll or in the sign-up.') + '</div>'; }
     if (!c.active) note += '<div class="pb-note warn">' + esc(c.company) + '’s Industry Partner membership isn’t active, so this can’t go live until it is.</div>';
     if (!offers.some(function (o) { return o.live; })) note += '<div class="pb-note warn">You need an <b>approved offer</b> for the button to add. Add one under <a href="#industry-partner">Industry Partner</a>.</div>';
     app.innerHTML =
@@ -80,6 +81,7 @@
             : up('banner', 'Your banner image', 'Make it 2400 × 1000 px and keep the logo and words in the left two-thirds. Click the thumbnail to choose the part that must stay in view.')) +
           inp('bannerLabel', 'Corner label (optional)', 'e.g. Fort Worth, Texas · 2027')) +
       '</form><div class="pb-prev" id="pb-prev">' +
+        '<div class="pb-pv"><h4>Pop-up · from your button or on scroll<span>opens over the page they’re on</span></h4><div class="pb-fr" data-fr="pop"></div></div>' +
         '<div class="pb-pv"><h4>Membership sign-up · computer<span>what people see after choosing a membership</span></h4><div class="pb-fr" data-fr="desk"></div></div>' +
         '<div class="pb-row"><div class="pb-pv"><h4>Sign-up · phone</h4><div class="pb-fr" data-fr="phone"></div></div>' +
           '<div class="pb-pv" style="flex:1;min-width:260px"><h4>Image sizes<span>in the pop-up</span></h4><div id="pb-bans" style="display:grid;gap:12px"></div>' +
@@ -168,6 +170,7 @@
     if (!form || !window.TWAPromo) return;
     var prev = document.getElementById('pb-prev'); if (!prev) return;
     var W = prev.clientWidth || 640;
+    fit(frame('pop', 1280, 800), 'popup', W);
     fit(frame('desk', 1180, 800), 'funnel', W);
     fit(frame('phone', 390, 800), 'funnel', Math.min(240, W));
     var pw = app.querySelector('[data-fr="page"]'), pwW = pw ? Math.max(240, pw.parentNode.clientWidth) : 300;

@@ -113,7 +113,7 @@
   window.addEventListener('twa-partners-changed',()=>{box.dataset.done='';load()});load();
 })();
 </script>
-      <section class="section-card" id="popup-banners" hidden><div class="section-head"><div><h2>Pop-up Banners</h2><p>Build a pop-up banner for your offer once. New members see it as they join, and you get a button and link to share anywhere.</p></div><button class="button small" type="button" id="pb-new">+ New pop-up banner</button></div>
+      <section class="section-card" id="popup-banners" hidden><div class="section-head"><div><h2>Pop-up Banners</h2><p>Build a pop-up banner for your offer once. It opens from your own button or link, and TWA can also show it as visitors scroll the website or as people join.</p></div><button class="button small" type="button" id="pb-new">+ New pop-up banner</button></div>
         <div id="pb-app"><p class="note">Loading…</p></div>
       </section>
       <section class="section-card" id="messages"><div class="section-head"><div><div class="eyebrow">Messages</div><h2>Messages</h2><p>Talk with the TWA Office or message another TWA member directly.</p></div></div><div id="mem-dm"></div></section><section class="section-card" id="settings"><div class="section-head"><div><h2>Settings</h2><p>Connect the services you use with TWA.</p></div></div>
@@ -540,5 +540,5 @@
   }).catch(function(){})}
   (function w(n){fetch('/api/member/me',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(m){if(m){fill(m);history()}else if(n<120)setTimeout(function(){w(n+1)},2500)}).catch(function(){})})(0);
 })();
-</script><script src="/assets/twa-roles.js?v=1" defer></script><script src="/assets/twa-promo-builder.js?v=3" defer></script></body>
+</script><script src="/assets/twa-roles.js?v=1" defer></script><script src="/assets/twa-promo-builder.js?v=5" defer></script></body>
 </html>
