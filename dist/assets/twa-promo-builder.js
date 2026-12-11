@@ -4,6 +4,9 @@
 (function () {
   var sec = document.getElementById('popup-banners'), app = document.getElementById('pb-app'), navA = document.getElementById('nav-promos');
   if (!sec || !app) return;
+  // Staff use the same builder for TWA's own banners (admin-popups.html): no approval step, and the button can add any
+  // partner's offer, go to a link or open the membership sign-up.
+  var ADMIN = sec.getAttribute('data-admin') === '1', BASE = ADMIN ? '/api/admin/promos' : '/api/partner/promos';
   var D = null, cur = null, form = null, dirty = false, frames = {}, timer = 0;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function api(u, m, b) { return fetch(u, { method: m || 'GET', credentials: 'same-origin', cache: 'no-store', headers: { 'content-type': 'application/json' }, body: b ? JSON.stringify(b) : undefined }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._ok = r.ok; return j; }); }); }
@@ -29,11 +32,12 @@
   document.head.appendChild(st);
 
   function load(selectId) {
-    return api('/api/partner/promos').then(function (j) {
+    return api(ADMIN ? BASE + '?own=1' : BASE).then(function (j) {
       if (!j._ok) return;
       D = j; var has = (D.companies || []).length > 0;
       sec.hidden = !has; if (navA) navA.hidden = !has;
       if (!has) return;
+      if (!selectId && cur == null) selectId = new URLSearchParams(location.search).get('id');
       if (selectId) cur = selectId; if (!D.promos.some(function (p) { return p.id === cur; })) cur = D.promos[0] ? D.promos[0].id : null;
       render();
     });
@@ -45,16 +49,16 @@
       var names = cs.map(function (c, i) { return (i + 1) + '. ' + c.company; }).join('\n'), n = prompt('Which company is this pop-up banner for?\n\n' + names + '\n\nType its number:', '1');
       if (n === null) return; pick = cs[(parseInt(n, 10) || 1) - 1] || cs[0];
     }
-    api('/api/partner/promos', 'POST', { partnerId: pick.id }).then(function (j) { if (!j._ok) { alert(j.error); return; } D = j; dirty = false; cur = j.created; render(); toast('New pop-up banner started. We filled it in from your offer.'); });
+    api(BASE, 'POST', { partnerId: pick.id }).then(function (j) { if (!j._ok) { alert(j.error); return; } D = j; dirty = false; cur = j.created; render(); toast('New pop-up banner started. We filled it in from your offer.'); });
   });
 
   function promo() { return D.promos.find(function (p) { return p.id === cur; }); }
   function company(p) { return D.companies.find(function (c) { return c.id === p.partnerId; }) || {}; }
-  var STATUS = { draft: 'Draft', pending: 'Waiting for approval', approved: 'Live', rejected: 'Changes requested' };
+  var STATUS = ADMIN ? { draft: 'Draft (not published)', pending: 'Draft', approved: 'Published', rejected: 'Draft' } : { draft: 'Draft', pending: 'Waiting for approval', approved: 'Live', rejected: 'Changes requested' };
   function render() {
     var list = D.promos;
     if (!list.length) {
-      app.innerHTML = '<div class="pb-empty"><strong>Make your first pop-up banner</strong><p>A pop-up for one of your offers, shown to people as they join TWA, with a button you can share. We’ll fill it in from your offer so you can start editing straight away.</p><button class="button" type="button" id="pb-first">Start a pop-up banner</button></div>';
+      app.innerHTML = '<div class="pb-empty"><strong>Make your first pop-up banner</strong><p>' + (ADMIN ? 'A TWA pop-up for anything you want to promote: membership, an event, a page or a partner’s offer. It opens from a button or link, and you choose where else it shows.' : 'A pop-up for one of your offers, shown to people as they join TWA, with a button you can share. We’ll fill it in from your offer so you can start editing straight away.') + '</p><button class="button" type="button" id="pb-first">Start a pop-up banner</button></div>';
       document.getElementById('pb-first').onclick = function () { document.getElementById('pb-new').click(); }; return;
     }
     var p = promo(), c = company(p); form = JSON.parse(JSON.stringify(p.draft)); dirty = false;
@@ -63,13 +67,15 @@
     if (p.status === 'rejected') note = '<div class="pb-note bad"><b>TWA asked for changes:</b> ' + esc(p.reviewNote || 'See the note from TWA.') + '</div>';
     else if (p.status === 'pending') note = '<div class="pb-note warn"><b>Waiting for TWA to approve.</b> ' + (p.hasLive ? 'Your approved version keeps running until then.' : 'It goes live once approved.') + '</div>';
     if (p.hasLive) { var where = ['from your <b>button and link</b> (below)']; if (p.scroll) where.push('as a <b>pop-up when visitors scroll</b> ' + (p.scrollPages ? 'these pages: ' + esc(p.scrollPages.split(/,\s*/).map(function (x) { return x === '/' ? 'home page' : x.replace(/^\//, '').replace(/\.html$/, ''); }).join(', ')) : 'the TWA website')); if (p.funnel) where.push('in the <b>membership sign-up</b>');
-      note += '<div class="pb-note ok"><b>' + (p.status === 'approved' ? 'Live' : 'Your approved version is live') + '</b> ' + where.join(', ') + '.' + (p.scroll || p.funnel ? '' : ' TWA chooses which banners also pop up on scroll or in the sign-up.') + '</div>'; }
-    if (!c.active) note += '<div class="pb-note warn">' + esc(c.company) + '’s Industry Partner membership isn’t active, so this can’t go live until it is.</div>';
-    if (!offers.some(function (o) { return o.live; })) note += '<div class="pb-note warn">You need an <b>approved offer</b> for the button to add. Add one under <a href="#industry-partner">Industry Partner</a>.</div>';
+      note += '<div class="pb-note ok"><b>' + (p.status === 'approved' ? 'Live' : ADMIN ? 'Your published version is live' : 'Your approved version is live') + '</b> ' + where.join(', ') + '.' + (p.scroll || p.funnel ? '' : ADMIN ? ' Choose where else it shows under Admin → Partners → Pop-up banners.' : ' TWA chooses which banners also pop up on scroll or in the sign-up.') + '</div>'; }
+    if (!ADMIN && !c.active) note += '<div class="pb-note warn">' + esc(c.company) + '’s Industry Partner membership isn’t active, so this can’t go live until it is.</div>';
+    if (!ADMIN && !offers.some(function (o) { return o.live; })) note += '<div class="pb-note warn">You need an <b>approved offer</b> for the button to add. Add one under <a href="#industry-partner">Industry Partner</a>.</div>';
     app.innerHTML =
       '<div class="pb-tabs">' + list.map(function (x) { return '<button type="button" class="pb-tab' + (x.id === cur ? ' on' : '') + '" data-pick="' + x.id + '">' + esc(x.draft.headline || 'Untitled') + ' <span class="pb-st ' + x.status + '">' + STATUS[x.status] + '</span></button>'; }).join('') + '</div>' + note +
       '<div class="pb-grid"><form class="pb-form" id="pb-form" autocomplete="off">' +
-        grp('The offer', sel('offerId', 'Button adds this offer to their cart', offers.map(function (o) { return [o.id, o.title + ' · ' + o.price + (o.live ? '' : ' (not approved yet)')]; }), 'Members pay for it in the same checkout as their membership.') +
+        grp(ADMIN ? 'What the button does' : 'The offer', (ADMIN ? sel('action', 'When someone clicks yes', [['join', 'Open the membership sign-up'], ['link', 'Go to a page or link'], ['offer', 'Add a partner’s offer to their cart']], '', true) : '') +
+          (!ADMIN || form.action === 'offer' ? sel('offerId', 'Button adds this offer to their cart', offers.map(function (o) { return [o.id, o.title + ' · ' + o.price + (o.live ? '' : ' (not approved yet)')]; }), 'Members pay for it in the same checkout as their membership.') : '') +
+          (ADMIN && form.action === 'link' ? inp('link', 'Link', 'e.g. /registration-preview.html?event=connection or https://…') + '<small class="hint">A page on this site opens in place; another website opens in a new tab. In the membership sign-up it opens in a new tab and they carry on to checkout.</small>' : '') +
           '<div class="field pb-color-f"><label>Brand colour</label><div class="pb-color"><input type="color" name="color" value="' + esc(form.color) + '"><span class="note">Buttons, highlights and the deal box use this colour.</span></div></div>') +
         grp('Pop-up text', inp('kicker', 'Small label at the top', 'e.g. TWA Industry Partner') + inp('headline', 'Headline', 'e.g. Protect your herd this season') + inp('highlight', 'Words to highlight in colour (from the headline)', 'e.g. this season') + area('lead', 'Short description', '2–3 sentences about the offer')) +
         grp('Deal box', inp('dealTitle', 'Title', 'e.g. 15% off feed') + inp('dealSub', 'Second line', 'e.g. All orders through June') + inp('dealPill', 'Small tag', 'e.g. Members only') + '<small class="hint">The offer’s price shows in the corner of this box automatically.</small>') +
@@ -87,21 +93,21 @@
           '<div class="pb-pv" style="flex:1;min-width:260px"><h4>Image sizes<span>in the pop-up</span></h4><div id="pb-bans" style="display:grid;gap:12px"></div>' +
           '<h4 style="margin-top:16px">Your share button<span>for your website, emails and social posts</span></h4><div class="pb-fr" data-fr="page"></div></div></div>' +
       '</div></div>' +
-      '<div class="pb-bar"><span class="grow" id="pb-msg"><b>' + STATUS[p.status] + '</b>' + (p.missing.length ? ' · Before you can send it: ' + esc(p.missing.join('; ')) : '') + '</span>' +
-        '<button class="button secondary small" type="button" id="pb-del">Delete</button><button class="button secondary small" type="button" id="pb-save">Save draft</button><button class="button small" type="button" id="pb-send">' + (p.status === 'approved' ? 'Approved ✓' : p.status === 'pending' ? 'Sent for approval' : 'Send for approval') + '</button></div>' +
-      (p.hasLive ? '<div class="pb-grp" style="margin-top:14px"><h4>Share your live pop-up banner</h4><div class="pb-share"><input class="control" readonly id="pb-link" value="' + esc(location.origin + '/promo.html?p=' + p.id) + '"><button class="button secondary small" type="button" data-copy="pb-link">Copy link</button></div>' +
-        '<div class="pb-share"><input class="control" readonly id="pb-code" value="' + esc('<a href="' + location.origin + '/promo.html?p=' + p.id + '" style="display:inline-block;padding:12px 22px;border-radius:999px;background:' + p.live.color + ';color:#fff;font:700 15px Arial,sans-serif;text-decoration:none">' + (p.live.cta || 'See the offer') + ' →</a>') + '"><button class="button secondary small" type="button" data-copy="pb-code">Copy button code</button></div>' +
+      '<div class="pb-bar"><span class="grow" id="pb-msg"><b>' + STATUS[p.status] + '</b>' + (p.missing.length ? (ADMIN ? ' · Before you can publish: ' : ' · Before you can send it: ') + esc(p.missing.join('; ')) : '') + '</span>' +
+        '<button class="button secondary small" type="button" id="pb-del">Delete</button><button class="button secondary small" type="button" id="pb-save">Save draft</button><button class="button small" type="button" id="pb-send">' + (ADMIN ? (p.status === 'approved' ? 'Published ✓' : 'Publish') : p.status === 'approved' ? 'Approved ✓' : p.status === 'pending' ? 'Sent for approval' : 'Send for approval') + '</button></div>' +
+      (p.hasLive ? '<div class="pb-grp" style="margin-top:14px"><h4>Share your live pop-up banner</h4><div class="pb-share"><input class="control" readonly id="pb-share-link" value="' + esc(location.origin + '/promo.html?p=' + p.id) + '"><button class="button secondary small" type="button" data-copy="pb-share-link">Copy link</button></div>' +
+        '<div class="pb-share"><input class="control" readonly id="pb-share-code" value="' + esc('<a href="' + location.origin + '/promo.html?p=' + p.id + '" style="display:inline-block;padding:12px 22px;border-radius:999px;background:' + p.live.color + ';color:#fff;font:700 15px Arial,sans-serif;text-decoration:none">' + (p.live.cta || 'See the offer') + ' →</a>') + '"><button class="button secondary small" type="button" data-copy="pb-share-code">Copy button code</button></div>' +
         '<small class="hint" style="display:block;margin-top:6px;color:#869195;font-size:9.5px">The link and button always show your approved version.</small></div>' : '');
     bind(p); paint();
     function grp(t, h) { return '<div class="pb-grp"><h4>' + t + '</h4>' + h + '</div>'; }
     function inp(k, l, ph) { return '<div class="field"><label for="pb-' + k + '">' + l + '</label><input class="control" id="pb-' + k + '" name="' + k + '" value="' + esc(form[k]) + '" placeholder="' + esc(ph || '') + '"></div>'; }
     function area(k, l, ph) { return '<div class="field"><label for="pb-' + k + '">' + l + '</label><textarea class="control" id="pb-' + k + '" name="' + k + '" placeholder="' + esc(ph || '') + '" maxlength="320">' + esc(form[k]) + '</textarea></div>'; }
-    function sel(k, l, opts, hint) { return '<div class="field"><label for="pb-' + k + '">' + l + '</label><select class="control" id="pb-' + k + '" name="' + k + '"><option value="">Choose an offer…</option>' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === form[k] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>' + (hint ? '<small class="hint">' + hint + '</small>' : '') + '</div>'; }
+    function sel(k, l, opts, hint, noBlank) { return '<div class="field"><label for="pb-' + k + '">' + l + '</label><select class="control" id="pb-' + k + '" name="' + k + '">' + (noBlank ? '' : '<option value="">Choose an offer…</option>') + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === form[k] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>' + (hint ? '<small class="hint">' + hint + '</small>' : '') + '</div>'; }
     function up(k, l, hint) { var u = k === 'banner' ? p.draft.bannerUrl : p.draft.photoUrl; return '<div class="field"><label>' + l + '</label><div class="pb-up"><span class="thumb" data-focus title="Click to set the focus point" style="' + (u ? 'background-image:url(\'' + esc(u) + '\')' : '') + '"><i style="left:' + form.focusX + '%;top:' + form.focusY + '%"></i></span><label class="button secondary small">' + (u ? 'Replace' : 'Upload') + '<input type="file" accept="image/jpeg,image/png,image/webp" data-up="' + k + '"></label>' + (u ? '<button class="button secondary small" type="button" data-clear="' + k + '">Remove</button>' : '') + '</div><small class="hint">' + hint + '</small></div>'; }
   }
   // The data the renderer needs, from the form plus what only the server knows (logo, offer price, image URLs).
   function view() {
-    var p = promo(), c = company(p), o = (c.offers || []).find(function (x) { return x.id === form.offerId; });
+    var p = promo(), c = company(p), o = form.action === 'offer' ? (c.offers || []).find(function (x) { return x.id === form.offerId; }) : null;
     return Object.assign({}, form, { id: p.id, company: c.company, logo: p.draft.logo, bannerUrl: imgUrl(form.banner), photoUrl: imgUrl(form.photo), offer: o ? { id: o.id, title: o.title, price: o.price } : null });
   }
   var urls = {};
@@ -111,21 +117,21 @@
     var f = document.getElementById('pb-form');
     f.addEventListener('input', function (e) { var t = e.target; if (t.dataset.b != null) form.bullets[+t.dataset.b][t.dataset.bk] = t.value; else if (t.name) form[t.name] = t.value; dirty = true; schedule(); });
     f.addEventListener('input', changed); f.addEventListener('change', changed);
-    f.addEventListener('change', function (e) { var t = e.target; if (t.name === 'offerId' || t.name === 'color') { form[t.name] = t.value; dirty = true; schedule(); } });
+    f.addEventListener('change', function (e) { var t = e.target; if (t.name === 'offerId' || t.name === 'color') { form[t.name] = t.value; dirty = true; schedule(); } if (t.name === 'action') { form.action = t.value; dirty = true; rerenderForm(JSON.parse(JSON.stringify(form))); } });
     f.querySelectorAll('[data-mode]').forEach(function (b) { b.onclick = function () { form.bannerMode = b.dataset.mode; dirty = true; var keep = JSON.parse(JSON.stringify(form)); rerenderForm(keep); }; });
     f.querySelectorAll('[data-up]').forEach(function (inp) { inp.onchange = function () { if (inp.files[0]) upload(inp.dataset.up, inp.files[0], inp); }; });
     f.querySelectorAll('[data-clear]').forEach(function (b) { b.onclick = function () { form[b.dataset.clear] = ''; dirty = true; rerenderForm(JSON.parse(JSON.stringify(form))); }; });
     f.querySelectorAll('[data-focus]').forEach(function (t) { t.onclick = function (e) { var r = t.getBoundingClientRect(); form.focusX = Math.round((e.clientX - r.left) / r.width * 100); form.focusY = Math.round((e.clientY - r.top) / r.height * 100); t.querySelector('i').style.left = form.focusX + '%'; t.querySelector('i').style.top = form.focusY + '%'; dirty = true; schedule(); }; });
     document.getElementById('pb-save').onclick = function () { save(false); };
     document.getElementById('pb-send').onclick = function () { if ((p.status === 'approved' || p.status === 'pending') && !dirty) return; save(true); };
-    document.getElementById('pb-del').onclick = function () { if (!confirm('Delete this pop-up banner?' + (p.hasLive ? ' It stops showing everywhere, and its link stops working.' : ''))) return; api('/api/partner/promos/' + p.id, 'DELETE').then(function (j) { if (!j._ok) { alert(j.error); return; } D = j; dirty = false; cur = null; render(); toast('Pop-up banner deleted'); }); };
+    document.getElementById('pb-del').onclick = function () { if (!confirm('Delete this pop-up banner?' + (p.hasLive ? ' It stops showing everywhere, and its link stops working.' : ''))) return; api(BASE + '/' + p.id, 'DELETE').then(function (j) { if (!j._ok) { alert(j.error); return; } D = j; dirty = false; cur = null; render(); toast('Pop-up banner deleted'); }); };
     app.querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = function () { var i = document.getElementById(b.dataset.copy); i.select(); try { navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand('copy'); } toast('Copied'); }; });
   }
   // Once something changes, the bar offers to save or send it (an approved version keeps running until TWA approves the edit).
   function changed() {
     var p = promo(), m = document.getElementById('pb-msg'), send = document.getElementById('pb-send'); if (!p || !m) return;
-    m.innerHTML = '<b>Unsaved changes</b>' + (p.hasLive ? ' · your approved version keeps running until TWA approves the new one' : '');
-    send.textContent = 'Send for approval'; send.disabled = false;
+    m.innerHTML = '<b>Unsaved changes</b>' + (p.hasLive ? (ADMIN ? ' · the published version keeps running until you publish these' : ' · your approved version keeps running until TWA approves the new one') : '');
+    send.textContent = ADMIN ? 'Publish changes' : 'Send for approval'; send.disabled = false;
   }
   // Re-draw the form (e.g. after switching banner type) without losing what's typed.
   function rerenderForm(keep) { var p = promo(); var saved = p.draft; p.draft = Object.assign({}, saved, keep, { bannerUrl: imgUrl(keep.banner), photoUrl: imgUrl(keep.photo) }); render(); form = keep; p.draft = saved; dirty = true; paint(); }
@@ -133,7 +139,7 @@
     var p = promo(), max = kind === 'banner' ? 2400 : 1800;
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { alert('Use a JPG, PNG or WebP image.'); return; }
     var lab = inp.closest('label'), was = lab.firstChild.textContent; lab.firstChild.textContent = 'Uploading…';
-    shrink(file, max).then(function (dataUrl) { return api('/api/partner/promos/' + p.id + '/image', 'POST', { dataUrl: dataUrl }).then(function (j) { if (!j._ok) throw new Error(j.error || 'Upload failed'); urls[j.id] = dataUrl; form[kind] = j.id; form.focusX = 50; form.focusY = 50; dirty = true; rerenderForm(JSON.parse(JSON.stringify(form))); toast('Image added. Save to keep it.'); }); })
+    shrink(file, max).then(function (dataUrl) { return api(BASE + '/' + p.id + '/image', 'POST', { dataUrl: dataUrl }).then(function (j) { if (!j._ok) throw new Error(j.error || 'Upload failed'); urls[j.id] = dataUrl; form[kind] = j.id; form.focusX = 50; form.focusY = 50; dirty = true; rerenderForm(JSON.parse(JSON.stringify(form))); toast('Image added. Save to keep it.'); }); })
       .catch(function (e) { alert(e.message || 'That image couldn’t be uploaded.'); lab.firstChild.textContent = was; });
   }
   function shrink(file, max) {
@@ -147,10 +153,10 @@
   }
   function save(submit) {
     var p = promo(), btn = document.getElementById(submit ? 'pb-send' : 'pb-save'), was = btn.textContent; btn.disabled = true; btn.textContent = 'Saving…';
-    api('/api/partner/promos/' + p.id, 'PUT', { draft: form, submit: submit }).then(function (j) {
+    api(BASE + '/' + p.id, 'PUT', ADMIN ? { draft: form, publish: submit } : { draft: form, submit: submit }).then(function (j) {
       btn.disabled = false; btn.textContent = was;
       if (!j._ok) { document.getElementById('pb-msg').innerHTML = '<b style="color:#a3122f">' + esc(j.error) + '</b>'; return; }
-      D = j; dirty = false; render(); toast(submit ? 'Sent to TWA for approval' : 'Draft saved');
+      D = j; dirty = false; render(); toast(submit ? (ADMIN ? 'Published' : 'Sent to TWA for approval') : 'Draft saved');
     });
   }
   // ----- previews -----
@@ -180,8 +186,8 @@
   }
   window.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(paint, 200); });
   window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
-  var sc = document.createElement('script'); sc.src = '/assets/twa-promo.js?v=1'; sc.onload = function () { TWAPromo.css(); paint(); }; document.head.appendChild(sc);
+  var sc = document.createElement('script'); sc.src = '/assets/twa-promo.js?v=2'; sc.onload = function () { TWAPromo.css(); paint(); }; document.head.appendChild(sc);
   // Wait until the member is signed in, then load (the section stays hidden for members who aren't partners).
-  (function w(n) { fetch('/api/member/me', { cache: 'no-store' }).then(function (r) { if (r.ok) load(); else if (n < 60) setTimeout(function () { w(n + 1); }, 2500); }).catch(function () {}); })(0);
+  (function w(n) { fetch(ADMIN ? '/api/admin/me' : '/api/member/me', { cache: 'no-store' }).then(function (r) { if (r.ok) load(); else if (n < 60) setTimeout(function () { w(n + 1); }, 2500); }).catch(function () {}); })(0);
   window.addEventListener('twa-partners-changed', function () { load(cur); });
 })();

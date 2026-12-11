@@ -81,6 +81,11 @@
   var CART = 'twa-benefit-cart';
   function addToCart(offerId) { try { var ids = JSON.parse(localStorage.getItem(CART) || '[]') || []; if (ids.indexOf(offerId) < 0) ids.push(offerId); localStorage.setItem(CART, JSON.stringify(ids)); } catch (e) {} }
   function claim(p) {
+    if (p.action === 'link' && p.link) { // TWA's own banners can send people to a page or another site
+      if (/^\//.test(p.link) || p.link.indexOf(location.origin + '/') === 0) location.href = p.link; else window.open(p.link, '_blank', 'noopener');
+      return Promise.resolve();
+    }
+    if (p.action === 'join') { if (window.TWAJoin && window.TWAJoin.open) window.TWAJoin.open(); else location.href = '/?join=1'; return Promise.resolve(); }
     if (p.offer && p.offer.id) addToCart(p.offer.id);
     return fetch('/api/member/me', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.ok; }, function () { return false; }).then(function (member) {
       if (member) { location.href = '/member-benefits.html#offer-' + encodeURIComponent((p.offer && p.offer.id) || ''); return; }

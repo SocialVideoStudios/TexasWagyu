@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<title>TWA pop-up banners | Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#102b60;--night:#09172b;--red:#af102c;--paper:#fffdf8;--cream:#f4f1e9;--ink:#263746;--muted:#68747a;--line:#e1ddd4;--gold:#c4a66d;--serif:'DM Serif Display',Georgia,serif;--sans:'DM Sans',Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#f5f3ed;color:var(--ink);font:14px/1.55 var(--sans)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;background:var(--navy);color:#fff}.bar a{color:#fff;text-decoration:none;font-weight:800;font-size:13px}.bar .home{display:flex;align-items:center;gap:10px}.bar img{width:36px;height:36px;background:#fff;border-radius:50%;padding:3px;object-fit:contain}
+main{max-width:1380px;margin:0 auto;padding:26px 22px 60px}
+.section-card{margin:0 0 19px;padding:21px;background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:0 8px 24px rgba(21,39,58,.03)}
+.section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:17px}.section-head h2{margin:0;color:var(--navy);font:normal 23px/1.15 var(--serif)}.section-head p{margin:5px 0 0;color:var(--muted);font-size:11px;max-width:760px}
+.field{margin:0}.field label{display:block;margin:0 0 5px;color:#66757b;font-size:8px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+.control{width:100%;height:39px;padding:0 10px;border:1px solid #dfe2df;border-radius:5px;background:#fff;color:var(--ink);font:11px var(--sans);outline:none}textarea.control{height:72px;padding:9px 10px;resize:vertical}.control:focus{border-color:#6c88aa;box-shadow:0 0 0 3px rgba(16,43,96,.08)}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:41px;padding:0 15px;border:0;border-radius:5px;background:var(--red);color:#fff;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;cursor:pointer;white-space:nowrap}.button:hover{background:#94112b}
+.button.secondary{background:#fff;color:var(--navy);border:1px solid var(--line)}.button.small{min-height:33px;padding:0 11px;font-size:8px}.button:disabled{opacity:.6;cursor:default}
+.note{font-size:9px;color:#869195}a{color:var(--navy)}
+.toast{position:fixed;left:50%;bottom:22px;z-index:40;transform:translate(-50%,20px);opacity:0;pointer-events:none;max-width:min(520px,calc(100% - 32px));padding:12px 16px;border-radius:7px;background:var(--night);color:#fff;box-shadow:0 12px 30px #09172b33;font-size:11px;transition:opacity .2s,transform .2s}.toast.show{opacity:1;transform:translate(-50%,0)}
+.gate{max-width:440px;margin:60px auto;text-align:center}
+</style></head>
+<body>
+<div class="bar"><a class="home" href="/admin-dashboard.html#partners"><img src="/assets/twa-texas-logo.png" alt="">TWA staff · Pop-up banners</a><a href="/admin-dashboard.html#partners">← Back to admin</a></div>
+<main>
+  <div class="section-card gate" id="gate" hidden><h2 style="color:var(--navy);font:400 24px var(--serif);margin:0 0 8px">Staff sign-in needed</h2><p class="note" style="font-size:12px">Sign in to the admin dashboard, then come back.</p><a class="button" href="/admin-login.html?next=admin-popups.html">Sign in</a></div>
+  <section class="section-card" id="popup-banners" data-admin="1" hidden><div class="section-head"><div><h2>TWA pop-up banners</h2><p>Build TWA’s own pop-up banners: promote membership, an event, a page or a partner’s offer. Publishing puts it live straight away (no approval step). Choose where else it shows (membership sign-up, on scroll) under Admin → Partners → Pop-up banners.</p></div><button class="button small" type="button" id="pb-new">+ New pop-up banner</button></div>
+    <div id="pb-app"><p class="note">Loading…</p></div>
+  </section>
+</main>
+<div class="toast" role="status" aria-live="polite"></div>
+<script>
+fetch('/api/admin/me',{cache:'no-store'}).then(function(r){if(!r.ok)document.getElementById('gate').hidden=false;});
+</script>
+<script src="/assets/twa-promo-builder.js?v=9" defer></script>
+</body></html>

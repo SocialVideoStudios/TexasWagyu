@@ -168,9 +168,9 @@
     if (prLoaded) return prLoaded;
     prLoaded = new Promise(function (res) {
       if (window.TWAPromo) return res();
-      var sc = document.createElement('script'); sc.src = '/assets/twa-promo.js?v=1'; sc.onload = res; sc.onerror = res; document.head.appendChild(sc);
+      var sc = document.createElement('script'); sc.src = '/assets/twa-promo.js?v=2'; sc.onload = res; sc.onerror = res; document.head.appendChild(sc);
     }).then(function () { return fetch('/api/promos?funnel=1', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : { promos: [] }; }, function () { return { promos: [] }; }); })
-      .then(function (j) { return (j.promos || []).filter(function (p) { return p.offer && p.offer.id; }); });
+      .then(function (j) { return (j.promos || []).filter(function (p) { return (p.offer && p.offer.id) || (p.action === 'link' && p.link); }); });
     return prLoaded;
   }
   function hidePromo(quiet) { var pane = ov && ov.querySelector('#tj-p2'); if (!pane) return; pane.classList.remove('promo-on'); ov.querySelector('#tj-promo').hidden = true; if (!quiet) prIdx = -1; }
@@ -184,7 +184,7 @@
   }
   function afterCx() {
     loadPromos().then(function (list) {
-      var inCart = cartIds(); PROMOS = list.filter(function (p) { return inCart.indexOf(p.offer.id) < 0; });
+      var inCart = cartIds(); PROMOS = list.filter(function (p) { return !p.offer || inCart.indexOf(p.offer.id) < 0; });
       if (PROMOS.length) { prIdx = 0; showPromo(); } else toCheckout(false);
     });
   }
@@ -416,7 +416,8 @@
     ov.querySelector('#hy-no').addEventListener('click', function (e) { e.preventDefault(); cxOn = false; afterCx(); });
     ov.querySelector('#tj-promo').addEventListener('click', function (e) { // a partner promotion's yes / no
       var y = e.target.closest('[data-tp-yes]'), n = e.target.closest('[data-tp-no]'); if (!y && !n) return;
-      var p = PROMOS[prIdx]; if (y && p && p.offer) { var ids = cartIds(); if (ids.indexOf(p.offer.id) < 0) { ids.push(p.offer.id); setCart(ids); } OFFERS = null; }
+      var p = PROMOS[prIdx]; if (y && p && p.action === 'link' && p.link) window.open(p.link, '_blank', 'noopener'); // TWA banner with a link: open it alongside and carry on to checkout
+      if (y && p && p.offer) { var ids = cartIds(); if (ids.indexOf(p.offer.id) < 0) { ids.push(p.offer.id); setCart(ids); } OFFERS = null; }
       if (prIdx < PROMOS.length - 1) { prIdx++; showPromo(); } else toCheckout(false);
     });
     wireCheckout();

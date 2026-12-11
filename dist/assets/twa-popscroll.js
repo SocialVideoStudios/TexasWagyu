@@ -31,7 +31,7 @@
         window.TWAPromo.open(p, { decline: 'Not now' });
         var x = seen(); x[p.id] = Date.now(); try { localStorage.setItem(SEEN, JSON.stringify(x)); sessionStorage.setItem('twa-popup-shown', '1'); } catch (e) {}
       };
-      if (window.TWAPromo) go(); else { var sc = document.createElement('script'); sc.src = '/assets/twa-promo.js?v=1'; sc.onload = go; document.head.appendChild(sc); }
+      if (window.TWAPromo) go(); else { var sc = document.createElement('script'); sc.src = '/assets/twa-promo.js?v=2'; sc.onload = go; document.head.appendChild(sc); }
     }
     var t = 0; function onScroll() { if (!t) t = setTimeout(function () { t = 0; check(); }, 200); }
     addEventListener('scroll', onScroll, { passive: true });

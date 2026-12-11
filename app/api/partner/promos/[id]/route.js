@@ -13,6 +13,7 @@ export const PUT = handler(async (req, { params }) => {
   const m = await currentMember(); if (!m) return fail('Not signed in', 401);
   const r = await own((await params).id, m.id); if (!r) return fail('Pop-up banner not found.', 404);
   const b = await readJson(req), d = cleanDraft(b.draft);
+  d.action = 'offer'; d.link = ''; // partners' buttons always add one of their own offers
   if (d.banner && !(await q('SELECT 1 FROM promo_images WHERE id = $1 AND promo_id = $2', [d.banner, r.id])).length) d.banner = '';
   if (d.photo && !(await q('SELECT 1 FROM promo_images WHERE id = $1 AND promo_id = $2', [d.photo, r.id])).length) d.photo = '';
   const offer = d.offerId ? (await q(`SELECT status, expires FROM offerings WHERE id = $1 AND partner_id = $2`, [d.offerId, r.partner_id]))[0] : null;
