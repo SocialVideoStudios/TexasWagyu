@@ -16,7 +16,7 @@ export const POST = handler(async (req) => {
   const p = (await q('SELECT * FROM partners WHERE id = $1 AND member_id = $2', [String(b.partnerId || ''), m.id]))[0];
   if (!p) return fail('Choose one of your Industry Partner companies.', 404);
   const n = (await q(`SELECT count(*)::int AS n FROM partner_promos pr JOIN partners p ON p.id = pr.partner_id WHERE p.member_id = $1`, [m.id]))[0].n;
-  if (n >= MAX_PER_MEMBER) return fail('You can have up to ' + MAX_PER_MEMBER + ' promotions. Delete one to start another.');
+  if (n >= MAX_PER_MEMBER) return fail('You can have up to ' + MAX_PER_MEMBER + ' pop-up banners. Delete one to start another.');
   const o = (await q(`SELECT * FROM offerings WHERE partner_id = $1 ORDER BY (status = 'approved') DESC, sort_order, created_at LIMIT 1`, [p.id]))[0];
   const draft = cleanDraft({
     offerId: o ? o.id : '', kicker: 'TWA Industry Partner', headline: o ? o.title : 'A members-only offer from ' + (p.company || 'us'), highlight: '',

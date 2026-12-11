@@ -1,4 +1,4 @@
-/* Admin → Partners → Partner promotions: review, approve, request changes, take down, and choose which show in the
+/* Admin → Partners → Pop-up banners: review, approve, request changes, take down, and choose which show in the
    membership sign-up (lib/promos.js, /api/admin/promos). Previews use the same renderer as the site. */
 (function () {
   var box = document.getElementById('pr-list'); if (!box) return;
@@ -14,13 +14,13 @@
   var LAB = { draft: ['Draft (not sent)', 'gray'], pending: ['Waiting for approval', 'amber'], approved: ['Live', 'green'], rejected: ['Changes requested', 'red'] };
   function load() {
     api('/api/admin/promos').then(function (j) {
-      if (!j._ok) { if (j._s !== 401) box.innerHTML = '<p class="cat-empty">Couldn’t load promotions.</p>'; return; }
+      if (!j._ok) { if (j._s !== 401) box.innerHTML = '<p class="cat-empty">Couldn’t load pop-up banners.</p>'; return; }
       D = j; render();
     });
   }
   function render() {
     var L = D.promos;
-    if (!L.length) { box.innerHTML = '<p class="cat-empty">No promotions yet. Industry Partners build them under Promotions in their member dashboard.</p>'; return; }
+    if (!L.length) { box.innerHTML = '<p class="cat-empty">No pop-up banners yet. Industry Partners build them under Pop-up Banners in their member dashboard.</p>'; return; }
     var inFunnel = L.filter(function (p) { return p.funnel; }).length;
     box.innerHTML = '<p class="cat-empty" style="text-align:left;margin:0 0 6px">In the sign-up now: <b>' + inFunnel + ' of ' + D.maxFunnel + '</b>.</p>' + L.map(function (p) {
       var l = LAB[p.status] || [p.status, 'gray'], d = p.draft, editsWaiting = p.hasLive && p.status === 'pending';
@@ -42,8 +42,8 @@
     var a = e.target.closest('[data-act]'); if (!a) return;
     var body = { action: a.dataset.act };
     if (body.action === 'reject') { var n = prompt('What should ' + p.company + ' change? They’ll see this note in their dashboard.', ''); if (n === null) return; body.note = n; }
-    if (body.action === 'approve' && p.missing && p.missing.length && !confirm('This promotion is still missing: ' + p.missing.join(', ') + '. Approve anyway?')) return;
-    if (body.action === 'takedown' && !confirm('Take this promotion down? It stops showing in the sign-up and its link stops working. The partner can send it again.')) return;
+    if (body.action === 'approve' && p.missing && p.missing.length && !confirm('This pop-up banner is still missing: ' + p.missing.join(', ') + '. Approve anyway?')) return;
+    if (body.action === 'takedown' && !confirm('Take this pop-up banner down? It stops showing in the sign-up and its link stops working. The partner can send it again.')) return;
     a.disabled = true;
     api('/api/admin/promos/' + p.id, 'POST', body).then(function (j) { if (!j._ok) { a.disabled = false; row.querySelector('[data-msg]').textContent = j.error || 'Couldn’t save'; return; } load(); });
   });

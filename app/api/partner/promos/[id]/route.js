@@ -11,7 +11,7 @@ const same = (a, b) => JSON.stringify(cleanDraft(a)) === JSON.stringify(cleanDra
 export const PUT = handler(async (req, { params }) => {
   if (!(await sameOrigin())) return fail('Not allowed', 403);
   const m = await currentMember(); if (!m) return fail('Not signed in', 401);
-  const r = await own((await params).id, m.id); if (!r) return fail('Promotion not found.', 404);
+  const r = await own((await params).id, m.id); if (!r) return fail('Pop-up banner not found.', 404);
   const b = await readJson(req), d = cleanDraft(b.draft);
   if (d.banner && !(await q('SELECT 1 FROM promo_images WHERE id = $1 AND promo_id = $2', [d.banner, r.id])).length) d.banner = '';
   if (d.photo && !(await q('SELECT 1 FROM promo_images WHERE id = $1 AND promo_id = $2', [d.photo, r.id])).length) d.photo = '';
@@ -32,7 +32,7 @@ export const PUT = handler(async (req, { params }) => {
 export const DELETE = handler(async (req, { params }) => {
   if (!(await sameOrigin())) return fail('Not allowed', 403);
   const m = await currentMember(); if (!m) return fail('Not signed in', 401);
-  const r = await own((await params).id, m.id); if (!r) return fail('Promotion not found.', 404);
+  const r = await own((await params).id, m.id); if (!r) return fail('Pop-up banner not found.', 404);
   await q('DELETE FROM partner_promos WHERE id = $1', [r.id]);
   return json(await mine(m.id));
 });
