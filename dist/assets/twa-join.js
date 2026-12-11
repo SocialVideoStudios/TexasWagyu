@@ -115,7 +115,7 @@
     '.co-secure{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;color:#68747a;font-size:12px}.co-secure b{color:#635bff;font-weight:800;letter-spacing:-.01em}.co-err{min-height:16px;margin:0;color:#af102c;font-size:12px;font-weight:700}' +
     '.co-pay[hidden],.co-sum[hidden],.co-hyok[hidden]{display:none}.co-hyok{display:flex;align-items:center;gap:14px;max-width:560px;margin:14px 0 10px;padding:14px 16px;border-radius:14px;background:#e8f3ed;border:1px solid #cfe5d9;text-align:left}.co-hyok>img{width:26px;height:auto;flex:none}.co-hyok b{display:block;color:#1c6248;font-size:15px}.co-hyok span{display:block;color:#40505a;font-size:13px;line-height:1.4}.co-hyok a{flex:none;padding:10px 16px;border-radius:999px;background:#257b5a;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap}.co-hyok a:hover{background:#1e6a4d}.co-done p.co-prev{font-size:13px;color:#7a858b}.co-awa{margin-top:0;background:#fff;border-color:#e2dfd8}.co-awa>img{width:64px}.co-awa b{color:#1d1d1d}.co-awa a{background:#1d1d1d}.co-awa a:hover{background:#000}.co-done .co-done-btn{display:inline-flex;align-items:center;gap:8px;width:auto;min-height:50px;text-decoration:none}@media(max-width:820px){.co-done .co-done-btn{padding:0 18px;font-size:11.5px;letter-spacing:.05em}.co-hyok{flex-wrap:wrap}.co-hyok a{width:100%;text-align:center}}.co-done{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}.co-done[hidden]{display:none}.co-check{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:#e8f3ed;color:#257b5a;font-size:36px;font-weight:900}.co-done h3{margin:16px 0 8px;color:#09225a;font:400 34px/1.1 "DM Serif Display",Georgia,serif}.co-done p{max-width:480px;margin:0 0 6px;color:#4b5560;font-size:15px;line-height:1.55}.co-done .tj-go{margin-top:18px;padding:0 28px}' +
     '@media(max-width:820px){.co-wrap{grid-template-columns:1fr}.co-sum,.co-pay{padding:18px}.co-total b{font-size:32px}}' +
-    'body.tj-open{overflow:hidden}' +
+    'body.tj-open{overflow:hidden}#tj-p2.promo-on .cx-panel{display:none}.tj-promo{padding-top:6px}.tj-promo[hidden]{display:none}@media(min-width:821px){#tj-p2.promo-on{display:flex;flex-direction:column}#tj-p2.promo-on .tj-promo{flex:1;display:flex}.tj-promo>.tp-panel{flex:1}.tj-promo .tp-main{flex:1}}' +
     '@media(max-width:820px){.tj-ov{padding:0;align-items:stretch}.tj-box{max-height:none;height:100%;border-radius:0;padding-top:56px}.tj-box:before{border-radius:0}.tj-grid{grid-template-columns:1fr;gap:22px}.tj-plan{padding:24px 20px 20px}}';
 
   var ov, lastFocus, mode = '', chosen = 'preferred';
@@ -161,6 +161,33 @@
   /* Industry Partner offers the visitor added to their cart on the Member Benefits page are bought (or claimed, if
      they have no one-time price) in this same checkout; the server re-checks every price. */
   var CART_KEY = 'twa-benefit-cart', OFFERS = null;
+  /* Industry Partner promotions TWA put in the sign-up (lib/promos.js): shown one at a time after the WagyuConX step.
+     "Yes" adds the partner's offer to the cart, so it's in this checkout. Offers already in the cart are skipped. */
+  var PROMOS = [], prIdx = -1, prLoaded = null;
+  function loadPromos() {
+    if (prLoaded) return prLoaded;
+    prLoaded = new Promise(function (res) {
+      if (window.TWAPromo) return res();
+      var sc = document.createElement('script'); sc.src = '/assets/twa-promo.js?v=1'; sc.onload = res; sc.onerror = res; document.head.appendChild(sc);
+    }).then(function () { return fetch('/api/promos?funnel=1', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : { promos: [] }; }, function () { return { promos: [] }; }); })
+      .then(function (j) { return (j.promos || []).filter(function (p) { return p.offer && p.offer.id; }); });
+    return prLoaded;
+  }
+  function hidePromo(quiet) { var pane = ov && ov.querySelector('#tj-p2'); if (!pane) return; pane.classList.remove('promo-on'); ov.querySelector('#tj-promo').hidden = true; if (!quiet) prIdx = -1; }
+  function showPromo() {
+    var p = PROMOS[prIdx], pane = ov.querySelector('#tj-p2'), box = ov.querySelector('#tj-promo');
+    if (!p || !window.TWAPromo) { toCheckout(false); return; }
+    box.innerHTML = window.TWAPromo.panel(p, { decline: 'No thanks, continue to checkout' }); box.hidden = false; pane.classList.add('promo-on');
+    if (!ov.querySelector('.tj-box').classList.contains('step2')) slide(2);
+    pane.scrollTop = 0; ov.querySelector('.tj-box').scrollTop = 0;
+    setTimeout(function () { var y = box.querySelector('[data-tp-yes]'); if (y) y.focus({ preventScroll: true }); }, 60);
+  }
+  function afterCx() {
+    loadPromos().then(function (list) {
+      var inCart = cartIds(); PROMOS = list.filter(function (p) { return inCart.indexOf(p.offer.id) < 0; });
+      if (PROMOS.length) { prIdx = 0; showPromo(); } else toCheckout(false);
+    });
+  }
   function cartIds() { try { return JSON.parse(localStorage.getItem(CART_KEY) || '[]') || []; } catch (e) { return []; } }
   function setCart(ids) { try { localStorage.setItem(CART_KEY, JSON.stringify(ids)); } catch (e) {} }
   function offersCfg() {
@@ -282,7 +309,7 @@
         else { var sc = document.createElement('script'); sc.src = 'assets/twa-event-next.js?v=20261203e'; sc.onload = go; document.head.appendChild(sc); }
       })();
     }
-    ov.querySelector('.co-back').addEventListener('click', function () { slide(2); });
+    ov.querySelector('.co-back').addEventListener('click', function () { if (PROMOS.length) { prIdx = PROMOS.length - 1; showPromo(); } else slide(2); });
     $('co-close').addEventListener('click', function (e) {
       var info = null; try { info = JSON.parse(sessionStorage.getItem('twa-setpw') || 'null'); } catch (x) {}
       if (!info) return; // no setup pending: just follow the link
@@ -346,6 +373,7 @@
           '<div class="cx-opts" id="cx-opts" aria-live="polite"><h2>Choose your WagyuConX options</h2><p>Delegate registration is free to reserve today; we\'ll email you when pricing and dates are announced. Partnerships are charged with your membership.</p><div id="cx-list"><p class="cx-load">Loading options…</p></div>' +
             '<div class="cx-bar"><button class="hy-no" id="cx-back" type="button" style="border:0;background:none;cursor:pointer">← Back</button><span class="cx-tot">Added to today: <b id="cx-total">$0</b></span><a class="cx-yes" id="cx-go" href="#">Continue to checkout <span aria-hidden="true">→</span></a></div></div>' +
         '</div>' +
+        '<div class="tj-promo" id="tj-promo" hidden aria-live="polite"></div>' +
       '</section>' +
       '<section class="tj-pane tj-co" id="tj-p3" aria-labelledby="co-title" inert>' +
         '<button class="tj-back co-back" type="button">← Back</button>' +
@@ -380,12 +408,17 @@
       e.preventDefault(); chosen = a.getAttribute('data-plan'); slide(2);
     });
     loadPricing();
-    ov.querySelector('#tj-p2 .tj-back').addEventListener('click', function () { slide(1); });
+    ov.querySelector('#tj-p2 .tj-back').addEventListener('click', function () { if (prIdx > 0) { prIdx--; showPromo(); } else if (prIdx === 0) { hidePromo(); } else slide(1); });
     ov.querySelector('#hy-yes').addEventListener('click', function (e) { e.preventDefault(); cxOpen(); });
     ov.querySelector('#cx-list').addEventListener('change', cxSum);
     ov.querySelector('#cx-back').addEventListener('click', function () { ov.querySelector('.cx-panel').classList.remove('opts'); });
-    ov.querySelector('#cx-go').addEventListener('click', function (e) { e.preventDefault(); cxSum(); cxOn = true; toCheckout(false); });
-    ov.querySelector('#hy-no').addEventListener('click', function (e) { e.preventDefault(); cxOn = false; toCheckout(false); });
+    ov.querySelector('#cx-go').addEventListener('click', function (e) { e.preventDefault(); cxSum(); cxOn = true; afterCx(); });
+    ov.querySelector('#hy-no').addEventListener('click', function (e) { e.preventDefault(); cxOn = false; afterCx(); });
+    ov.querySelector('#tj-promo').addEventListener('click', function (e) { // a partner promotion's yes / no
+      var y = e.target.closest('[data-tp-yes]'), n = e.target.closest('[data-tp-no]'); if (!y && !n) return;
+      var p = PROMOS[prIdx]; if (y && p && p.offer) { var ids = cartIds(); if (ids.indexOf(p.offer.id) < 0) { ids.push(p.offer.id); setCart(ids); } OFFERS = null; }
+      if (prIdx < PROMOS.length - 1) { prIdx++; showPromo(); } else toCheckout(false);
+    });
     wireCheckout();
     document.addEventListener('keydown', function (e) {
       if (ov.hidden) return;
@@ -401,7 +434,7 @@
     payCfg();
     mode = /^(join|return|renew)$/.test(m || '') ? m : '';
     var w = ov.querySelector('#hy-web'); if (w) w.checked = false;
-    cxOn = false; cxItems = []; cxTotal = 0; cxRef = ''; var cxp = ov.querySelector('.cx-panel'); if (cxp) cxp.classList.remove('opts');
+    prIdx = -1; hidePromo(true); loadPromos(); cxOn = false; cxItems = []; cxTotal = 0; cxRef = ''; var cxp = ov.querySelector('.cx-panel'); if (cxp) cxp.classList.remove('opts');
     if (ov.querySelector('#co-form')) { ov.querySelector('#co-form').reset(); ov.querySelectorAll('.co-in.bad').forEach(function (x) { x.classList.remove('bad'); }); }
     slide(1); lastFocus = document.activeElement; ov.hidden = false; document.body.classList.add('tj-open');
     requestAnimationFrame(function () { ov.classList.add('on'); }); ov.querySelector('.tj-x').focus();

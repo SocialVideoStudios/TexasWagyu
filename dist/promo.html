@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<title>Member offer | Texas Wagyu Association</title>
+<meta name="description" content="A members-only offer from a Texas Wagyu Association Industry Partner.">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:"DM Sans",Arial,sans-serif;background:#f5f3ed;color:#1d2a35}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:12px 22px;background:#102b60}.bar a{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;text-decoration:none}.bar img{width:38px;height:38px;object-fit:contain;background:#fff;border-radius:50%;padding:3px}
+.wrap{max-width:1140px;margin:0 auto;padding:30px 20px 70px}
+.box{position:relative;padding:clamp(22px,4vw,44px);border-radius:24px;background:radial-gradient(circle at 100% 0,var(--tp-l) 0,rgba(255,255,255,0) 50%),linear-gradient(180deg,#fffdf8,#f7f1ea);box-shadow:0 20px 60px rgba(9,34,90,.14);overflow:hidden}
+.box:before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:var(--tp)}
+.msg{padding:40px;text-align:center;color:#5f686b}
+.more{text-align:center;margin-top:22px;color:#5f686b;font-size:14px}.more a{color:#102b60;font-weight:700}
+</style></head>
+<body>
+<div class="bar"><a href="/"><img src="/assets/twa-texas-logo.png" alt="">Texas Wagyu Association</a></div>
+<main class="wrap"><div id="out"><p class="msg">Loading…</p></div><p class="more">Industry Partner offers are for Texas Wagyu Association members. <a href="/member-benefits.html">See all member benefits</a></p></main>
+<script src="/assets/twa-promo.js?v=1"></script>
+<script src="assets/twa-benefits.js?v=20261209a"></script><script src="assets/twa-join.js?v=20261211b" defer></script>
+<script src="/assets/twa-contact.js?v=1" defer></script>
+<script>
+(function(){
+  var id=new URLSearchParams(location.search).get('p')||'',out=document.getElementById('out');
+  fetch('/api/promos?id='+encodeURIComponent(id)).then(function(r){return r.json()}).then(function(j){
+    var p=j.promos&&j.promos[0];
+    if(!p){out.innerHTML='<p class="msg">This offer isn’t available right now. <a href="/member-benefits.html">See all member benefits</a>.</p>';return}
+    document.title=(p.headline||'Member offer')+' | Texas Wagyu Association';
+    out.innerHTML='<div class="box" style="'+TWAPromo.vars(p)+'">'+TWAPromo.panel(p,{decline:'See all member benefits'})+'</div>';
+    out.addEventListener('click',function(e){
+      if(e.target.closest('[data-tp-no]')){location.href='/member-benefits.html';return}
+      var y=e.target.closest('[data-tp-yes]');if(y){y.disabled=true;TWAPromo.claim(p).then(function(){y.disabled=false})}
+    });
+  }).catch(function(){out.innerHTML='<p class="msg">Couldn’t load this offer. Please try again.</p>'});
+})();
+</script></body></html>
