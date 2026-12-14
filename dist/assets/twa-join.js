@@ -151,8 +151,14 @@
   var TEST_PREFILL = true; // pre-fills the preview payment form with test details
   function money2(n) { return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function slide(n) {
-    var box = ov.querySelector('.tj-box');
+    var box = ov.querySelector('.tj-box'), track = ov.querySelector('.tj-track');
+    var prev = box.classList.contains('step3') ? 3 : box.classList.contains('step2') ? 2 : 1;
+    // Jumping straight between step 1 and checkout (the WagyuConX step is off): fade instead of sliding, so the
+    // middle step never scrolls past.
+    var jump = Math.abs(n - prev) === 2 && track;
+    if (jump) { track.style.transition = 'none'; track.style.opacity = '0'; }
     box.classList.remove('step1', 'step2', 'step3'); box.classList.add('step' + n);
+    if (jump) { void track.offsetWidth; track.style.transition = 'opacity .28s ease'; track.style.opacity = '1'; setTimeout(function () { track.style.transition = ''; track.style.opacity = ''; }, 320); }
     [1, 2, 3].forEach(function (i) { var p = ov.querySelector('#tj-p' + i); if (i === n) p.removeAttribute('inert'); else p.setAttribute('inert', ''); });
     box.scrollTop = 0; [].forEach.call(ov.querySelectorAll('.tj-pane'), function (p) { p.scrollTop = 0; });
     setTimeout(function () {
