@@ -119,6 +119,8 @@
     '@media(max-width:820px){.tj-ov{padding:0;align-items:stretch}.tj-box{max-height:none;height:100%;border-radius:0;padding-top:56px}.tj-box:before{border-radius:0}.tj-grid{grid-template-columns:1fr;gap:22px}.tj-plan{padding:24px 20px 20px}}';
 
   var ov, lastFocus, mode = '', chosen = 'preferred';
+  // WagyuConX step switched off 2026-12-14 (user asked to take ConX off the main site). Set to false to bring it back.
+  var CX_OFF = true;
   var hyOn = false, cxOn = false, cxItems = [], cxTotal = 0, cxEvent = null, cxRef = '';
   function m0(n) { return '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
   function cxRender() {
@@ -309,7 +311,7 @@
         else { var sc = document.createElement('script'); sc.src = 'assets/twa-event-next.js?v=20261203e'; sc.onload = go; document.head.appendChild(sc); }
       })();
     }
-    ov.querySelector('.co-back').addEventListener('click', function () { if (PROMOS.length) { prIdx = PROMOS.length - 1; showPromo(); } else slide(2); });
+    ov.querySelector('.co-back').addEventListener('click', function () { if (PROMOS.length) { prIdx = PROMOS.length - 1; showPromo(); } else slide(CX_OFF ? 1 : 2); });
     $('co-close').addEventListener('click', function (e) {
       var info = null; try { info = JSON.parse(sessionStorage.getItem('twa-setpw') || 'null'); } catch (x) {}
       if (!info) return; // no setup pending: just follow the link
@@ -405,10 +407,10 @@
     ov.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('.tj-go[data-plan]'); if (!a) return;
       if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-      e.preventDefault(); chosen = a.getAttribute('data-plan'); slide(2);
+      e.preventDefault(); chosen = a.getAttribute('data-plan'); if (CX_OFF) { cxOn = false; afterCx(); } else slide(2);
     });
     loadPricing();
-    ov.querySelector('#tj-p2 .tj-back').addEventListener('click', function () { if (prIdx > 0) { prIdx--; showPromo(); } else if (prIdx === 0) { hidePromo(); } else slide(1); });
+    ov.querySelector('#tj-p2 .tj-back').addEventListener('click', function () { if (prIdx > 0) { prIdx--; showPromo(); } else if (prIdx === 0) { hidePromo(); if (CX_OFF) slide(1); } else slide(1); });
     ov.querySelector('#hy-yes').addEventListener('click', function (e) { e.preventDefault(); cxOpen(); });
     ov.querySelector('#cx-list').addEventListener('change', cxSum);
     ov.querySelector('#cx-back').addEventListener('click', function () { ov.querySelector('.cx-panel').classList.remove('opts'); });
