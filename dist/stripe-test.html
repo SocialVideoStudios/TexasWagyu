@@ -9,8 +9,14 @@ body{margin:0;display:flex;align-items:center;justify-content:center;padding:20p
 .item b{font-size:22px;color:#102b60}
 button{width:100%;min-height:52px;border:0;border-radius:999px;background:#635bff;color:#fff;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:default}
 #msg{min-height:1.4em;margin:14px 0 0;font-size:14px;color:#5f686b}#msg.ok{color:#126b3c;font-weight:600}#msg.bad{color:#a3122f}
+/* Backup: hide Herd Yard's store and cart if they are ever added anyway */
+#hy-embed-host,#hy-embed-chrome-host{display:none!important}
 </style></head>
 <body>
+<!-- Keeps Herd Yard's hosting from adding its store ("Available now" listings) to this page:
+     its script skips the store when a script[src*='/embed/cart.js'] is already present.
+     type="text/plain" means this tag never loads or runs anything. -->
+<script type="text/plain" src="/embed/cart.js" data-hy-store-off></script>
 <div class="card">
   <div class="item"><span>Test item</span><b>$1.00</b></div>
   <button id="pay" type="button">Pay $1</button>
