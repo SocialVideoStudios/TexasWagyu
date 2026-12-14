@@ -15,9 +15,10 @@ const last4 = (s) => (s ? '…' + String(s).slice(-4) : '');
 async function status() {
   const v = await getSetting('stripe');
   let secret = '', webhook = '';
-  try { secret = v ? unseal(v.secret) : ''; webhook = v ? unseal(v.webhook) : ''; } catch (e) { secret = ''; }
+  let unreadable = false;
+  try { secret = v ? unseal(v.secret) : ''; webhook = v ? unseal(v.webhook) : ''; } catch (e) { secret = ''; unreadable = !!(v && v.secret); }
   return {
-    connected: !!secret, mode: v && v.mode || null, publishableKey: v && v.publishable || '', secretKey: last4(secret),
+    connected: !!secret, unreadable, mode: v && v.mode || null, publishableKey: v && v.publishable || '', secretKey: last4(secret),
     webhookSet: !!webhook, connectWebhookSet: !!(v && v.connectWebhook), account: v && v.account || null, connectedAt: v && v.connectedAt || null,
     webhookUrl: (await origin()) + '/api/stripe/webhook',
   };

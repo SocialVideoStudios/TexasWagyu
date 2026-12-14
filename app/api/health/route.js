@@ -1,6 +1,7 @@
 // Health check: confirms the server is running and can reach the database.
 // Returns no configuration details.
 import { ensureReady, getPool } from '../../../lib/db.js';
+import { getSetting, unseal } from '../../../lib/stripe.js';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -13,6 +14,9 @@ export async function GET() {
     await getPool().query('select 1');
     out.database = 'connected';
     out.latencyMs = Date.now() - t0;
+    // Card payments: 'on', 'off' (no keys saved) or 'keys-unreadable' (saved, but this server can't decrypt them, e.g.
+    // after the database address changed; staff re-enter the keys). Never anything about the keys themselves.
+    try { const v = await getSetting('stripe'); if (!v || !v.secret) out.stripe = 'off'; else { let ok = false; try { ok = !!unseal(v.secret); } catch (e) {} out.stripe = ok ? 'on' : 'keys-unreadable'; if (v.savedAt || v.connectedAt) out.stripeSaved = String(v.savedAt || v.connectedAt).slice(0, 10); } } catch (e) { out.stripe = 'unknown'; }
   } catch (e) {
     const m = String(e && e.message);
     out.database = /not configured/.test(m) ? 'not configured' : 'error';

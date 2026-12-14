@@ -690,9 +690,10 @@ document.querySelectorAll('.side-nav [data-page="team"]').forEach(b=>b.addEventL
   var esc=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   function api(m,b){return fetch('/api/admin/stripe',{method:m,credentials:'include',cache:'no-store',headers:b?{'content-type':'application/json'}:{},body:b?JSON.stringify(b):undefined}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.error||'Something went wrong.');return j})})}
   function show(st){
-    var b=$('st-badge');b.className='st-badge'+(st.connected?' '+st.mode:'');b.textContent=st.connected?(st.mode==='live'?'Live · taking payments':'Test mode'):'Not connected';
+    var b=$('st-badge');b.className='st-badge'+(st.connected?' '+st.mode:'');b.textContent=st.connected?(st.mode==='live'?'Live · taking payments':'Test mode'):st.unreadable?'Keys need re-entering':'Not connected';
     $('st-hookurl').value=st.webhookUrl||'';
-    var a=$('st-acct');a.hidden=!st.connected;
+    var a=$('st-acct');a.hidden=!st.connected&&!st.unreadable;
+    if(st.unreadable){a.innerHTML='<b style="color:#a3122f">Your Stripe keys are saved but this server can’t unlock them</b> (the site’s database address changed, and the keys are locked to it). Card payments are off until you paste the publishable key, secret key and webhook signing secret again below and save. Nothing in Stripe needs changing.';}
     if(st.connected)a.innerHTML='Connected to <b>'+esc(st.account&&st.account.name||'Stripe')+'</b>'+(st.account&&st.account.id?' ('+esc(st.account.id)+')':'')+' · secret key '+esc(st.secretKey)+' · '+(st.webhookSet?'webhook signing secret saved':'<b>webhook not set yet</b>: payments are still confirmed when buyers return from Stripe, but add it so none are missed')+(st.mode==='test'?'<br>Test mode: use Stripe’s test card 4242 4242 4242 4242. No real money moves.':'');
     f.publishableKey.value=st.publishableKey||'';f.secretKey.value='';f.webhookSecret.value='';
     f.secretKey.placeholder=st.connected?'Saved ('+st.secretKey+'). Leave blank to keep it.':'sk_live_… or sk_test_…';
