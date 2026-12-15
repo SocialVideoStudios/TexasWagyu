@@ -37,7 +37,7 @@
     '<div class="tl-f"><label for="tl-pw">Password</label><div class="tl-pw"><input id="tl-pw" type="password" autocomplete="current-password" placeholder="Your password" required><button type="button" aria-label="Show password">Show</button></div></div>' +
     '<p class="tl-err" role="alert"></p><button class="tl-go" type="submit">Log in as member</button></form>' +
     '<p class="tl-help" data-for="member"><a href="/reset-password.html" class="tl-forgot">Forgot your password?</a><br>Not a member yet? <a href="/membership-checkout.html" data-join>Join the TWA</a></p>' +
-    '<p class="tl-help" data-for="admin" hidden>Staff accounts are invitation only. <a href="/admin-login.html">Staff sign-in page</a></p>' +
+    '<p class="tl-help" data-for="admin" hidden><a href="/admin-login.html?forgot=1" class="tl-aforgot">Forgot your password?</a><br>Staff accounts are invitation only.</p>' +
     '</div>';
   document.body.appendChild(ov);
 
@@ -73,6 +73,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov.classList.contains('open')) close(); });
   ov.querySelector('.tl-pw button').onclick = function () { var show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; this.textContent = show ? 'Hide' : 'Show'; this.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); };
   ov.querySelector('[data-join]').addEventListener('click', function () { close(); });
+  ov.querySelector('.tl-aforgot').addEventListener('click', function () { var e = email.value.trim(); if (e) this.href = '/admin-login.html?forgot=1&email=' + encodeURIComponent(e); });
   ov.querySelector('.tl-forgot').addEventListener('click', function () { var e = email.value.trim(); if (e) this.href = '/reset-password.html?email=' + encodeURIComponent(e); });
 
   form.addEventListener('submit', function (e) {
@@ -156,7 +157,7 @@
     if (!a) return;
     var href = a.getAttribute('href') || '';
     var isLogin = a.hasAttribute('data-login') || SIGNIN.test(href);
-    if (!isLogin || /\?invite=|[?&]token=|[?&]reset=/.test(href)) return;   // invite and reset links still go to their page
+    if (!isLogin || /\?invite=|[?&]token=|[?&]reset=|[?&]forgot=/.test(href)) return;   // invite and reset links still go to their page
     e.preventDefault(); e.stopImmediatePropagation();
     var panel = document.querySelector('.mobile-panel.open, .twh-panel.open'); if (panel) { var t = document.querySelector('.menu-toggle, .twh-toggle'); if (t) t.click(); }
     var tj = document.querySelector('.tj-ov.open, .tj-overlay.open'); if (tj) { var x = tj.querySelector('.tj-x, [aria-label="Close"]'); if (x) x.click(); }
