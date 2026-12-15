@@ -12,7 +12,7 @@ export const POST = handler(async (req) => {
   const pw = String(b.password || '').slice(0, 200);
   const ip = ((await headers()).get('x-forwarded-for') || '').split(',')[0].trim();
   if (!email || !pw) return fail('Enter your email and password.');
-  if (blocked(email, ip)) return fail('Too many tries. Wait 15 minutes, or use your invitation link to reset your password.', 429);
+  if (blocked(email, ip)) return fail('Too many tries. Wait 15 minutes, or use "Forgot your password?" to set a new one.', 429);
   const rows = await q('SELECT id, password_hash FROM members WHERE lower(email) = $1 AND password_hash IS NOT NULL ORDER BY activated_at DESC NULLS LAST, id', [email]);
   const m = rows.find((r) => checkPassword(pw, r.password_hash));
   if (!m) { failed(email, ip); await new Promise((r) => setTimeout(r, 800)); return fail('Email or password is incorrect.', 401); }
