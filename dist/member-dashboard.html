@@ -325,7 +325,7 @@
   function activateFirst(){
     const p=mine(),bl=p.billing||{},unpaid=!p.paidUntil,fee=unpaid&&bl.joinPrice!=null?bl.joinPrice:bl.renewal!=null?bl.renewal:TWA.pricing.PARTNER_FEE,ch=$('ip-charge');
     editor.hidden=true;editor.innerHTML='';
-    ch.innerHTML='<div class="ip-charge-card"><div class="ip-charge-top"><div><small>'+(unpaid?'Activate ':'Renew ')+esc(p.company||'your company')+'</small><h4>'+(fee>0?money(fee)+' <span>/ year</span>':'Free')+'</h4><p>'+(fee>0?(unpaid?'Your Industry Partnership for a year, for all your companies. Includes this offering; each offering after it is '+money((TWA.pricing.PARTNER_PRICES||{}).second||99)+'/yr. ':'Renews your partnership for all your companies for a year. ')+'Pay securely with Stripe, then fill out your offering.':'TWA has made this company’s partnership free. Activate it, then fill out your offering.')+'</p></div></div><div class="ip-actions"><button class="button" type="button" id="ip-act-go">'+(fee>0?'Continue to secure payment · '+money(fee):'Activate for free')+'</button><button class="button secondary" type="button" id="ip-act-x">Not now</button></div></div>';
+    ch.innerHTML='<div class="ip-charge-card"><div class="ip-charge-top"><div><small>'+(unpaid?'Activate ':'Renew ')+esc(p.company||'your company')+'</small><h4>'+(fee>0?money(fee)+' <span>/ year</span>':'Free')+'</h4><p>'+(fee>0?(unpaid?'Your Industry Partnership for a year, for all your companies. Includes this offering; each offering after it is '+money((TWA.pricing.PARTNER_PRICES||{}).second||99)+'/yr. ':'Renews your partnership for all your companies for a year. ')+(unpaid?'Renews automatically each year; turn it off any time under Membership & billing. ':'')+'Pay securely with Stripe, then fill out your offering.':'TWA has made this company’s partnership free. Activate it, then fill out your offering.')+'</p></div></div><div class="ip-actions"><button class="button" type="button" id="ip-act-go">'+(fee>0?'Continue to secure payment · '+money(fee):'Activate for free')+'</button><button class="button secondary" type="button" id="ip-act-x">Not now</button></div></div>';
     ch.hidden=false;ch.scrollIntoView({behavior:'smooth',block:'nearest'});
     $('ip-act-x').onclick=()=>{ch.hidden=true};
     $('ip-act-go').onclick=()=>{const g=$('ip-act-go');g.disabled=true;g.textContent=fee>0?'Opening secure payment…':'Activating…';
@@ -543,5 +543,26 @@
   }).catch(function(){})}
   (function w(n){fetch('/api/member/me',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(m){if(m){fill(m);history()}else if(n<120)setTimeout(function(){w(n+1)},2500)}).catch(function(){})})(0);
 })();
-</script><script src="/assets/twa-roles.js?v=1" defer></script><script src="/assets/twa-promo-builder.js?v=10" defer></script></body>
+</script><script src="/assets/twa-roles.js?v=1" defer></script><script src="/assets/twa-promo-builder.js?v=10" defer></script><script>
+/* Automatic renewal: status and a button to Stripe's customer portal (turn auto-renew off/on, change card, receipts). */
+(function(){
+  var mp=document.querySelector('.membership-panel');if(!mp)return;
+  var st=document.createElement('style');st.textContent='.ar-box{margin-top:16px;padding:14px 16px;border:1px solid #e2ded5;border-radius:12px;background:#fffdf8}.ar-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:6px 0}.ar-row+.ar-row{border-top:1px solid #efe9de}.ar-row b{display:block;color:#09225a;font-size:14px}.ar-row small{color:#66727a;font-size:12.5px}.ar-pill{flex:none;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.04em}.ar-on{background:#e6f4ea;color:#1f7a47}.ar-off{background:#f3f1eb;color:#66727a}.ar-warn{background:#fdecef;color:#a43448}.ar-btn{margin-top:10px;border:1px solid #09225a;border-radius:999px;background:#fff;color:#09225a;font:800 11px/1 inherit;letter-spacing:.08em;text-transform:uppercase;padding:10px 16px;cursor:pointer}.ar-btn:hover{background:#09225a;color:#fff}.ar-err{margin:6px 0 0;color:#a43448;font-size:12px}';document.head.appendChild(st);
+  function fmt(d){return d?new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):''}
+  function money(n){return '$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:2})}
+  function row(label,x){
+    var pill=x.pastDue?'<span class="ar-pill ar-warn">Card problem</span>':x.autoRenew?'<span class="ar-pill ar-on">Auto-renew on</span>':'<span class="ar-pill ar-off">Auto-renew off</span>';
+    var sub=x.pastDue?'Your last renewal didn\'t go through. Update your card to stay active.':x.autoRenew?'Renews '+fmt(x.nextCharge)+(x.amount!=null?' at '+money(x.amount):'')+'.':x.endsOn?'Ends '+fmt(x.endsOn)+'. Turn auto-renew back on any time before then.':'Not renewing automatically.';
+    return '<div class="ar-row"><div><b>'+label+'</b><small>'+sub+'</small></div>'+pill+'</div>';
+  }
+  fetch('/api/member/billing',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){
+    if(!d||(!d.membership&&!d.partner))return;
+    var box=document.createElement('div');box.className='ar-box';box.id='auto-renew';
+    box.innerHTML=(d.membership?row('TWA membership',d.membership):'')+(d.partner?row('Industry Partner',d.partner):'')+(d.canManage?'<button type="button" class="ar-btn" id="ar-manage">Manage auto-renew &amp; card</button><p class="ar-err" id="ar-err" role="alert"></p>':'');
+    mp.appendChild(box);
+    var b=document.getElementById('ar-manage');if(b)b.onclick=function(){b.disabled=true;b.textContent='Opening…';fetch('/api/member/billing',{method:'POST'}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){if(x.ok&&x.j.url){location.href=x.j.url;return}b.disabled=false;b.textContent='Manage auto-renew & card';document.getElementById('ar-err').textContent=x.j.error||'Please try again.'}).catch(function(){b.disabled=false;b.textContent='Manage auto-renew & card'})};
+  }).catch(function(){});
+})();
+</script>
+</body>
 </html>

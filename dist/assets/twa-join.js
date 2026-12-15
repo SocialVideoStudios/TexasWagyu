@@ -237,7 +237,7 @@
         return '<div class="co-line co-offer"><div><b>' + esc(l.name) + '</b><small>' + (l.paid ? 'Member price · TWA sends this payment to ' + esc(l.company) : 'Claimed with your membership · ' + esc(l.company) + ' will see you took this offer') + '</small></div><strong' + (l.paid ? '' : ' class="free"') + '>' + money2(l.price) + '</strong><button type="button" class="co-rm" data-co-rm="' + esc(l.id) + '" aria-label="Remove ' + esc(l.name) + '">×</button></div>'; }).join(''); })() +
       (web ? '<div class="co-line"><div><b>Herd Yard Sites</b><small>Interested in member pricing. Herd Yard will follow up after registration.</small></div><strong>No charge</strong></div>' : '') +
       '<div class="co-total"><span>Due today</span><b>' + money2(due) + '</b></div>' +
-      '<p class="co-renew">' + (plan.key === 'lifetime' ? 'No renewals.' : 'TWA memberships run July 1 – June 30. Yours is good through ' + fyEnd() + ' and renews July 1.') + (activate ? ' Herd Yard billed separately after your free months.' : '') + '</p>';
+      '<p class="co-renew">' + (plan.key === 'lifetime' ? 'No renewals.' : 'TWA memberships run July 1 – June 30. Yours is good through ' + fyEnd() + ', then renews automatically every July 1 at ' + money(plan.price) + '. Turn off auto-renew any time in your member dashboard.') + (activate ? ' Herd Yard billed separately after your free months.' : '') + '</p>';
     ov.querySelector('#co-btn').textContent = 'Pay ' + money2(due);
     ov.querySelector('#co-form').hidden = false; ov.querySelector('#co-sum').hidden = false; ov.querySelector('.co-back').hidden = false; ov.querySelector('#co-done').hidden = true; ov.querySelector('#co-err').textContent = '';
     var live = !!(PAY && PAY.enabled);

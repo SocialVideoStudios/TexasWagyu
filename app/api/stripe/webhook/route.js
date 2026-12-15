@@ -5,7 +5,8 @@ import { markPaid } from '../../../../lib/payments.js';
 export const dynamic = 'force-dynamic';
 
 // Stripe calls this when a Checkout payment finishes. The signature is checked with the webhook signing secret
-// saved in Admin → Settings. Add this URL in Stripe → Developers → Webhooks with the checkout.session.* events.
+// saved in Admin → Settings. Add this URL in Stripe → Developers → Webhooks with the checkout.session.* events, charge.refunded,
+// and for auto-renewal invoice.paid, customer.subscription.updated and customer.subscription.deleted.
 export async function POST(req) {
   const raw = await req.text();
   let cfg;
@@ -21,7 +22,17 @@ export async function POST(req) {
     if (s && (ev.type === 'checkout.session.completed' || ev.type === 'checkout.session.async_payment_succeeded')) {
       const p = (await q('SELECT id FROM payments WHERE stripe_session = $1', [s.id]))[0];
       const id = p ? p.id : Number.parseInt(s.client_reference_id || (s.metadata && s.metadata.payment_id), 10);
-      if (id && (s.payment_status === 'paid' || s.payment_status === 'no_payment_required')) await markPaid(id, typeof s.payment_intent === 'string' ? s.payment_intent : null);
+      if (id && (s.payment_status === 'paid' || s.payment_status === 'no_payment_required')) {
+        const { intentForSession, rememberSessionSubscription } = await import('../../../../lib/subscriptions.js');
+        await markPaid(id, await intentForSession(cfg, s));
+        if (s.subscription) { const pay = (await q('SELECT * FROM payments WHERE id = $1', [id]))[0]; await rememberSessionSubscription(cfg, s, pay); }
+      }
+    } else if (s && ev.type === 'invoice.paid') { // an automatic yearly renewal (membership on July 1, or a partnership)
+      const { onInvoicePaid } = await import('../../../../lib/subscriptions.js');
+      await onInvoicePaid(cfg, s.id);
+    } else if (s && (ev.type === 'customer.subscription.updated' || ev.type === 'customer.subscription.deleted')) {
+      const { onSubscriptionChange } = await import('../../../../lib/subscriptions.js');
+      await onSubscriptionChange(cfg, s);
     } else if (s && (ev.type === 'checkout.session.expired' || ev.type === 'checkout.session.async_payment_failed')) {
       await q(`UPDATE payments SET status = $2, updated_at = now() WHERE stripe_session = $1 AND status = 'pending'`, [s.id, ev.type.endsWith('expired') ? 'expired' : 'failed']);
     } else if (s && ev.type === 'charge.refunded' && s.payment_intent) {

@@ -7,6 +7,7 @@ import { blocked, failed } from '../../../../lib/throttle.js';
 import { stripeConfig, stripeApi } from '../../../../lib/stripe.js';
 import { membershipPlans } from '../../../../lib/pricing.js';
 import { fiscalYearEnd } from '../../../../lib/fiscal.js';
+import { nextJulyFirst, customerFor, subRows, LIVE_STATUSES } from '../../../../lib/subscriptions.js';
 import { quote, recordPartnerCharge, memberPartner, newPartnerCompany } from '../../../../lib/partner-billing.js';
 import { loadPartners } from '../../../../lib/partners.js';
 import { payoutFor, feeCents } from '../../../../lib/payouts.js';
@@ -31,6 +32,7 @@ export const POST = handler(async (req) => {
   failed('pay:' + ip, 'pay:' + ip);
 
   let item, name = '', email = '', ref = '', meta = {}, back = '/', extra = null, payout = null, appFee = null, offerLines = [], offerItems = [];
+  let auto = null; // auto-renew: { kind, cents, name, anchor?, memberId, partnerId? }
   if (b.kind === 'membership') {
     const plan = (await membershipPlans())[b.plan];
     if (!plan || (!plan.visible && b.mode !== 'renew')) return fail('Please choose a membership.');
@@ -43,6 +45,13 @@ export const POST = handler(async (req) => {
     item = { name: plan.name, description: plan.note, amount: plan.price };
     meta = { plan: b.plan, mode: clip(b.mode, 20) || 'join', herdyard: !!b.herdyard, herdyardSites: !!b.herdyardSites, paidThrough: plan.billing === 'once' ? 'lifetime' : fiscalYearEnd() };
     ref = 'MEM-' + b.plan; back = '/?join=1';
+    if (plan.billing !== 'once' && ['join', 'renew'].includes(meta.mode)) { // yearly memberships renew automatically every July 1
+      const mem = (await q('SELECT id FROM members WHERE lower(email) = $1 ORDER BY id LIMIT 1', [email]))[0];
+      const live = mem ? (await subRows(`value->>'kind' = 'membership' AND (value->>'memberId')::int = $1`, [mem.id])).filter((s) => LIVE_STATUSES.includes(s.status) && !s.cancelAtPeriodEnd && s.mode === cfg.mode) : [];
+      if (live.length) return fail('Your membership is already set to renew automatically each July 1. Manage it from your member dashboard.', 409);
+      auto = { kind: 'membership', cents: Math.round(plan.price * 100), name: 'TWA ' + plan.memberType + ' membership · renews every July 1', anchor: nextJulyFirst(), memberId: mem ? mem.id : null };
+      meta.autoRenew = true;
+    }
     if (b.conxRef) { // WagyuConX options picked during joining are paid in the same checkout
       const r = (await q(`SELECT r.*, e.title, e.payee FROM event_registrations r JOIN events e ON e.key = r.event_key WHERE r.ref = $1 AND lower(r.email) = $2`, [clip(b.conxRef, 40), email]))[0];
       // If that event pays out to a partner's own Stripe, it's a separate payment (shown after the membership is paid).
@@ -107,6 +116,11 @@ export const POST = handler(async (req) => {
       return json({ done: true, partnerId: pt.id, partner: (await loadPartners('id = $1', [pt.id]))[0] || null });
     }
     item = { name: qt.name + (pt.company ? ' · ' + pt.company : '') + (qt.discount ? ' (' + qt.discount + ')' : ''), description: pt.company || m.company || '', amount: qt.cents / 100 };
+    // Starting (or restarting) a partnership: it renews automatically every year from today. Early renewals and extra offerings are one-time.
+    if (action !== 'offering' && !(pt.paid_until && new Date(pt.paid_until) > new Date()) && cfg) {
+      const live = (await subRows(`value->>'kind' = 'partner' AND (value->>'memberId')::int = $1`, [m.id])).filter((s) => LIVE_STATUSES.includes(s.status) && s.mode === cfg.mode);
+      if (!live.length) { auto = { kind: 'partner', cents: qt.cents, name: 'TWA Industry Partner' + (pt.company ? ' · ' + pt.company : '') + ' · renews yearly', memberId: m.id, partnerId: pt.id }; meta.autoRenew = true; }
+    }
     back = '/member-dashboard.html#industry-partner';
     if (!cfg) return noCards();
   } else return fail('Unknown payment.');
@@ -124,6 +138,19 @@ export const POST = handler(async (req) => {
     metadata: { payment_id: String(pay.id), kind: b.kind, ref },
     payment_intent_data: { metadata: { payment_id: String(pay.id), kind: b.kind, ref }, description: (payout ? payout.label + ' · via Texas Wagyu Association · ' : 'Texas Wagyu Association · ') + item.name.slice(0, 160) },
   };
+  if (auto) { // Stripe Subscription: this payment now, then the same price automatically each year
+    const md = { payment_id: String(pay.id), kind: auto.kind, member_id: auto.memberId ? String(auto.memberId) : '', partner_id: auto.partnerId || '', plan: b.plan || '' };
+    params.mode = 'subscription';
+    delete params.payment_intent_data;
+    const rec = { quantity: 1, price_data: { currency: 'usd', unit_amount: auto.cents, recurring: { interval: 'year' }, product_data: { name: auto.name.slice(0, 250) } } };
+    const lines = Object.values(params.line_items);
+    if (auto.anchor) lines.push(rec); // membership: this fiscal year now (one-time), then every July 1
+    else lines[0] = rec; // partner: the yearly price now and every year after
+    params.line_items = Object.assign({}, lines);
+    params.subscription_data = Object.assign({ metadata: md, description: 'Texas Wagyu Association · ' + auto.name.slice(0, 200) }, auto.anchor ? { billing_cycle_anchor: auto.anchor, proration_behavior: 'none' } : {});
+    const cust = await customerFor(cfg, auto.memberId);
+    if (cust) { params.customer = cust; delete params.customer_email; }
+  }
   // Event paid out to a partner: TWA takes the payment and Stripe forwards it to the partner's account in the same
   // charge (a destination charge), keeping TWA's share as the application fee.
   if (payout) { params.payment_intent_data.transfer_data = { destination: payout.account }; if (appFee > 0) params.payment_intent_data.application_fee_amount = appFee; }
