@@ -6,6 +6,7 @@ import { handler } from '../../../../lib/handler.js';
 import { blocked, failed } from '../../../../lib/throttle.js';
 import { stripeConfig, stripeApi } from '../../../../lib/stripe.js';
 import { membershipPlans } from '../../../../lib/pricing.js';
+import { fiscalYearEnd } from '../../../../lib/fiscal.js';
 import { quote, recordPartnerCharge, memberPartner, newPartnerCompany } from '../../../../lib/partner-billing.js';
 import { loadPartners } from '../../../../lib/partners.js';
 import { payoutFor, feeCents } from '../../../../lib/payouts.js';
@@ -40,7 +41,7 @@ export const POST = handler(async (req) => {
       if (act.length) return json({ error: "You're already an active TWA member with this email. Log in to your member account instead.", code: 'active_member', hasPassword: act.some((r) => !!r.password_hash) }, 409);
     }
     item = { name: plan.name, description: plan.note, amount: plan.price };
-    meta = { plan: b.plan, mode: clip(b.mode, 20) || 'join', herdyard: !!b.herdyard, herdyardSites: !!b.herdyardSites };
+    meta = { plan: b.plan, mode: clip(b.mode, 20) || 'join', herdyard: !!b.herdyard, herdyardSites: !!b.herdyardSites, paidThrough: plan.billing === 'once' ? 'lifetime' : fiscalYearEnd() };
     ref = 'MEM-' + b.plan; back = '/?join=1';
     if (b.conxRef) { // WagyuConX options picked during joining are paid in the same checkout
       const r = (await q(`SELECT r.*, e.title, e.payee FROM event_registrations r JOIN events e ON e.key = r.event_key WHERE r.ref = $1 AND lower(r.email) = $2`, [clip(b.conxRef, 40), email]))[0];

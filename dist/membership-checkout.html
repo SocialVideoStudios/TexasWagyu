@@ -84,6 +84,7 @@
   <script src="assets/twa-benefits.js?v=20261214b"></script>
   <script>
 (function(){
+  function fyEnd(){var p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'numeric'}).formatToParts(new Date()),y=+p.find(function(x){return x.type==='year'}).value,m=+p.find(function(x){return x.type==='month'}).value;return new Date((m>=7?y+1:y)+'-06-30T12:00:00-06:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'America/Chicago'})}
   const PR=TWA.pricing,P=TWA.partners,esc=TWA.esc,money=PR.money,$=id=>document.getElementById(id);
   const params=new URLSearchParams(location.search);
   const PLAN_INFO={preferred:'Voting privileges, member-only resources and member benefits.','preferred-plus':'Everything in Preferred, plus an Australian Wagyu Association membership.',lifetime:'Voting privileges, member-only resources and member benefits, for life.'};
@@ -123,7 +124,7 @@
     const yearly=PR.yearlyPrice(plan),dues=PR.planPrice(plan,years),savings=renderBenefits();
     // Step numbers shift when steps are hidden
     let n=3;$('benefits-n').textContent=n;if(savings)n++;$('hy-n').textContent=n;
-    $('sum-plan-label').textContent='TWA '+p.label+(once?' (lifetime)':' · 1 year');
+    $('sum-plan-label').textContent='TWA '+p.label+(once?' (lifetime)':' · through '+fyEnd());
     $('sum-plan').textContent=money(dues);
     const lock=before&&raises(plan)&&!once;$('sum-lock-row').hidden=!lock;
     if(lock)$('sum-lock').textContent=money(yearly)+'/yr '+(years===5?'through '+(new Date().getFullYear()+5):'(new rate $'+p.after+' on '+deadline.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/Chicago'})+')');
@@ -149,5 +150,5 @@
 })();
 
   </script>
-<script src="/assets/twa-login.js?v=9" defer></script><script src="/assets/twa-contact.js?v=1" defer></script><script src="assets/twa-join.js?v=20261214ea" defer></script></body>
+<script src="/assets/twa-login.js?v=9" defer></script><script src="/assets/twa-contact.js?v=1" defer></script><script src="assets/twa-join.js?v=20261214fy" defer></script></body>
 </html>

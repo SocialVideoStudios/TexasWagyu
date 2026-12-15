@@ -423,14 +423,15 @@
     var first=String(m.name||'').trim().split(/\s+/)[0]||'there',where=[m.city,m.state].filter(Boolean).join(', ');
     var hello=document.querySelector('.hello');if(hello){hello.querySelector('h1').textContent='Welcome, '+first+'.';hello.querySelector('p').textContent=(m.company?m.company+(where?' · '+where:''):'Your TWA membership, events and ranch profile in one place.')}
     var b=document.querySelector('.preview-banner');if(b){b.hidden=true;b.style.display='none'}
-    var st=m.status||'Member',live=st==='Active'||st==='Check status';
+    function fyEnd(){var p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'numeric'}).formatToParts(new Date()),y=+p.find(function(x){return x.type==='year'}).value,m=+p.find(function(x){return x.type==='month'}).value;return new Date((m>=7?y+1:y)+'-06-30T12:00:00-06:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'America/Chicago'})}
+    var st=m.status||'Member',live=st==='Active'||st==='Check status',life=/lifetime/i.test(m.membership||'');
     var cards=document.querySelectorAll('.stats .stat');
     if(cards[0]){cards[0].querySelector('strong').textContent=st==='Check status'?'Being confirmed':st;cards[0].querySelector('span').textContent=m.company||m.name||''}
-    if(cards[1]){cards[1].querySelector('small').textContent='Standing';cards[1].querySelector('strong').textContent=live?'In good standing':'Renew now';cards[1].querySelector('span').textContent=live?'Annual membership':'Your membership has lapsed'}
+    if(cards[1]){cards[1].querySelector('small').textContent='Standing';cards[1].querySelector('strong').textContent=live?'In good standing':'Renew now';cards[1].querySelector('span').textContent=live?(life?'Lifetime membership':'Through '+fyEnd()+' · renews July 1'):'Your membership has lapsed'}
     var mp=document.querySelector('.membership-panel');
     if(mp){mp.querySelector('h3').textContent=[m.name,m.company].filter(Boolean).join(' · ')||'Your membership';
       mp.querySelector('p').textContent=m.activatedAt?'On the new TWA site since '+new Date(m.activatedAt).toLocaleDateString('en-US',{month:'long',year:'numeric'}):'Texas Wagyu Association member';
-      var d=mp.querySelectorAll('.membership-data b');if(d[0])d[0].textContent='Annual member';if(d[2])d[2].textContent=st==='Check status'?'Being confirmed':st}
+      var d=mp.querySelectorAll('.membership-data b');if(d[0])d[0].textContent=life?'Lifetime member':(m.membership||'Annual')+' · through '+fyEnd();if(d[2])d[2].textContent=st==='Check status'?'Being confirmed':st}
     var set=function(id,v){var el=$(id);if(el&&!el.value&&v)el.value=v};
     set('ranch',m.company);set('member-name',m.name);set('profile-email',m.email);set('city',m.city);set('state',m.state);set('address',[m.address1,m.address2].filter(Boolean).join(', '));set('postal',m.zip);
     var row=document.querySelector('.contact-row');if(row){var ins=row.querySelectorAll('input');if(ins[0]&&!ins[0].value)ins[0].value=m.name||'';var em=row.querySelector('input[type="email"]');if(em&&!em.value)em.value=m.email||''}
@@ -454,7 +455,7 @@
   var st=document.querySelectorAll('.stat strong')[2];if(st){st.textContent=regs.length;var sp=st.nextElementSibling;if(sp)sp.textContent=regs.length===1?'registration':'registrations'}
   if(hi){var el=document.getElementById('reg-'+hi);if(el)setTimeout(function(){el.scrollIntoView({block:'start',behavior:'smooth'})},300)}
 })();
-</script><script src="assets/twa-join.js?v=20261214ea" defer></script>
+</script><script src="assets/twa-join.js?v=20261214fy" defer></script>
 <script src="/assets/twa-login.js?v=9" defer></script><script src="/assets/twa-contact.js?v=1" defer></script><div class="ms-modal" id="ms-pop" hidden role="dialog" aria-modal="true" aria-labelledby="ms-title"><div class="ms-dialog"><button type="button" class="ms-x" id="ms-x" aria-label="Close">×</button>
 <div class="ms-top"><span class="ms-logo" aria-hidden="true">stripe</span><div><h3 id="ms-title">Get paid with Stripe</h3><p>Connect your business's own Stripe account. You sign up and enter your bank details on Stripe's secure pages; TWA never sees them and only keeps your Stripe account ID.</p></div></div>
 <div id="ms-body"></div><p class="ms-err" id="ms-err" role="alert"></p></div></div><script>

@@ -10,6 +10,8 @@
     { key: 'lifetime', name: 'Lifetime', price: 1500, per: 'one time',
       note: 'Pay once, member for life', perks: BASE }
   ];
+  // Memberships run on TWA's fiscal year: through June 30, renewing July 1.
+  function fyEnd(){var p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'numeric'}).formatToParts(new Date()),y=+p.find(function(x){return x.type==='year'}).value,m=+p.find(function(x){return x.type==='month'}).value;return new Date((m>=7?y+1:y)+'-06-30T12:00:00-06:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'America/Chicago'})}
   function money(n) { return '$' + Number(n).toLocaleString('en-US'); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
@@ -228,14 +230,14 @@
     ov.querySelector('#co-sum').innerHTML =
       '<div class="co-brand"><img src="assets/twa-texas-logo.png" alt=""><div><b>Texas Wagyu Association</b><small>Secure checkout</small></div></div>' +
       '<div class="co-lab">' + verb + ' the TWA</div>' +
-      '<div class="co-line"><div><b>' + esc(plan.name) + ' membership</b><small>' + (plan.key === 'lifetime' ? 'One-time payment · member for life' : 'Billed yearly') + '</small></div><strong>' + money2(plan.price) + '</strong></div>' +
+      '<div class="co-line"><div><b>' + esc(plan.name) + ' membership</b><small>' + (plan.key === 'lifetime' ? 'One-time payment · member for life' : 'Membership through ' + fyEnd()) + '</small></div><strong>' + money2(plan.price) + '</strong></div>' +
       (activate ? '<div class="co-line co-hy"><div><b><img src="assets/herdyard-pin.png" alt="">Herd Yard membership</b><small>3 months free, then $79/mo starting ' + esc(startTxt) + '. 100% first-year money-back guarantee. Cancel anytime.</small></div><strong class="free">$0.00</strong></div>' : '') +
       (cxOn ? cxItems.map(function (n) { var x = [].concat(cxEvent && cxEvent.options ? [].concat(cxEvent.options.admissions || [], cxEvent.options.addons || [], cxEvent.options.sponsors || []) : []).filter(function (y) { return y.name === n; })[0] || { price: 0 }; return '<div class="co-line"><div><b>WagyuConX 2027 · ' + esc(n) + '</b><small>' + (x.price ? 'Fort Worth, Texas · conference partnership' : 'Pricing and dates to be announced. We\'ll email you when registration opens.') + '</small></div><strong' + (x.price ? '' : ' class="free"') + '>' + money2(x.price || 0) + '</strong></div>'; }).join('') : '') +
       (function () { var ls = cartLines(); if (!ls.length) return ''; return '<div class="co-lab">Industry Partner offers</div>' + ls.map(function (l) {
         return '<div class="co-line co-offer"><div><b>' + esc(l.name) + '</b><small>' + (l.paid ? 'Member price · TWA sends this payment to ' + esc(l.company) : 'Claimed with your membership · ' + esc(l.company) + ' will see you took this offer') + '</small></div><strong' + (l.paid ? '' : ' class="free"') + '>' + money2(l.price) + '</strong><button type="button" class="co-rm" data-co-rm="' + esc(l.id) + '" aria-label="Remove ' + esc(l.name) + '">×</button></div>'; }).join(''); })() +
       (web ? '<div class="co-line"><div><b>Herd Yard Sites</b><small>Interested in member pricing. Herd Yard will follow up after registration.</small></div><strong>No charge</strong></div>' : '') +
       '<div class="co-total"><span>Due today</span><b>' + money2(due) + '</b></div>' +
-      '<p class="co-renew">' + (plan.key === 'lifetime' ? 'No renewals.' : 'TWA membership renews yearly.') + (activate ? ' Herd Yard billed separately after your free months.' : '') + '</p>';
+      '<p class="co-renew">' + (plan.key === 'lifetime' ? 'No renewals.' : 'TWA memberships run July 1 – June 30. Yours is good through ' + fyEnd() + ' and renews July 1.') + (activate ? ' Herd Yard billed separately after your free months.' : '') + '</p>';
     ov.querySelector('#co-btn').textContent = 'Pay ' + money2(due);
     ov.querySelector('#co-form').hidden = false; ov.querySelector('#co-sum').hidden = false; ov.querySelector('.co-back').hidden = false; ov.querySelector('#co-done').hidden = true; ov.querySelector('#co-err').textContent = '';
     var live = !!(PAY && PAY.enabled);
