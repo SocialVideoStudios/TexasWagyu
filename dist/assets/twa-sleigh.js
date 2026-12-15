@@ -27,7 +27,7 @@
   function schedule(ms) {
     clearTimeout(timer);
     timer = setTimeout(function () {
-      if (document.hidden || !allowed()) { schedule(20000 + Math.random() * 20000); return; }
+      if (document.hidden || !allowed()) { schedule(window.TWAFx && !window.TWAFx.loaded ? 1000 : 10000); return; } // settings still loading, tab hidden, or switched off: check again soon
       fly();
     }, ms);
   }
@@ -189,7 +189,7 @@
       cancelAnimationFrame(raf);
       cv.remove();
       flying = false; window.TWAPreviewFx = null;
-      schedule(100000 + Math.random() * 40000); // roughly every 2 minutes
+      schedule(300000); // then every 5 minutes
     }
     function abort() { setTimeout(function () { if (!allowed()) finish(); }, 0); }
     document.addEventListener('click', abort, true);
@@ -200,7 +200,7 @@
   }
 
   window.TWASleigh = { fly: fly };
-  schedule(25000 + Math.random() * 20000); // first visit: within the first minute
+  schedule(7000); // first pass within the first 10 seconds
   // Admin preview: ?fx=sleigh plays it once right away, even if it's switched off.
   try { if (new URLSearchParams(location.search).get('fx') === 'sleigh') setTimeout(function () { window.TWAPreviewFx = 'sleigh'; fly(); }, 1500); } catch (e) {}
 })();
