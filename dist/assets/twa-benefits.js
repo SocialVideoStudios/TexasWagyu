@@ -4,7 +4,7 @@
 
   // ---------- Pricing ----------
   // New rates start March 1, 2027 (midnight US Central).
-  var PRICE_CHANGE = new Date('2027-03-01T00:00:00-06:00');
+  var PRICE_CHANGE = new Date('2000-01-01T00:00:00-06:00'); // no price change scheduled (set from Admin → Pricing if one is added)
   // Industry Partner pricing, per year: $495 includes the first offering,
   // the second offering adds $295, and each offering after that adds $195.
   var PARTNER_PRICES = { base: 495, second: 99, extra: 99 };
@@ -13,8 +13,7 @@
   function offeringPrice(i) { return i <= 0 ? 0 : i === 1 ? PARTNER_PRICES.second : PARTNER_PRICES.extra; } // i = how many offerings already exist
   // Keep in sync with assets/twa-join.js (the Join pop-up).
   var PLANS = {
-    preferred:        { label: 'Preferred',      before: 150,  after: 200,  term: 'annual' },
-    'preferred-plus': { label: 'Preferred Plus', before: 433,  after: 433,  term: 'annual', saves: 300 },
+    preferred:        { label: 'Preferred',      before: 199,  after: 199,  term: 'annual' },
     lifetime:         { label: 'Lifetime',       before: 1500, after: 1500, term: 'once' }
   };
   function now() { return new Date(); }

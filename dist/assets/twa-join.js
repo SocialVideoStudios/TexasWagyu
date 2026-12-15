@@ -2,14 +2,11 @@
    Any link or button with data-join opens it. Plan prices must match PLANS in twa-benefits.js. */
 (function () {
   if (window.__twaJoin) return; window.__twaJoin = true;
-  var PRICE_CHANGE = new Date('2027-03-01T00:00:00-06:00');
+  var PRICE_CHANGE = new Date('2000-01-01T00:00:00-06:00'); // no price change scheduled
   var before = new Date() < PRICE_CHANGE;
   var BASE = ['Voting privileges', 'Member-only resources', 'Member benefits from TWA Industry Partners'];
   var PLANS = [ // fallback until /api/pricing answers
-    { key: 'preferred', name: 'Preferred', price: before ? 150 : 200, per: '/ year',
-      note: before ? 'Goes to $200 a year on March 1, 2027' : '', perks: BASE },
-    { key: 'preferred-plus', name: 'Preferred Plus', price: 433, per: '/ year', badge: 'Save $300',
-      note: 'Includes Australian Wagyu Association membership', perks: ['Everything in Preferred', 'Australian Wagyu Association membership', 'Save $300 vs. joining separately'] },
+    { key: 'preferred', name: 'Preferred', price: 199, per: '/ year', note: '', perks: BASE },
     { key: 'lifetime', name: 'Lifetime', price: 1500, per: 'one time',
       note: 'Pay once, member for life', perks: BASE }
   ];
@@ -21,7 +18,7 @@
     '.tj-box:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;border-radius:20px 20px 0 0;background:linear-gradient(90deg,#af102c 0 50%,#c4a66d 50%)}' +
     '.tj-x{position:absolute;top:16px;right:16px;width:40px;height:40px;border:0;border-radius:50%;background:#f1eee6;color:#09225a;font-size:24px;line-height:1;cursor:pointer}.tj-x:hover{background:#e6e1d5}' +
     '.tj-head{text-align:center;margin:0 auto 28px;max-width:620px}.tj-eyebrow{color:#af102c;font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}.tj-head h2{margin:10px 0 8px;color:#09225a;font:normal clamp(32px,4vw,46px)/1.05 "DM Serif Display",Georgia,serif;letter-spacing:-.02em}.tj-head h2 em{color:#af102c}.tj-head p{margin:0;color:#68747a;font-size:15px}' +
-    '.tj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}' +
+    '.tj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:stretch}' +
     '.tj-plan{position:relative;display:flex;flex-direction:column;padding:28px 24px 24px;border:1px solid #e4ddcf;border-radius:16px;background:#fff;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}.tj-plan:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(16,43,96,.12);border-color:#c4a66d}' +
     '.tj-plan.feat{border:2px solid #09225a;background:linear-gradient(180deg,#f7f3ea,#fff 40%)}' +
     '.tj-badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:#af102c;color:#fff;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;box-shadow:0 6px 16px rgba(175,16,44,.35)}' +
@@ -327,7 +324,7 @@
     });
   }
   // Membership cards. Prices and plans come from Admin → Pricing (GET /api/pricing); PLANS above is the fallback.
-  var ALERT = before ? { name: 'Preferred', from: 150, to: 200, date: 'March 1, 2027', per: 'a year' } : null;
+  var ALERT = null;
   function alertHTML() { return ALERT ? '<p class="tj-alert"><b>Prices go up ' + esc(ALERT.date) + '.</b> ' + esc(ALERT.name) + ' moves from ' + money(ALERT.from) + ' to ' + money(ALERT.to) + ' ' + ALERT.per + '. Join now at ' + money(ALERT.from) + '.</p>' : ''; }
   function gridHTML() {
     return PLANS.map(function (p) {
