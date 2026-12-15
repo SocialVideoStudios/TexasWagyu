@@ -7,7 +7,8 @@
   // Staff use the same builder for TWA's own banners (admin-popups.html): no approval step, and the button can add any
   // partner's offer, go to a link or open the membership sign-up.
   var ADMIN = sec.getAttribute('data-admin') === '1', BASE = ADMIN ? '/api/admin/promos' : '/api/partner/promos';
-  var D = null, cur = null, form = null, dirty = false, frames = {}, timer = 0;
+  var D = null, cur = null, form = null, dirty = false, frames = {}, timer = 0, OPEN = {}, PTAB = 'pop';
+  var PCAP = { pop: 'Opens over the page from your button or link, or as visitors scroll.', desk: 'What people see in the membership sign-up, after choosing a membership.', phone: 'The sign-up on a phone.', page: 'Your share button on a web page or in an email. It opens the pop-up.' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function api(u, m, b) { return fetch(u, { method: m || 'GET', credentials: 'same-origin', cache: 'no-store', headers: { 'content-type': 'application/json' }, body: b ? JSON.stringify(b) : undefined }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._ok = r.ok; return j; }); }); }
   function toast(m) { var t = document.querySelector('.toast'); if (t) { t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('show'); }, 2800); } }
@@ -28,7 +29,23 @@
     '.pb-bar .grow{flex:1;min-width:200px;font-size:10.5px;color:#596870}.pb-bar .grow b{color:var(--navy)}' +
     '.pb-note{margin:0 0 14px;padding:11px 13px;border-radius:8px;font-size:10.5px;line-height:1.45}.pb-note.warn{background:#fff6df;border:1px solid #ead6a1;color:#5b4a22}.pb-note.bad{background:#fbe9ec;border:1px solid #eab4c0;color:#8a1730}.pb-note.ok{background:#e8f3ed;border:1px solid #cfe5d9;color:#1c6248}' +
     '.pb-share{display:flex;gap:8px;align-items:center;margin-top:8px}.pb-share input{flex:1;min-width:0}.pb-empty{padding:26px;text-align:center;border:1px dashed #d5d9d7;border-radius:10px;background:#fbfaf6}.pb-empty strong{display:block;color:var(--navy);font:normal 19px var(--serif)}.pb-empty p{color:var(--muted);font-size:11px;max-width:460px;margin:6px auto 14px}' +
-    '@media(max-width:1100px){.pb-grid{grid-template-columns:1fr}}';
+    '@media(max-width:1100px){.pb-grid{grid-template-columns:1fr}}' +
+    /* 2026-12-14 easier layout: numbered fold-out steps, one large preview that stays in view, readable labels */
+    '.pb-grid{grid-template-columns:minmax(320px,420px) minmax(0,1fr)}.pb-form{gap:10px;padding-bottom:10px}' +
+    'details.pb-grp{padding:0;background:#fff;border:1px solid #e8e4da}details.pb-grp[open]{background:#fbfaf6}' +
+    '.pb-grp summary{display:flex;gap:12px;align-items:center;padding:14px 16px;cursor:pointer;list-style:none;user-select:none}.pb-grp summary::-webkit-details-marker{display:none}' +
+    '.pb-grp summary:after{content:"\\25BE";color:#9aa3a7;font-size:14px;transition:transform .2s}.pb-grp[open] summary:after{transform:rotate(180deg)}' +
+    '.pb-n{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;font-weight:800}' +
+    '.pb-st2{flex:1;min-width:0}.pb-st2 b{display:block;color:var(--navy);font-size:14px}.pb-st2 small{display:block;color:#7a858b;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.pb-body{padding:2px 16px 16px}.pb-body .field{margin-bottom:12px}' +
+    '#pb-form .field label{margin:0 0 6px;color:#2f3d45;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none}#pb-form .control{font-size:13px}#pb-form textarea.control{min-height:84px}' +
+    '#pb-form .hint{margin:5px 0 0;color:#7a858b;font-size:11.5px;line-height:1.45}.pb-seg button{font-size:12px}' +
+    '.pb-prev{position:sticky;top:100px;align-self:start;display:block}' +
+    '.pb-ptabs{display:flex;flex-wrap:wrap;gap:4px;width:max-content;max-width:100%;margin:0 auto 12px;padding:4px;border-radius:999px;background:#efece4}' +
+    '.pb-ptabs button{border:0;background:none;padding:8px 15px;border-radius:999px;color:#596870;font-size:12px;font-weight:700;cursor:pointer}.pb-ptabs button.on{background:#fff;color:var(--navy);box-shadow:0 2px 6px rgba(0,0,0,.08)}' +
+    '.pb-stage{display:flex;justify-content:center}.pb-cap{margin:10px 0 0;color:#6d777b;font-size:12px;text-align:center}' +
+    '.pb-bar .grow{font-size:12px}.pb-note{font-size:12px}.pb-tab{font-size:12px}' +
+    '@media(max-width:1100px){.pb-prev{position:static;margin-top:8px}}';
   document.head.appendChild(st);
 
   function load(selectId) {
@@ -73,37 +90,43 @@
     app.innerHTML =
       '<div class="pb-tabs">' + list.map(function (x) { return '<button type="button" class="pb-tab' + (x.id === cur ? ' on' : '') + '" data-pick="' + x.id + '">' + esc(x.draft.headline || 'Untitled') + ' <span class="pb-st ' + x.status + '">' + STATUS[x.status] + '</span></button>'; }).join('') + '</div>' + note +
       '<div class="pb-grid"><form class="pb-form" id="pb-form" autocomplete="off">' +
-        grp(ADMIN ? 'What the button does' : 'The offer', (ADMIN ? sel('action', 'When someone clicks yes', [['join', 'Open the membership sign-up'], ['link', 'Go to a page or link'], ['offer', 'Add a partner’s offer to their cart']], '', true) : '') +
-          (!ADMIN || form.action === 'offer' ? sel('offerId', 'Button adds this offer to their cart', offers.map(function (o) { return [o.id, o.title + ' · ' + o.price + (o.live ? '' : ' (not approved yet)')]; }), 'Members pay for it in the same checkout as their membership.') : '') +
-          (ADMIN && form.action === 'link' ? inp('link', 'Link', 'e.g. /registration-preview.html?event=connection or https://…') + '<small class="hint">A page on this site opens in place; another website opens in a new tab. In the membership sign-up it opens in a new tab and they carry on to checkout.</small>' : '') +
-          '<div class="field pb-color-f"><label>Brand colour</label><div class="pb-color"><input type="color" name="color" value="' + esc(form.color) + '"><span class="note">Buttons, highlights and the deal box use this colour.</span></div></div>') +
-        grp('Pop-up text', inp('kicker', 'Small label at the top', 'e.g. TWA Industry Partner') + inp('headline', 'Headline', 'e.g. Protect your herd this season') + inp('highlight', 'Words to highlight in colour (from the headline)', 'e.g. this season') + area('lead', 'Short description', '2–3 sentences about the offer')) +
-        grp('Deal box', inp('dealTitle', 'Title', 'e.g. 15% off feed') + inp('dealSub', 'Second line', 'e.g. All orders through June') + inp('dealPill', 'Small tag', 'e.g. Members only') + '<small class="hint">The offer’s price shows in the corner of this box automatically.</small>') +
-        grp('Buttons', inp('cta', 'Yes button', 'e.g. Add to my membership') + inp('decline', 'No thanks link (on your own pop-up)', 'e.g. Not now') + '<small class="hint">In the membership sign-up the link always reads “No thanks, continue to checkout”.</small>') +
-        grp('Three key points', [0, 1, 2].map(function (i) { return '<div class="pb-two"><div class="field"><label>Point ' + (i + 1) + ' title</label><input class="control" data-b="' + i + '" data-bk="title" value="' + esc(form.bullets[i].title) + '" maxlength="60"></div><div class="field"><label>Text</label><input class="control" data-b="' + i + '" data-bk="text" value="' + esc(form.bullets[i].text) + '" maxlength="160"></div></div>'; }).join('') + inp('footnote', 'Small print under the points', 'e.g. Offered by Acme Feeds, a TWA Industry Partner.')) +
-        grp('Image', '<div class="field"><div class="pb-seg" role="group" aria-label="Image type"><button type="button" data-mode="build" class="' + (form.bannerMode === 'build' ? 'on' : '') + '">Build it for me</button><button type="button" data-mode="upload" class="' + (form.bannerMode === 'upload' ? 'on' : '') + '">Upload my own</button></div></div>' +
+        grp('offer', 1, ADMIN ? 'What the button does' : 'Your offer', ADMIN ? 'Where people go when they click yes' : 'What people get when they click yes',
+          (ADMIN ? sel('action', 'When someone clicks yes', [['join', 'Open the membership sign-up'], ['link', 'Go to a page or link'], ['offer', 'Add a partner’s offer to their cart']], '', true) : '') +
+          (!ADMIN || form.action === 'offer' ? sel('offerId', ADMIN ? 'Which offer' : 'The offer the button adds to their cart', offers.map(function (o) { return [o.id, o.title + ' · ' + o.price + (o.live ? '' : ' (not approved yet)')]; }), 'They pay for it in the same checkout as their membership.') : '') +
+          (ADMIN && form.action === 'link' ? inp('link', 'Link', 'e.g. /events.html or https://…', 'A page on this site opens in place; another website opens in a new tab.') : '') +
+          '<div class="field"><label>Colour</label><div class="pb-color"><input type="color" name="color" value="' + esc(form.color) + '" aria-label="Colour"><span class="hint">Used for the button, highlights and the deal box.</span></div></div>') +
+        grp('words', 2, 'Headline & description', 'The big words people read first',
+          inp('headline', 'Headline', 'e.g. Protect your herd this season') +
+          inp('highlight', 'Words to show in colour (optional)', 'e.g. this season', 'Copy a few words from the headline.') +
+          area('lead', 'Description', 'Two or three sentences about the offer') +
+          inp('kicker', 'Small label above the headline (optional)', 'e.g. TWA Industry Partner')) +
+        grp('pic', 3, 'Picture', 'The image on the right of the pop-up',
+          '<div class="field"><div class="pb-seg" role="group" aria-label="Picture type"><button type="button" data-mode="build" class="' + (form.bannerMode === 'build' ? 'on' : '') + '">Make one for me</button><button type="button" data-mode="upload" class="' + (form.bannerMode === 'upload' ? 'on' : '') + '">Use my own image</button></div></div>' +
           (form.bannerMode === 'build'
-            ? up('photo', 'Background photo', 'A wide photo works best (at least 1600 px across). Click the thumbnail to choose the part that must stay in view.') + inp('bannerTitle', 'Banner title', 'e.g. your company name') + inp('bannerSub', 'Banner second line', 'e.g. 15% off for TWA members') + '<small class="hint">Your logo from your Industry Partner profile is added automatically.</small>'
-            : up('banner', 'Your banner image', 'Make it 2400 × 1000 px and keep the logo and words in the left two-thirds. Click the thumbnail to choose the part that must stay in view.')) +
-          inp('bannerLabel', 'Corner label (optional)', 'e.g. Fort Worth, Texas · 2027')) +
-      '</form><div class="pb-prev" id="pb-prev">' +
-        '<div class="pb-pv"><h4>Pop-up · from your button or on scroll<span>opens over the page they’re on</span></h4><div class="pb-fr" data-fr="pop"></div></div>' +
-        '<div class="pb-pv"><h4>Membership sign-up · computer<span>what people see after choosing a membership</span></h4><div class="pb-fr" data-fr="desk"></div></div>' +
-        '<div class="pb-row"><div class="pb-pv"><h4>Sign-up · phone</h4><div class="pb-fr" data-fr="phone"></div></div>' +
-          '<div class="pb-pv" style="flex:1;min-width:260px"><h4>Image sizes<span>in the pop-up</span></h4><div id="pb-bans" style="display:grid;gap:12px"></div>' +
-          '<h4 style="margin-top:16px">Your share button<span>for your website, emails and social posts</span></h4><div class="pb-fr" data-fr="page"></div></div></div>' +
-      '</div></div>' +
+            ? up('photo', 'Background photo (optional)', 'A wide photo works best. Click the small picture to choose the part that must stay in view.') + inp('bannerTitle', 'Big text on the picture', 'e.g. your company name') + inp('bannerSub', 'Small text under it (optional)', 'e.g. 15% off for TWA members') + (ADMIN ? '' : '<p class="hint">Your logo is added automatically.</p>')
+            : up('banner', 'Your image', 'Best at 2400 × 1000 px, with your logo and words in the left two-thirds. Click the small picture to choose the part that must stay in view.'))) +
+        grp('btn', 4, 'Button text', '“' + esc(form.cta || 'Yes please') + '”',
+          inp('cta', 'Yes button', 'e.g. Add to my membership') +
+          inp('decline', '“No thanks” link', 'e.g. Not now', 'In the membership sign-up this always reads “No thanks, continue to checkout”.')) +
+        grp('deal', 5, 'Deal box', 'Optional · the coloured box under the description',
+          inp('dealTitle', 'Title', 'e.g. 15% off feed') + inp('dealSub', 'Second line', 'e.g. All orders through June') + inp('dealPill', 'Small tag', 'e.g. Members only') + (ADMIN ? '' : '<p class="hint">The offer’s price is shown in the corner automatically.</p>')) +
+        grp('points', 6, 'Key points', 'Optional · up to three ticks under the picture',
+          [0, 1, 2].map(function (i) { return '<div class="pb-two"><div class="field"><label>Point ' + (i + 1) + '</label><input class="control" data-b="' + i + '" data-bk="title" value="' + esc(form.bullets[i].title) + '" maxlength="60" placeholder="' + ['e.g. Proven sires', 'e.g. Fast delivery', 'e.g. Support'][i] + '"></div><div class="field"><label>Detail</label><input class="control" data-b="' + i + '" data-bk="text" value="' + esc(form.bullets[i].text) + '" maxlength="160" placeholder="' + ['e.g. Top 1% carcass EBVs', 'e.g. Ships in 2 weeks', 'e.g. Free advice'][i] + '"></div></div>'; }).join('') +
+          inp('footnote', 'Small print (optional)', 'e.g. Offered by Acme Feeds, a TWA Industry Partner.') + inp('bannerLabel', 'Corner label on the picture (optional)', 'e.g. Fort Worth, Texas · 2027')) +
+      '</form><div class="pb-prev" id="pb-prev"><div class="pb-ptabs" role="tablist" aria-label="Preview">' +
+        [['pop', 'Pop-up'], ['desk', 'In the sign-up'], ['phone', 'On a phone'], ['page', 'Share button']].map(function (t) { return '<button type="button" role="tab" aria-selected="' + (PTAB === t[0]) + '" class="' + (PTAB === t[0] ? 'on' : '') + '" data-ptab="' + t[0] + '">' + t[1] + '</button>'; }).join('') +
+        '</div><div class="pb-stage"><div class="pb-fr" data-fr="cur"></div></div><p class="pb-cap" id="pb-cap">' + PCAP[PTAB] + '</p></div></div>' +
       '<div class="pb-bar"><span class="grow" id="pb-msg"><b>' + STATUS[p.status] + '</b>' + (p.missing.length ? (ADMIN ? ' · Before you can publish: ' : ' · Before you can send it: ') + esc(p.missing.join('; ')) : '') + '</span>' +
         '<button class="button secondary small" type="button" id="pb-del">Delete</button><button class="button secondary small" type="button" id="pb-save">Save draft</button><button class="button small" type="button" id="pb-send">' + (ADMIN ? (p.status === 'approved' ? 'Published ✓' : 'Publish') : p.status === 'approved' ? 'Approved ✓' : p.status === 'pending' ? 'Sent for approval' : 'Send for approval') + '</button></div>' +
       (p.hasLive ? '<div class="pb-grp" style="margin-top:14px"><h4>Share your live pop-up banner</h4><div class="pb-share"><input class="control" readonly id="pb-share-link" value="' + esc(location.origin + '/promo.html?p=' + p.id) + '"><button class="button secondary small" type="button" data-copy="pb-share-link">Copy link</button></div>' +
         '<div class="pb-share"><input class="control" readonly id="pb-share-code" value="' + esc('<a href="' + location.origin + '/promo.html?p=' + p.id + '" style="display:inline-block;padding:12px 22px;border-radius:999px;background:' + p.live.color + ';color:#fff;font:700 15px Arial,sans-serif;text-decoration:none">' + (p.live.cta || 'See the offer') + ' →</a>') + '"><button class="button secondary small" type="button" data-copy="pb-share-code">Copy button code</button></div>' +
         '<small class="hint" style="display:block;margin-top:6px;color:#869195;font-size:9.5px">The link and button always show your approved version.</small></div>' : '');
     bind(p); paint();
-    function grp(t, h) { return '<div class="pb-grp"><h4>' + t + '</h4>' + h + '</div>'; }
-    function inp(k, l, ph) { return '<div class="field"><label for="pb-' + k + '">' + l + '</label><input class="control" id="pb-' + k + '" name="' + k + '" value="' + esc(form[k]) + '" placeholder="' + esc(ph || '') + '"></div>'; }
+    function grp(k, n, t, sub, h) { var o = OPEN[k] !== undefined ? OPEN[k] : n <= 3; return '<details class="pb-grp" data-g="' + k + '"' + (o ? ' open' : '') + '><summary><span class="pb-n">' + n + '</span><span class="pb-st2"><b>' + t + '</b><small>' + sub + '</small></span></summary><div class="pb-body">' + h + '</div></details>'; }
+    function inp(k, l, ph, hint) { return '<div class="field"><label for="pb-' + k + '">' + l + '</label><input class="control" id="pb-' + k + '" name="' + k + '" value="' + esc(form[k]) + '" placeholder="' + esc(ph || '') + '">' + (hint ? '<p class="hint">' + hint + '</p>' : '') + '</div>'; }
     function area(k, l, ph) { return '<div class="field"><label for="pb-' + k + '">' + l + '</label><textarea class="control" id="pb-' + k + '" name="' + k + '" placeholder="' + esc(ph || '') + '" maxlength="320">' + esc(form[k]) + '</textarea></div>'; }
-    function sel(k, l, opts, hint, noBlank) { return '<div class="field"><label for="pb-' + k + '">' + l + '</label><select class="control" id="pb-' + k + '" name="' + k + '">' + (noBlank ? '' : '<option value="">Choose an offer…</option>') + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === form[k] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>' + (hint ? '<small class="hint">' + hint + '</small>' : '') + '</div>'; }
-    function up(k, l, hint) { var u = k === 'banner' ? p.draft.bannerUrl : p.draft.photoUrl; return '<div class="field"><label>' + l + '</label><div class="pb-up"><span class="thumb" data-focus title="Click to set the focus point" style="' + (u ? 'background-image:url(\'' + esc(u) + '\')' : '') + '"><i style="left:' + form.focusX + '%;top:' + form.focusY + '%"></i></span><label class="button secondary small">' + (u ? 'Replace' : 'Upload') + '<input type="file" accept="image/jpeg,image/png,image/webp" data-up="' + k + '"></label>' + (u ? '<button class="button secondary small" type="button" data-clear="' + k + '">Remove</button>' : '') + '</div><small class="hint">' + hint + '</small></div>'; }
+    function sel(k, l, opts, hint, noBlank) { return '<div class="field"><label for="pb-' + k + '">' + l + '</label><select class="control" id="pb-' + k + '" name="' + k + '">' + (noBlank ? '' : '<option value="">Choose an offer…</option>') + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === form[k] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>' + (hint ? '<p class="hint">' + hint + '</p>' : '') + '</div>'; }
+    function up(k, l, hint) { var u = k === 'banner' ? p.draft.bannerUrl : p.draft.photoUrl; return '<div class="field"><label>' + l + '</label><div class="pb-up"><span class="thumb" data-focus title="Click to set the focus point" style="' + (u ? 'background-image:url(\'' + esc(u) + '\')' : '') + '"><i style="left:' + form.focusX + '%;top:' + form.focusY + '%"></i></span><label class="button secondary small">' + (u ? 'Replace' : 'Upload') + '<input type="file" accept="image/jpeg,image/png,image/webp" data-up="' + k + '"></label>' + (u ? '<button class="button secondary small" type="button" data-clear="' + k + '">Remove</button>' : '') + '</div><p class="hint">' + hint + '</p></div>'; }
   }
   // The data the renderer needs, from the form plus what only the server knows (logo, offer price, image URLs).
   function view() {
@@ -122,6 +145,11 @@
     f.querySelectorAll('[data-up]').forEach(function (inp) { inp.onchange = function () { if (inp.files[0]) upload(inp.dataset.up, inp.files[0], inp); }; });
     f.querySelectorAll('[data-clear]').forEach(function (b) { b.onclick = function () { form[b.dataset.clear] = ''; dirty = true; rerenderForm(JSON.parse(JSON.stringify(form))); }; });
     f.querySelectorAll('[data-focus]').forEach(function (t) { t.onclick = function (e) { var r = t.getBoundingClientRect(); form.focusX = Math.round((e.clientX - r.left) / r.width * 100); form.focusY = Math.round((e.clientY - r.top) / r.height * 100); t.querySelector('i').style.left = form.focusX + '%'; t.querySelector('i').style.top = form.focusY + '%'; dirty = true; schedule(); }; });
+    app.querySelectorAll('details.pb-grp').forEach(function (d) { d.addEventListener('toggle', function () { OPEN[d.dataset.g] = d.open; }); });
+    app.querySelectorAll('[data-ptab]').forEach(function (b) { b.onclick = function () {
+      PTAB = b.dataset.ptab; app.querySelectorAll('[data-ptab]').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
+      var box = app.querySelector('[data-fr="cur"]'); box.innerHTML = ''; box.style.height = ''; document.getElementById('pb-cap').textContent = PCAP[PTAB]; paint();
+    }; });
     document.getElementById('pb-save').onclick = function () { save(false); };
     document.getElementById('pb-send').onclick = function () { if ((p.status === 'approved' || p.status === 'pending') && !dirty) return; save(true); };
     document.getElementById('pb-del').onclick = function () { if (!confirm('Delete this pop-up banner?' + (p.hasLive ? ' It stops showing everywhere, and its link stops working.' : ''))) return; api(BASE + '/' + p.id, 'DELETE').then(function (j) { if (!j._ok) { alert(j.error); return; } D = j; dirty = false; cur = null; render(); toast('Pop-up banner deleted'); }); };
@@ -172,17 +200,12 @@
     var h = fr.f.contentWindow.render(view(), mode), k = outW / fr.w;
     fr.f.style.height = h + 'px'; fr.f.style.transform = 'scale(' + k + ')'; fr.box.style.width = outW + 'px'; fr.box.style.height = Math.ceil(h * k) + 'px';
   }
+  var PT = { pop: [1280, 'popup'], desk: [1180, 'funnel'], phone: [390, 'funnel'], page: [760, 'page'] };
   function paint() {
     if (!form || !window.TWAPromo) return;
     var prev = document.getElementById('pb-prev'); if (!prev) return;
-    var W = prev.clientWidth || 640;
-    fit(frame('pop', 1280, 800), 'popup', W);
-    fit(frame('desk', 1180, 800), 'funnel', W);
-    fit(frame('phone', 390, 800), 'funnel', Math.min(240, W));
-    var pw = app.querySelector('[data-fr="page"]'), pwW = pw ? Math.max(240, pw.parentNode.clientWidth) : 300;
-    fit(frame('page', 760, 300), 'page', pwW);
-    var v = view(), bans = document.getElementById('pb-bans');
-    if (bans) bans.innerHTML = [['Computer', 441, 190], ['Phone', 350, 150]].map(function (s) { var w = Math.min(s[1], bans.clientWidth || s[1]); return '<div><small class="note">' + s[0] + ' · ' + s[1] + ' × ' + s[2] + '</small><div class="tp pb-ban" style="width:' + w + 'px;' + TWAPromo.vars(v) + '">' + TWAPromo.banner(v, 'height:' + s[2] + 'px') + '</div></div>'; }).join('');
+    var W = (prev.querySelector('.pb-stage') || prev).clientWidth || 640, t = PT[PTAB];
+    fit(frame('cur', t[0], 800), t[1], PTAB === 'phone' ? Math.min(300, W) : W);
   }
   window.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(paint, 200); });
   window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
