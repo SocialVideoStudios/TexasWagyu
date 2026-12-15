@@ -124,7 +124,7 @@
       }
     });
   });
-  var PROTECTED = /(member-dashboard|admin-dashboard|member-advertise|member-events-sales)\.html$/.test(location.pathname);
+  var PROTECTED = /(member-dashboard|admin-dashboard|member-advertise)\.html$/.test(location.pathname); // member-events-sales is public while it says "Coming soon" (2026-12-14)
   function logout(a, kindHint) {
     if (a) a.textContent = 'Logging out…';
     ready.then(function () {
