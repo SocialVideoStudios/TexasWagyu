@@ -1,13 +1,13 @@
 /* Homepage holiday effects. Staff choose which effects run (Admin → Site settings → Holiday effects):
    snow, Santa's sleigh and hat (twa-sleigh.js), the Boxing Day cricket (twa-cricket.js) and the soccer kick-about (twa-soccer.js).
-   Visitors get one footer switch to turn them all off for themselves. Off for reduced motion.
+   No visitor switch on the page (removed 2026-12-15): staff turn effects on/off in Admin. Off for reduced motion.
    Shared state for the other effect scripts: window.TWAFx = { snow, sleigh, cricket, visitorOn }.
    Canvas: fixed, full screen, pointer-events none, z-index 30, aria-hidden. */
 (function () {
   'use strict';
   var KEY = 'twa-snow';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
-  function wanted() { try { return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; } } // on unless the visitor switches it off
+  function wanted() { return true; } // staff control the effects in Admin; the visitor footer switch was removed 2026-12-15
   var FX = window.TWAFx = { snow: false, sleigh: false, cricket: false, soccer: false, visitorOn: wanted(), loaded: false };
 
   var snow = null;
@@ -130,7 +130,7 @@
     if (next && FX.sleigh) { var de = document.documentElement; de.classList.remove('twa-hat-intro'); void de.offsetWidth; de.classList.add('twa-hat-intro'); }
     apply();
   });
-  if (strip) strip.appendChild(btn);
+  if (strip && !strip.children.length) strip.style.display = 'none'; // the visitor switch is no longer shown
   if (reduce && reduce.addEventListener) reduce.addEventListener('change', apply);
   sync();
   // Which effects TWA staff have switched on.
