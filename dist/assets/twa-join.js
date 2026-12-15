@@ -110,6 +110,7 @@
     '.co-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.co-card{border:1px solid #d9d4c8;border-radius:8px;overflow:hidden}.co-card .co-in{border:0;border-radius:0;box-shadow:none}.co-card .co-in:focus{box-shadow:inset 0 0 0 2px #09225a}.co-card-row{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #d9d4c8}.co-card-row .co-in+.co-in{border-left:1px solid #d9d4c8}.co-num{position:relative}.co-brands{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;gap:4px;pointer-events:none}.co-brands i{display:grid;place-items:center;width:30px;height:19px;border-radius:3px;background:#f1f3f5;color:#5b6a72;font:800 7.5px Arial,sans-serif;font-style:normal;letter-spacing:.02em}' +
     '.co-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;margin-top:4px;border:0;border-radius:999px;background:#af102c;color:#fff;font:800 15px "DM Sans",Arial,sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 12px 26px rgba(175,16,44,.32);transition:background .18s ease,transform .18s ease}.co-btn:hover{background:#c41434;transform:translateY(-2px)}.co-btn:focus-visible{outline:3px solid #09225a;outline-offset:3px}' +
     '.co-secure{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;color:#68747a;font-size:12px}.co-secure b{color:#635bff;font-weight:800;letter-spacing:-.01em}.co-err{min-height:16px;margin:0;color:#af102c;font-size:12px;font-weight:700}' +
+    '.co-active{display:flex;gap:12px;align-items:flex-start;margin:0 0 6px;padding:14px 16px;border:1px solid #cfe6d7;border-radius:12px;background:#eef7f1;color:#25473a;font-size:13px;line-height:1.45}.co-active[hidden]{display:none}.co-act-ic{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#1f7a47;color:#fff;font-weight:900}.co-active b{display:block;color:#123d29;font-size:14px}.co-active p{margin:3px 0 10px}.co-act-btns{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.co-act-login{border:0;border-radius:999px;background:#09225a;color:#fff;font:800 12px/1 inherit;letter-spacing:.06em;text-transform:uppercase;padding:10px 18px;cursor:pointer}.co-act-btns a{color:#09225a;font-weight:700;font-size:12.5px}' +
     '.co-pay[hidden],.co-sum[hidden],.co-hyok[hidden]{display:none}.co-hyok{display:flex;align-items:center;gap:14px;max-width:560px;margin:14px 0 10px;padding:14px 16px;border-radius:14px;background:#e8f3ed;border:1px solid #cfe5d9;text-align:left}.co-hyok>img{width:26px;height:auto;flex:none}.co-hyok b{display:block;color:#1c6248;font-size:15px}.co-hyok span{display:block;color:#40505a;font-size:13px;line-height:1.4}.co-hyok a{flex:none;padding:10px 16px;border-radius:999px;background:#257b5a;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap}.co-hyok a:hover{background:#1e6a4d}.co-done p.co-prev{font-size:13px;color:#7a858b}.co-awa{margin-top:0;background:#fff;border-color:#e2dfd8}.co-awa>img{width:64px}.co-awa b{color:#1d1d1d}.co-awa a{background:#1d1d1d}.co-awa a:hover{background:#000}.co-done .co-done-btn{display:inline-flex;align-items:center;gap:8px;width:auto;min-height:50px;text-decoration:none}@media(max-width:820px){.co-done .co-done-btn{padding:0 18px;font-size:11.5px;letter-spacing:.05em}.co-hyok{flex-wrap:wrap}.co-hyok a{width:100%;text-align:center}}.co-done{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}.co-done[hidden]{display:none}.co-check{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:#e8f3ed;color:#257b5a;font-size:36px;font-weight:900}.co-done h3{margin:16px 0 8px;color:#09225a;font:400 34px/1.1 "DM Serif Display",Georgia,serif}.co-done p{max-width:480px;margin:0 0 6px;color:#4b5560;font-size:15px;line-height:1.55}.co-done .tj-go{margin-top:18px;padding:0 28px}' +
     '@media(max-width:820px){.co-wrap{grid-template-columns:1fr}.co-sum,.co-pay{padding:18px}.co-total b{font-size:32px}}' +
     'body.tj-open{overflow:hidden}#tj-p2.promo-on .cx-panel{display:none}.tj-promo{padding-top:6px}.tj-promo[hidden]{display:none}@media(min-width:821px){#tj-p2.promo-on{display:flex;flex-direction:column}#tj-p2.promo-on .tj-promo{flex:1;display:flex}.tj-promo>.tp-panel{flex:1}.tj-promo .tp-main{flex:1}}' +
@@ -255,9 +256,24 @@
   var cxSaved = false;
   function createAccount($) { // saves the member with their own email + password, signs them in
     return fetch('/api/member/join', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: $('co-name').value.trim(), email: $('co-email').value.trim(), plan: chosen, mode: mode || 'join', herdyard: !!hyOn }) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Your account couldn\'t be created. Please try again.'); if (j.setup && window.sessionStorage) { try { sessionStorage.setItem('twa-setpw', JSON.stringify({ t: j.setup, email: $('co-email').value.trim() })); } catch (e) {} } if (cxOn) return conxSignup($).then(function () { return j; }); return j; }); });
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var er = new Error(j.error || 'Your account couldn\'t be created. Please try again.'); er.code = j.code; er.hasPassword = j.hasPassword; throw er; } if (j.setup && window.sessionStorage) { try { sessionStorage.setItem('twa-setpw', JSON.stringify({ t: j.setup, email: $('co-email').value.trim() })); } catch (e) {} } if (cxOn) return conxSignup($).then(function () { return j; }); return j; }); });
   }
   var lastActivate = false;
+  // The email belongs to a member who is already Active: don't take a second payment, send them to log in.
+  function activeMember($, err) {
+    var email = $('co-email').value.trim(), box = $('co-active');
+    if (!box) { box = document.createElement('div'); box.id = 'co-active'; box.className = 'co-active'; box.setAttribute('role', 'alert'); $('co-err').parentNode.insertBefore(box, $('co-err')); }
+    $('co-err').textContent = '';
+    box.innerHTML = '<div class="co-act-ic" aria-hidden="true">✓</div><div><b>You\'re already an active TWA member.</b><p>' + esc(email) + ' is on an active membership, so there\'s nothing to pay. Log in to see your membership, benefits and events.</p>' +
+      '<div class="co-act-btns"><button type="button" class="co-act-login">Log in</button>' +
+      '<a href="/reset-password.html?email=' + encodeURIComponent(email) + '">' + (err.hasPassword === false ? 'Set up my password' : 'Forgot your password?') + '</a></div></div>';
+    box.hidden = false;
+    box.querySelector('.co-act-login').addEventListener('click', function () {
+      if (window.TWALogin) { close(); TWALogin.open('member', { email: email }); } else location.href = '/member-login.html';
+    });
+    box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    $('co-email').addEventListener('input', function hide() { box.hidden = true; $('co-email').removeEventListener('input', hide); });
+  }
   function wireCheckout() {
     var $ = function (id) { return ov.querySelector('#' + id); };
     $('co-sum').addEventListener('click', function (e) { // remove a partner offer from the order (and the cart)
@@ -277,8 +293,8 @@
         if (bad.length) { $('co-err').textContent = 'Please enter your name and email.'; $(bad[0]).focus(); return; }
         var btn = $('co-btn'), was = btn.textContent; btn.disabled = true; btn.textContent = 'Creating your account…'; $('co-err').textContent = '';
         createAccount($).then(function () { btn.textContent = 'Opening secure checkout…'; return fetch('/api/pay/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'membership', plan: chosen, name: $('co-name').value.trim(), email: $('co-email').value.trim(), mode: mode || 'join', herdyard: !!hyOn, herdyardSites: !!(ov.querySelector('#hy-web') || {}).checked, conxRef: cxOn && cxTotal > 0 ? cxRef : '', offers: cartLines().map(function (l) { return l.id; }) }) })
-          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.url) throw new Error(j.error || 'The payment page couldn\'t open. Please try again.'); location.href = j.url; }); }); })
-          .catch(function (err) { $('co-err').textContent = err.message; btn.disabled = false; btn.textContent = was; });
+          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.url) { var er = new Error(j.error || 'The payment page couldn\'t open. Please try again.'); er.code = j.code; er.hasPassword = j.hasPassword; throw er; } location.href = j.url; }); }); })
+          .catch(function (err) { btn.disabled = false; btn.textContent = was; if (err.code === 'active_member') { activeMember($, err); return; } $('co-err').textContent = err.message; });
         return;
       }
       chk('co-name', $('co-name').value.trim().length > 1);
@@ -289,7 +305,7 @@
       chk('co-zip', $('co-zip').value.trim().length >= 3);
       if (bad.length) { $('co-err').textContent = 'Please complete the highlighted fields.'; $(bad[0]).focus(); return; }
       var cbtn = $('co-btn'), cwas = cbtn.textContent; cbtn.disabled = true; cbtn.textContent = 'Creating your account…'; $('co-err').textContent = '';
-      createAccount($).then(function () { cbtn.disabled = false; cbtn.textContent = cwas; finishPreview(); }, function (err) { $('co-err').textContent = err.message; cbtn.disabled = false; cbtn.textContent = cwas; });
+      createAccount($).then(function () { cbtn.disabled = false; cbtn.textContent = cwas; finishPreview(); }, function (err) { cbtn.disabled = false; cbtn.textContent = cwas; if (err.code === 'active_member') { activeMember($, err); return; } $('co-err').textContent = err.message; });
     });
     function finishPreview() {
       var first = $('co-name').value.trim().split(/\s+/)[0], email = $('co-email').value.trim();

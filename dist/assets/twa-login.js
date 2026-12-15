@@ -59,6 +59,7 @@
     if (document.body.style.visibility === 'hidden') document.body.style.visibility = 'visible';
     var tx = ov.querySelector('.tl-x'); if (tx) tx.setAttribute('aria-label', required ? 'Close and go to the TWA homepage' : 'Close');
     lastFocus = document.activeElement; setWho(w || 'member');
+    if (opts && opts.email) email.value = opts.email;
     ov.classList.add('open'); ov.setAttribute('aria-hidden', 'false'); document.documentElement.style.overflow = 'hidden';
     setTimeout(function () { email.focus(); }, 60);
   }

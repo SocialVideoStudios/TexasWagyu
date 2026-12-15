@@ -35,6 +35,10 @@ export const POST = handler(async (req) => {
     if (!plan || (!plan.visible && b.mode !== 'renew')) return fail('Please choose a membership.');
     name = clip(b.name, 120); email = clip(b.email, 254).toLowerCase();
     if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Please enter your name and email.');
+    if ((b.mode || 'join') === 'join') { // an active member shouldn't pay to join again
+      const act = await q(`SELECT id, password_hash FROM members WHERE lower(email) = $1 AND status = 'Active' AND archived_at IS NULL`, [email]);
+      if (act.length) return json({ error: "You're already an active TWA member with this email. Log in to your member account instead.", code: 'active_member', hasPassword: act.some((r) => !!r.password_hash) }, 409);
+    }
     item = { name: plan.name, description: plan.note, amount: plan.price };
     meta = { plan: b.plan, mode: clip(b.mode, 20) || 'join', herdyard: !!b.herdyard, herdyardSites: !!b.herdyardSites };
     ref = 'MEM-' + b.plan; back = '/?join=1';

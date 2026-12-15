@@ -90,7 +90,7 @@ h2.t{margin:6px 0 14px;color:var(--navy);font:400 clamp(30px,3.8vw,42px)/1.1 var
 
 <script type="text/plain" data-twa-store-guard src="https://herdyard.com/embed/cart.js#not-on-this-page"></script>
 <script>(function(){var on=document.querySelector('#chips a.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})})();</script>
-<script src="assets/twa-benefits.js?v=20261214b"></script><script src="assets/twa-join.js?v=20261214dz" defer></script><script>/* Plan cards from Admin → Pricing; the cards above are the fallback. */(function(){var box=document.getElementById("plan-cards");if(!box)return;
+<script src="assets/twa-benefits.js?v=20261214b"></script><script src="assets/twa-join.js?v=20261214ea" defer></script><script>/* Plan cards from Admin → Pricing; the cards above are the fallback. */(function(){var box=document.getElementById("plan-cards");if(!box)return;
 function e(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function m(n){return "$"+Number(n).toLocaleString("en-US",{maximumFractionDigits:2})}
 function d(x){return new Date(x+"T12:00:00").toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}
@@ -98,4 +98,4 @@ fetch("/api/pricing",{cache:"no-store"}).then(function(r){return r.ok?r.json():n
 box.innerHTML=j.cards.map(function(c){var note=c.change?"Goes to "+m(c.change.price)+(c.billing==="once"?"":" a year")+" on "+d(c.change.date):c.note;
 return '<article class="card plan'+(c.featured?' hot':'')+'">'+(c.badge?'<span class="tag">'+e(c.badge)+'</span>':'')+'<h3>'+e(c.name)+'</h3><p class="who">'+e(c.tagline)+'</p><div class="price">'+m(c.price)+'<small>'+(c.billing==="once"?"one time":"/ year")+'</small></div><p class="pnote">'+(note?e(note):"&nbsp;")+'</p><ul class="ticks">'+(c.perks||[]).map(function(p){return "<li>"+e(p)+"</li>"}).join("")+'</ul><a class="btn'+(c.featured?'':' alt')+'" href="membership-checkout.html" data-join>Choose '+e(c.name)+'</a></article>'}).join("");
 if(window.innerWidth>640)box.style.gridTemplateColumns="repeat("+Math.min(j.cards.length,4)+",1fr)";box.style.maxWidth=j.cards.length<=2?"860px":""}).catch(function(){})})();</script>
-<script src="/assets/twa-login.js?v=8" defer></script><script src="/assets/twa-contact.js?v=1" defer></script><script src="/assets/twa-popscroll.js?v=3" defer></script></body></html>
+<script src="/assets/twa-login.js?v=9" defer></script><script src="/assets/twa-contact.js?v=1" defer></script><script src="/assets/twa-popscroll.js?v=3" defer></script></body></html>

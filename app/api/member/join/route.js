@@ -22,7 +22,9 @@ export const POST = handler(async (req) => {
   if (pw.length > 200) return fail('That password is too long.');
   if (blocked('join', ip)) return fail('Too many sign-ups from here. Please try again in 15 minutes.', 429);
   const plans = await membershipPlans(); const plan = plans[b.plan] && plans[b.plan].visible ? b.plan : '';
-  const existing = await q('SELECT id, password_hash FROM members WHERE lower(email) = lower($1)', [email]);
+  const existing = await q('SELECT id, password_hash, status, archived_at FROM members WHERE lower(email) = lower($1)', [email]);
+  if (b.mode !== 'renew' && existing.some((r) => r.status === 'Active' && !r.archived_at)) // already a paid-up member: log in, don't pay again
+    return json({ error: "You're already an active TWA member with this email. Log in to your member account instead.", code: 'active_member', hasPassword: existing.some((r) => r.status === 'Active' && r.password_hash) }, 409);
   if (existing.some((r) => r.password_hash)) return fail('There\'s already a TWA account with this email. Please sign in instead.', 409);
   if (existing.length) return fail('We already have this email on file. Use the invitation link TWA emailed you to set your password, or contact us.', 409);
   failed('join', ip); // counts sign-ups from one address
