@@ -30,7 +30,7 @@ export const POST = handler(async (req) => {
   // No password yet: the member creates one right after checkout, using this one-time setup code.
   const setup = pw ? null : token(24);
   const row = (await q(`INSERT INTO members (name, email, status, membership, activated_at, directory_listed, directory_contact, password_hash, password_set_at, invite_token, changes)
-      VALUES ($1, $2, 'Check status', $3, now(), FALSE, FALSE, $4, $5, $6, $7) RETURNING id`,
+      VALUES ($1, $2, 'Check status', $3, now(), TRUE, TRUE, $4, $5, $6, $7) RETURNING id`,
     [name, email, label, pw ? hashPassword(pw) : null, pw ? new Date() : null, setup, JSON.stringify({ joined: { from: '', to: 'Joined online' + (b.herdyard ? ' + Herd Yard' : '') } })]))[0];
   await startSession('member', row.id);
   const cfg = await stripeConfig().catch(() => null);
