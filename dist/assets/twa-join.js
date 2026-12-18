@@ -6,7 +6,7 @@
   var before = new Date() < PRICE_CHANGE;
   var BASE = ['Voting privileges', 'Member-only resources', 'Member benefits from TWA Industry Partners'];
   var PLANS = [ // fallback until /api/pricing answers
-    { key: 'preferred', name: 'Preferred', price: 199, per: '/ year', note: '', perks: BASE },
+    { key: 'preferred', name: 'Preferred', price: 200, per: '/ year', note: '', perks: BASE },
     { key: 'lifetime', name: 'Lifetime', price: 1500, per: 'one time',
       note: 'Pay once, member for life', perks: BASE }
   ];

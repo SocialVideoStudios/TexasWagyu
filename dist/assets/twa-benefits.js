@@ -13,7 +13,7 @@
   function offeringPrice(i) { return i <= 0 ? 0 : i === 1 ? PARTNER_PRICES.second : PARTNER_PRICES.extra; } // i = how many offerings already exist
   // Keep in sync with assets/twa-join.js (the Join pop-up).
   var PLANS = {
-    preferred:        { label: 'Preferred',      before: 199,  after: 199,  term: 'annual' },
+    preferred:        { label: 'Preferred',      before: 200,  after: 200,  term: 'annual' },
     lifetime:         { label: 'Lifetime',       before: 1500, after: 1500, term: 'once' }
   };
   function now() { return new Date(); }
