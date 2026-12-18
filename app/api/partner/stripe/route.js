@@ -62,7 +62,9 @@ export const POST = handler(async (req) => {
       refresh_url: site + '/member-dashboard.html?stripe=refresh&partner=' + encodeURIComponent(p.id) + '#settings', return_url: site + '/member-dashboard.html?stripe=return&partner=' + encodeURIComponent(p.id) + '#settings' });
     return json({ url: link.url });
   } catch (e) {
-    if (/connect/i.test(e.message) || /platform/i.test(e.message)) return fail('TWA needs to turn on Stripe Connect before partners can connect. Please let the TWA office know.', 503);
+    console.error('[partner stripe] onboarding refused:', e.message);
+    // Show Stripe's own reason too, so the office can see exactly what to switch on in Stripe.
+    if (/connect/i.test(e.message) || /platform/i.test(e.message)) return fail('TWA needs to finish setting up Stripe Connect before partners can connect. Please let the TWA office know. (Stripe says: ' + e.message.slice(0, 300) + ')', 503);
     return fail('Stripe couldn\'t start the setup: ' + e.message, 502);
   }
 });
