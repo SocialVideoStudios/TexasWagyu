@@ -492,8 +492,12 @@
     var off=$('ms-off');if(off)off.addEventListener('click',function(){if(!confirm('Disconnect your Stripe account from TWA? Your Stripe account itself isn’t affected.'))return;api('DELETE').then(function(j){st=j;tileView();body()}).catch(function(e){$('ms-err').textContent=e.message})});
     var ip=$('ms-ip');if(ip)ip.addEventListener('click',close);
   }
-  function load(){return api().then(function(j){st=j;tileView();return j}).catch(function(e){if(e.status===401)return;st=null;tileView()})}
-  function open(){$('ms-pop').hidden=false;document.body.style.overflow='hidden';if(st)body();else load().then(function(){if(st)body()})}
+  // Keep trying while the sign-in finishes (the page can load a moment before the session is ready), and never leave "Checking…" up.
+  var tries=0;
+  function load(){return api().then(function(j){st=j;tileView();return j}).catch(function(e){st=null;
+    if(e.status===401&&tries++<20){setTimeout(load,1500);return}
+    var b=$('ms-badge');if(b){b.className='ms-badge';b.textContent=e.status===401?'Log in again':'Try again'}var d=$('ms-desc');if(d)d.textContent=e.status===401?'Your session ended. Log in again to manage payments.':'Payments couldn’t load just now ('+e.message+'). Tap to try again.'})}
+  function open(){$('ms-pop').hidden=false;document.body.style.overflow='hidden';if(st)body();else{$('ms-body').innerHTML='<div class="ms-box">Checking your payment account…</div>';tries=0;load().then(function(){if(st)body();else $('ms-body').innerHTML='<div class="ms-box">Payments couldn’t load just now. Close this and try again in a moment, or log in again.</div>'})}}
   function close(){$('ms-pop').hidden=true;document.body.style.overflow=''}
   tile.addEventListener('click',function(){if(st&&!st.partner){location.hash='#industry-partner';return}open()});
   $('ms-x').addEventListener('click',close);$('ms-pop').addEventListener('click',function(e){if(e.target===$('ms-pop'))close()});
