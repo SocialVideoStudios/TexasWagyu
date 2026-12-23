@@ -66,12 +66,10 @@ export const POST = handler(async (req) => {
       for (const r of rows) {
         if (!r.paid_until || new Date(r.paid_until) < new Date() || (r.expires && r.expires < today)) continue; // no longer offered
         const price = Number(String(r.price || '').replace(/[$,]/g, '')) || 0, paid = price > 0 && (r.price_period || 'once') === 'once';
-        if (paid && r.stripe_account && r.stripe_mode === cfg.mode && !(r.stripe_state && r.stripe_state.chargesEnabled)) { // saved status may be stale: ask Stripe
-          try { const { refreshAccount } = await import('../../../../lib/payouts.js'); r.stripe_state = await refreshAccount(cfg.secret, r.stripe_account, stripeApi); await q('UPDATE partners SET stripe_state = $2 WHERE id = $1', [r.partner_id, JSON.stringify(r.stripe_state)]); } catch (e) {}
-        }
-        if (paid && !(r.stripe_account && r.stripe_state && r.stripe_state.chargesEnabled && r.stripe_mode === cfg.mode))
-          return fail((r.company || 'This partner') + ' can\'t take payments through TWA yet. Remove “' + r.title + '” from your cart for now, or buy it from them directly.', 409);
-        const cents = paid ? Math.round(price * 100) : 0;
+        // Priced offers are paid to the partner directly in their own checkout after this one (the partner is the seller,
+        // so TWA isn't responsible for their refunds or disputes). See /api/pay/offer.
+        if (paid) { (meta.partnerBuys = meta.partnerBuys || []).push(r.id); continue; }
+        const cents = 0;
         offerItems.push({ offering_id: r.id, partner_id: r.partner_id, partner_name: r.company || '', title: r.title, amount_cents: cents, fee_cents: Math.round(cents * pct / 100) });
         if (paid) offerLines.push({ name: (r.company ? r.company + ' · ' : '') + r.title, description: 'TWA Industry Partner offer', amount: price });
       }

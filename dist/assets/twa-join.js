@@ -226,7 +226,7 @@
     var start = new Date(); start.setMonth(start.getMonth() + 3);
     var startTxt = start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     var verb = mode === 'renew' ? 'Renewing' : mode === 'return' ? 'Rejoining' : 'Joining';
-    var due = plan.price + (cxOn ? cxTotal : 0) + cartLines().reduce(function (t, l) { return t + l.price; }, 0);
+    var due = plan.price + (cxOn ? cxTotal : 0); // partner purchases are paid to each partner directly, right after this payment
     ov.querySelector('#co-sum').innerHTML =
       '<div class="co-brand"><img src="assets/twa-texas-logo.png" alt=""><div><b>Texas Wagyu Association</b><small>Secure checkout</small></div></div>' +
       '<div class="co-lab">' + verb + ' the TWA</div>' +
@@ -234,7 +234,7 @@
       (activate ? '<div class="co-line co-hy"><div><b><img src="assets/herdyard-pin.png" alt="">Herd Yard membership</b><small>3 months free, then $79/mo starting ' + esc(startTxt) + '. 100% first-year money-back guarantee. Cancel anytime.</small></div><strong class="free">$0.00</strong></div>' : '') +
       (cxOn ? cxItems.map(function (n) { var x = [].concat(cxEvent && cxEvent.options ? [].concat(cxEvent.options.admissions || [], cxEvent.options.addons || [], cxEvent.options.sponsors || []) : []).filter(function (y) { return y.name === n; })[0] || { price: 0 }; return '<div class="co-line"><div><b>WagyuConX 2027 · ' + esc(n) + '</b><small>' + (x.price ? 'Fort Worth, Texas · conference partnership' : 'Pricing and dates to be announced. We\'ll email you when registration opens.') + '</small></div><strong' + (x.price ? '' : ' class="free"') + '>' + money2(x.price || 0) + '</strong></div>'; }).join('') : '') +
       (function () { var ls = cartLines(); if (!ls.length) return ''; return '<div class="co-lab">Industry Partner offers</div>' + ls.map(function (l) {
-        return '<div class="co-line co-offer"><div><b>' + esc(l.name) + '</b><small>' + (l.paid ? 'Member price · TWA sends this payment to ' + esc(l.company) : 'Claimed with your membership · ' + esc(l.company) + ' will see you took this offer') + '</small></div><strong' + (l.paid ? '' : ' class="free"') + '>' + money2(l.price) + '</strong><button type="button" class="co-rm" data-co-rm="' + esc(l.id) + '" aria-label="Remove ' + esc(l.name) + '">×</button></div>'; }).join(''); })() +
+        return '<div class="co-line co-offer"><div><b>' + esc(l.name) + '</b><small>' + (l.paid ? 'Member price ' + money2(l.price) + ' · paid to ' + esc(l.company) + ' in a quick second checkout right after this one' : 'Claimed with your membership · ' + esc(l.company) + ' will see you took this offer') + '</small></div><strong class="free">' + (l.paid ? 'Next' : money2(0)) + '</strong><button type="button" class="co-rm" data-co-rm="' + esc(l.id) + '" aria-label="Remove ' + esc(l.name) + '">×</button></div>'; }).join(''); })() +
       (web ? '<div class="co-line"><div><b>Herd Yard Sites</b><small>Interested in member pricing. Herd Yard will follow up after registration.</small></div><strong>No charge</strong></div>' : '') +
       '<div class="co-total"><span>Due today</span><b>' + money2(due) + '</b></div>' +
       '<p class="co-renew">' + (plan.key === 'lifetime' ? 'No renewals.' : 'TWA memberships run July 1 – June 30. Yours is good through ' + fyEnd() + ' and renews July 1.') + (activate ? ' Herd Yard billed separately after your free months.' : '') + '</p>';

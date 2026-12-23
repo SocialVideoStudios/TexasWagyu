@@ -438,7 +438,7 @@ document.querySelectorAll('.side-nav [data-page="team"]').forEach(b=>b.addEventL
   document.querySelectorAll('.side-nav [data-page="email-list"]').forEach(function(b){b.addEventListener('click',function(){if(!loaded)load()})});
   if(location.hash==='#email-list'){var b=document.querySelector('.side-nav [data-page="email-list"]');if(b)setTimeout(function(){b.click()},0)}
 })();
-</script><script src="/assets/twa-login.js?v=9" defer></script><script src="/assets/twa-contact.js?v=1" defer></script><script src="assets/twa-join.js?v=20261214fy" defer></script><script>
+</script><script src="/assets/twa-login.js?v=9" defer></script><script src="/assets/twa-contact.js?v=1" defer></script><script src="assets/twa-join.js?v=20261223po" defer></script><script>
 /* TWA Events: event cards, each event's sign-ups page, and the Edit event form. */
 (function(){
   var grid=document.getElementById('ev-grid'); if(!grid)return;
@@ -730,7 +730,7 @@ document.querySelectorAll('.side-nav [data-page="team"]').forEach(b=>b.addEventL
   var $=function(id){return document.getElementById(id)};
   var esc=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   var money=function(n){return '$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
-  var KIND={membership:'Membership',event:'Event sign-up',partner:'Industry Partner fee'};
+  var KIND={membership:'Membership',event:'Event sign-up',partner:'Industry Partner fee',offer:'Partner offer (paid to partner)',booking:'Event booking',test:'Test'};
   var ST={paid:['green','Paid'],pending:['gray','Not finished'],refunded:['amber','Refunded'],failed:['red','Failed'],expired:['red','Expired']};
   var all=[],st='',page=0,PS=50,view=[],loaded=false;
   function open(){

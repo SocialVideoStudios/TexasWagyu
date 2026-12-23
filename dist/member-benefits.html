@@ -258,12 +258,17 @@ footer{background:var(--navy-deep)}.footer-inner small{color:rgba(255,255,255,.6
     $('cart-compare').innerHTML=picked.length?(total>=dues&&total>0?'<b>Your membership pays for itself.</b> About '+money(total)+' a year in savings on a '+money(dues)+' membership.':total>0?'About '+money(total)+' a year in savings on a '+money(dues)+' membership.':'A '+money(dues)+' membership unlocks every offer in your cart.'):'';
     const buy=picked.reduce((t,x)=>{const n=Number(String(x.offering.price||'').replace(/[$,]/g,''))||0;return t+(n>0&&(x.offering.pricePeriod||'once')==='once'?n:0)},0);
     $('cart-cta').textContent=picked.length?'Join TWA & check out ›':'Join TWA to unlock ›';
-    $('cart-compare').innerHTML+=picked.length?'<span class="cart-note">'+(buy?'Partner purchases ('+money(buy)+') are added to your membership checkout, so you pay once.':'Your offers are added to your membership checkout.')+'</span>':'';
+    $('cart-compare').innerHTML+=picked.length?'<span class="cart-note">'+(buy?'Partner purchases ('+money(buy)+') are paid to each partner directly, right after your membership checkout.':'Your offers are added to your membership checkout.')+'</span>':'';
   }
   // ---- details pop-up
   const ov=document.createElement('div');ov.className='bx-ov';ov.hidden=true;ov.innerHTML='<div class="bx" role="dialog" aria-modal="true" aria-labelledby="bx-title"><button type="button" class="bx-x" aria-label="Close">×</button><div id="bx-body"></div></div>';document.body.appendChild(ov);
   const REDEEM={auto:'Applied automatically when you order through the partner as a TWA member',code:'Use your TWA member promo code at checkout',call:'Call the partner and mention your TWA membership',visit:'Order on the partner’s website'};
   function findOffer(id){return offers().find(x=>x.offering.id===id)}
+  // Signed-in active members can buy priced offers right away: paid straight to the partner (/api/pay/offer).
+  let ME=null;fetch('/api/member/me',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{const m=j&&(j.member||j);if(m&&m.status)ME={active:['Active','Check status'].includes(m.status)};if(openId&&!ov.hidden)drawModal()}).catch(()=>{});
+  P.priceOf=P.priceOf||(o=>{const n=Number(String(o.price||'').replace(/[$,]/g,''))||0;return n>0&&(o.pricePeriod||'once')==='once'?n:0});
+  ov.addEventListener('click',e=>{const b=e.target.closest('[data-buynow]');if(!b)return;b.disabled=true;const was=b.textContent;b.textContent='Opening secure checkout…';
+    fetch('/api/pay/offer',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({offeringId:b.dataset.buynow})}).then(r=>r.json().then(j=>({ok:r.ok,status:r.status,j}))).then(x=>{if(x.ok&&x.j.url){location.href=x.j.url;return}b.disabled=false;b.textContent=was;const er=$('bx-buyerr');if(er)er.textContent=x.j.error||'Couldn’t open the payment. Please try again.';if(x.status===401&&window.TWALogin)TWALogin.open('member')}).catch(()=>{b.disabled=false;b.textContent=was})});
   function drawModal(){
     const body=$('bx-body');let p,o=null;
     if(openId.t==='o'){const x=findOffer(openId.id);if(!x){close();return}o=x.offering;p=x.partner}else{p=P.all().find(q=>q.id===openId.id);if(!p){close();return}}
@@ -274,6 +279,7 @@ footer{background:var(--navy-deep)}.footer-inner small{color:rgba(255,255,255,.6
         '<div class="bx-facts">'+(sav?'<div class="bx-fact save"><small>Est. savings</small><b>~'+money(sav)+' / year</b></div>':'')+(pl?'<div class="bx-fact"><small>Member price</small><b>'+esc(pl)+'</b></div>':'')+'<div class="bx-fact"><small>Offer ends</small><b>'+(o.expires?esc(fdate(o.expires)):'Ongoing')+'</b></div></div>'+
         (how.length?'<div class="bx-h">How to redeem</div><ul class="bx-redeem">'+how.map(m=>'<li>'+(m==='visit'&&safeUrl(o.link)?'<a href="'+esc(safeUrl(o.link))+'" target="_blank" rel="noopener noreferrer">Order on '+esc(p.company)+'’s website ↗</a>':REDEEM[m])+'</li>').join('')+'</ul>':'')+
         '<div class="bx-code"><span>Member code &amp; redemption details</span><b>Unlock with TWA membership</b></div>'+
+        (ME&&ME.active&&P.priceOf(o)>0?'<div class="bx-buy"><button type="button" class="bx-add" data-buynow="'+esc(o.id)+'">Buy now from '+esc(p.company)+' · '+money(P.priceOf(o))+'</button></div><p style="margin:6px 0 4px;font-size:12.5px;color:#5b6670">Paid directly to '+esc(p.company)+' on Stripe’s secure checkout.</p><p id="bx-buyerr" style="margin:0 0 10px;font-size:13px;color:#af102c"></p>':'')+
         '<div class="bx-buy"><button type="button" class="bx-add'+(inCart?' in':'')+'" data-add="'+esc(o.id)+'" aria-pressed="'+inCart+'">'+(inCart?'✓ In your cart · Remove':cartIcon+' Add to cart')+'</button>'+(link?'<a class="bx-visit" href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">Visit '+esc(p.company)+' ↗</a>':'')+'</div>'+
         '<p class="bx-cart" id="bx-cart"'+(cart.length?'':' hidden')+'>'+cart.length+' offer'+(cart.length===1?'':'s')+' in your cart. <a href="#" data-join>Join TWA to unlock '+(cart.length===1?'it':'them')+' ›</a></p>';
     } else main='<h2 id="bx-title">'+esc(p.company)+'</h2><div class="bx-soon"><b>Member offer coming soon.</b> '+esc(p.company)+' is a TWA Industry Partner and is getting its member offer ready. Check back here, or visit them in the meantime.</div>'+(site?'<div class="bx-buy"><a class="bx-add" style="text-decoration:none" href="'+esc(site)+'" target="_blank" rel="noopener noreferrer">Visit '+esc(p.company)+' ↗</a></div>':'');
@@ -303,6 +309,6 @@ footer{background:var(--navy-deep)}.footer-inner small{color:rgba(255,255,255,.6
   (function deep(){const m=/^#(offer|partner)-(.+)$/.exec(location.hash);if(!m)return;if(P.state&&P.state.loaded){if(ov.hidden)open(m[1]==='offer'?'o':'p',decodeURIComponent(m[2]))}})();
 })();
 </script>
-<script src="assets/twa-join.js?v=20261214fy" defer></script>
+<script src="assets/twa-join.js?v=20261223po" defer></script>
 <script src="/assets/twa-login.js?v=9" defer></script><script src="/assets/twa-contact.js?v=1" defer></script><script src="/assets/twa-popscroll.js?v=3" defer></script></body>
 </html>

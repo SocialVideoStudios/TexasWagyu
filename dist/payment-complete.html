@@ -36,7 +36,7 @@
   var box=document.getElementById('pc'),sid=new URLSearchParams(location.search).get('session_id')||'';
   function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function money(n){return '$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
-  var NEXT={membership:['/member-dashboard.html','Go to my member dashboard'],event:['/member-dashboard.html','See My Events'],partner:['/member-dashboard.html','Back to my dashboard']};
+  var NEXT={membership:['/member-dashboard.html','Go to my member dashboard'],event:['/member-dashboard.html','See My Events'],partner:['/member-dashboard.html','Back to my dashboard'],offer:['/member-benefits.html','Back to Member Benefits']};
   function show(p){
     var ok=p.status==='paid',first=String(p.name||'').split(/\s+/)[0];
     if(ok&&p.meta&&p.meta.offers&&p.meta.offers.length){try{var c=JSON.parse(localStorage.getItem('twa-benefit-cart')||'[]').filter(function(id){return p.meta.offers.indexOf(id)<0});localStorage.setItem('twa-benefit-cart',JSON.stringify(c))}catch(e){}} /* bought: take them out of the Member Benefits cart */
@@ -48,7 +48,21 @@
     box.innerHTML='<div class="pc-icon'+(ok?'':p.status==='pending'?' wait':' bad')+'" aria-hidden="true">'+(ok?'\u2713':p.status==='pending'?'\u2026':'!')+'</div><h1>'+title+'</h1><p>'+msg+'</p>'+
       '<div class="pc-sum"><div class="pc-row"><span>For</span><b>'+esc(p.description)+'</b></div><div class="pc-row"><span>Amount</span><b>'+money(p.amount)+'</b></div>'+(p.ref&&p.kind==='event'?'<div class="pc-row"><span>Reference</span><b>'+esc(p.ref)+'</b></div>':'')+'<div class="pc-row"><span>Status</span><b>'+(ok?'Paid':p.status==='pending'?'Waiting for confirmation':'Not paid')+'</b></div></div>'+
       '<div class="pc-actions"><a class="pc-btn" href="'+nx[0]+'">'+nx[1]+'</a><a class="pc-btn alt" href="/">Homepage</a></div>';
-    if(ok&&p.meta&&p.meta.payout){var sm=box.querySelector('.pc-sum');if(sm)sm.insertAdjacentHTML('beforeend','<div class="pc-row"><span>Paid to</span><b>'+esc(p.meta.payout)+' (via TWA)</b></div>')}
+    if(ok&&p.meta&&p.meta.payout){var sm=box.querySelector('.pc-sum');if(sm)sm.insertAdjacentHTML('beforeend','<div class="pc-row"><span>Paid to</span><b>'+esc(p.meta.payout)+(p.meta.direct?'':' (via TWA)')+'</b></div>')}
+    if(ok&&p.kind==='offer'&&p.meta&&p.meta.offeringId){try{var c2=JSON.parse(localStorage.getItem('twa-benefit-cart')||'[]').filter(function(id){return id!==p.meta.offeringId});localStorage.setItem('twa-benefit-cart',JSON.stringify(c2))}catch(e){}}
+    if(ok&&p.meta&&p.meta.partnerBuys&&p.meta.partnerBuys.length){ /* priced partner offers are paid to each partner directly, one checkout each */
+      var pb=document.createElement('div');pb.style.cssText='margin:18px auto 0;max-width:460px;padding:16px 18px;border-radius:14px;background:#f6f2e9;border:1px solid #e6dcc6;text-align:left';
+      pb.innerHTML='<b style="display:block;color:#09225a;margin-bottom:4px">One more step: your partner purchases</b><span style="display:block;color:#5b6670;font-size:14px">Industry Partners sell to you directly, so each one is its own quick checkout with that partner.</span><div id="pc-pb" style="margin-top:10px;color:#5b6670;font-size:13px">Loading…</div>';
+      (box.querySelector('.pc-sum')||box).after(pb);
+      fetch('/api/benefits',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+        var map={};(j.partners||[]).forEach(function(pt){(pt.offerings||[]).forEach(function(o){map[o.id]={o:o,pt:pt}})});
+        var L=p.meta.partnerBuys.map(function(id){return map[id]}).filter(Boolean),el=document.getElementById('pc-pb');
+        if(!L.length){el.textContent='These offers aren\u2019t available any more.';return}
+        el.innerHTML=L.map(function(x){var pr=Number(String(x.o.price||'').replace(/[$,]/g,''))||0;return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #e6dcc6"><span><b style="color:#09225a">'+esc(x.o.title)+'</b><br>'+esc(x.pt.company)+'</span><button type="button" class="pc-btn" data-buy="'+esc(x.o.id)+'" style="margin:0;white-space:nowrap">Pay '+money(pr)+' \u2192</button></div>'}).join('')+'<p id="pc-pb-err" style="color:#af102c;font-size:13px;margin:6px 0 0"></p>';
+        el.addEventListener('click',function(e){var b=e.target.closest('[data-buy]');if(!b)return;b.disabled=true;b.textContent='Opening\u2026';
+          fetch('/api/pay/offer',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({offeringId:b.dataset.buy,afterPayment:p.ref||null})}).then(function(r){return r.json().then(function(j){if(!r.ok||!j.url)throw new Error(j.error||'Couldn\u2019t open the payment.');(window.top||window).location.href=j.url})}).catch(function(x){b.disabled=false;b.textContent='Try again';document.getElementById('pc-pb-err').textContent=x.message})});
+      }).catch(function(){document.getElementById('pc-pb').textContent='Couldn\u2019t load your partner purchases. Find them in Member Benefits.'});
+    }
     if(ok&&p.meta&&p.meta.conxSeparate){ /* WagyuConX options are paid to the event's own organizer, so they're a second payment */
       var cta=document.createElement('div');cta.style.cssText='margin:18px auto 0;max-width:460px;padding:16px 18px;border-radius:14px;background:#fdf2f8;border:1px solid #ecd3e3;text-align:left';
       cta.innerHTML='<b style="display:block;color:#5a1747;margin-bottom:4px">One more step: your WagyuConX options</b><span style="display:block;color:#5b6670;font-size:14px">WagyuConX payments go to the event organizer, so they\u2019re a separate checkout.</span><button type="button" class="pc-btn" id="pc-conx" style="margin-top:12px;background:#b0167a">Pay for WagyuConX \u2192</button><p id="pc-conx-err" style="color:#af102c;font-size:13px;margin:8px 0 0"></p>';
@@ -66,4 +80,4 @@
   if(sid)check();else box.querySelector('h1').textContent='No payment to show';
 })();
 </script>
-<script src="/assets/twa-login.js?v=9" defer></script><script src="/assets/twa-contact.js?v=1" defer></script><script src="assets/twa-benefits.js?v=20261214b"></script><script src="assets/twa-join.js?v=20261214fy" defer></script><script src="/assets/twa-setpw.js?v=2"></script></body></html>
+<script src="/assets/twa-login.js?v=9" defer></script><script src="/assets/twa-contact.js?v=1" defer></script><script src="assets/twa-benefits.js?v=20261214b"></script><script src="assets/twa-join.js?v=20261223po" defer></script><script src="/assets/twa-setpw.js?v=2"></script></body></html>
