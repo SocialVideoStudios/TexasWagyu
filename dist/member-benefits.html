@@ -176,6 +176,7 @@ footer{background:var(--navy-deep)}.footer-inner small{color:rgba(255,255,255,.6
 .member-person{margin:-2px 0 12px!important;color:#68767a!important;font-size:12px!important}.producer-card .tags{margin-top:auto}</style>
 <!-- Stops the host from adding a second Herd Yard store to pages without the marketplace --><script type="text/plain" data-twa-store-guard src="https://herdyard.com/embed/cart.js#not-on-this-page"></script>
 <link rel="stylesheet" href="/assets/twa-chrome.css?v=2"><style>.bx-code.mine{display:block;background:#eef7f1;border-color:#cfe6d7}.bx-code.mine span{display:block;color:#1f6b3f}.bx-code.mine p{margin:6px 0 0;font-size:13.5px;color:#25473a}.bx-pcode{display:inline-block;margin-top:6px;padding:6px 12px;border:1px dashed #1f7a47;border-radius:8px;background:#fff;color:#123d29;font:800 16px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.06em}</style>
+<style>.cart-list{max-height:min(52vh,460px);overflow-y:auto;margin:10px -6px 0;padding:0 6px;scrollbar-width:thin}.cart-list li.cg{display:block;padding:10px 0;border-bottom:1px solid #ece7dc}.cg-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}.cg-name{font-weight:800;color:var(--navy);font-size:13.5px}.cg-tag{flex:none;padding:3px 8px;border-radius:999px;background:#fdf0dc;color:#8a5a12;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}.cg-tag.free{background:#eaf5ee;color:#1f6b3f}.cg-item{display:grid;grid-template-columns:1fr auto 20px;gap:8px;align-items:center;padding:5px 0;font-size:12.5px}.cg-item span{cursor:pointer;color:#2a3a45}.cg-item span:hover{text-decoration:underline}.cg-item small{display:block;color:var(--muted);font-size:11px}.cg-item b{color:#11693d;white-space:nowrap}.cg-item button{border:0;background:none;color:#9aa3a6;font-size:17px;cursor:pointer;line-height:1}.cart-list .cg-pay{width:100%;margin-top:6px;padding:9px 12px;border:0;border-radius:999px;background:var(--navy);color:#fff;font-weight:800;font-size:12px;line-height:1.3;font-family:inherit;letter-spacing:.03em;cursor:pointer}.cart-list .cg-pay:hover{background:#0d2f78}.cart-list .cg-pay:disabled{opacity:.6}.cg-note{margin:4px 0 0;font-size:11.5px;color:#8a5a12}.cg-err{margin:4px 0 0;font-size:12px;color:#af102c}.cg-err:empty{display:none}</style>
 </head>
 <body><!--twa-header--><div class="twh-top"><span>Texas Wagyu Association</span> &nbsp;•&nbsp; Raising Wagyu excellence since 2009</div><header class="twh">
     <nav class="twh-nav" aria-label="Main navigation">
@@ -252,17 +253,30 @@ footer{background:var(--navy-deep)}.footer-inner small{color:rgba(255,255,255,.6
   }
   function renderCart(all){
     const picked=all.filter(x=>cart.includes(x.offering.id)),total=picked.reduce((s,x)=>s+P.savingsOf(x.offering),0),dues=TWA.pricing.yearlyPrice('preferred');
+    const member=!!(ME&&ME.active),pr=x=>P.priceOf(x.offering);
     $('cart-total').textContent=money(total);
     const n=$('cart-n');n.textContent=picked.length;n.hidden=!picked.length;
-    $('cart-list').innerHTML=picked.map(x=>'<li><span data-offer="'+esc(x.offering.id)+'" title="See details">'+esc(x.partner.company)+'<small>'+esc(x.offering.title)+'</small></span><b>'+(P.savingsOf(x.offering)?money(P.savingsOf(x.offering)):'')+'</b><button type="button" aria-label="Remove '+esc(x.offering.title)+' from cart" data-rm="'+esc(x.offering.id)+'">×</button></li>').join('');
+    // Group the cart by partner: each partner with something to buy is its own checkout, paid straight to them.
+    const groups=[];picked.forEach(x=>{let g=groups.find(g=>g.p.id===x.partner.id);if(!g){g={p:x.partner,items:[]};groups.push(g)}g.items.push(x)});
+    const paidGroups=groups.filter(g=>g.items.some(x=>pr(x)>0));let k=0;
+    $('cart-list').innerHTML=groups.map(g=>{
+      const sum=g.items.reduce((t,x)=>t+pr(x),0),paid=sum>0,no=paid?++k:0;
+      return '<li class="cg"><div class="cg-head"><span class="cg-name">'+esc(g.p.company)+'</span>'+(paid?'<span class="cg-tag">'+(paidGroups.length>1?'Checkout '+no+' of '+paidGroups.length:'Separate checkout')+'</span>':'<span class="cg-tag free">Free</span>')+'</div>'+
+        g.items.map(x=>{const c=member&&CLAIMED.includes(x.offering.id);return '<div class="cg-item"><span data-offer="'+esc(x.offering.id)+'" title="See details">'+esc(x.offering.title)+(P.savingsOf(x.offering)?'<small>Saves ~'+money(P.savingsOf(x.offering))+' a year</small>':'')+'</span><b>'+(pr(x)?money(pr(x)):c?'✓ Claimed':'Free')+'</b><button type="button" aria-label="Remove '+esc(x.offering.title)+' from cart" data-rm="'+esc(x.offering.id)+'">×</button></div>'}).join('')+
+        (paid?(member?'<button type="button" class="cg-pay" data-paygroup="'+esc(g.p.id)+'">Pay '+esc(g.p.company)+' · '+money(sum)+' →</button><p class="cg-err" data-payerr="'+esc(g.p.id)+'"></p>':'<p class="cg-note">Paid to '+esc(g.p.company)+' in its own checkout after you join.</p>'):'')+'</li>'}).join('');
     $('cart-empty').hidden=!!picked.length;
-    $('cart-compare').innerHTML=picked.length?(total>=dues&&total>0?'<b>Your membership pays for itself.</b> About '+money(total)+' a year in savings on a '+money(dues)+' membership.':total>0?'About '+money(total)+' a year in savings on a '+money(dues)+' membership.':'A '+money(dues)+' membership unlocks every offer in your cart.'):'';
-    const buy=picked.reduce((t,x)=>{const n=Number(String(x.offering.price||'').replace(/[$,]/g,''))||0;return t+(n>0&&(x.offering.pricePeriod||'once')==='once'?n:0)},0);
-    $('cart-cta').textContent=picked.length?'Join TWA & check out ›':'Join TWA to unlock ›';
+    let note=picked.length?(total>=dues&&total>0?'<b>Your membership pays for itself.</b> About '+money(total)+' a year in savings on a '+money(dues)+' membership.':total>0?'About '+money(total)+' a year in savings on a '+money(dues)+' membership.':''):'';
+    if(paidGroups.length)note+='<span class="cart-note"><b>Bought separately:</b> Industry Partners sell to you directly, so each partner above with a price is its own quick Stripe checkout'+(paidGroups.length>1?' ('+paidGroups.length+' in all)':'')+'.'+(member?'':' They come right after your membership payment.')+'</span>';
+    $('cart-compare').innerHTML=note;
     const cta=$('cart-cta'),rn=document.querySelector('.cart-renew');
-    if(ME&&ME.active){const free=picked.filter(x=>!P.priceOf(x.offering)&&!CLAIMED.includes(x.offering.id));cta.removeAttribute('data-join');cta.href='#';cta.dataset.claimcart='1';cta.textContent=free.length?'Claim '+free.length+' offer'+(free.length===1?'':'s')+' ›':picked.length?'Open an offer to buy it ›':'You’re a member: claim offers below';if(rn)rn.hidden=true;$('cart-empty').textContent='You’re a TWA member, so every offer is unlocked. Claim the ones you’ll use, or open one to see its code.'}
-    $('cart-compare').innerHTML+=picked.length?'<span class="cart-note">'+(buy?'Partner purchases ('+money(buy)+') are paid to each partner directly, right after your membership checkout.':'Your offers are added to your membership checkout.')+'</span>':'';
+    if(member){
+      const free=picked.filter(x=>!pr(x)&&!CLAIMED.includes(x.offering.id));
+      cta.removeAttribute('data-join');cta.href='#';cta.dataset.claimcart='1';
+      cta.style.display=(!free.length&&picked.length)?'none':'';cta.textContent=free.length?'Claim '+free.length+' free offer'+(free.length===1?'':'s')+' ›':'Add offers to your cart';
+      if(rn)rn.style.display='none';$('cart-empty').textContent='You’re a TWA member, so every offer is unlocked. Add the ones you’ll use, or open one to see its code.';
+    } else {cta.style.display='';cta.textContent=picked.length?'Join TWA & check out ›':'Join TWA to unlock ›'}
   }
+
   // ---- details pop-up
   const ov=document.createElement('div');ov.className='bx-ov';ov.hidden=true;ov.innerHTML='<div class="bx" role="dialog" aria-modal="true" aria-labelledby="bx-title"><button type="button" class="bx-x" aria-label="Close">×</button><div id="bx-body"></div></div>';document.body.appendChild(ov);
   const REDEEM={auto:'Applied automatically when you order through the partner as a TWA member',code:'Use your TWA member promo code at checkout',call:'Call the partner and mention your TWA membership',visit:'Order on the partner’s website'};
@@ -276,7 +290,9 @@ footer{background:var(--navy-deep)}.footer-inner small{color:rgba(255,255,255,.6
       cart=cart.filter(id=>!CLAIMED.includes(id));try{localStorage.setItem('twa-benefit-cart',JSON.stringify(cart))}catch(e){}
       render();if(openId&&!ov.hidden)drawModal()}).catch(()=>{if(btn){btn.disabled=false;btn.textContent='Try again'}})}
   document.addEventListener('click',e=>{const c=e.target.closest('[data-claim]');if(c){e.preventDefault();claim([c.dataset.claim],c);return}
-    const cc=e.target.closest('[data-claimcart]');if(cc&&ME&&ME.active){e.preventDefault();const ids=offers().filter(x=>cart.includes(x.offering.id)&&!P.priceOf(x.offering)).map(x=>x.offering.id);if(ids.length)claim(ids,cc);else{const f=offers().find(x=>cart.includes(x.offering.id));if(f)open('o',f.offering.id,cc)}}},true);
+    const cc=e.target.closest('[data-claimcart]');if(cc&&ME&&ME.active){e.preventDefault();e.stopPropagation();const free=offers().filter(x=>cart.includes(x.offering.id)&&!P.priceOf(x.offering)&&!CLAIMED.includes(x.offering.id)).map(x=>x.offering.id);if(free.length)claim(free,cc);return}
+    const pg=e.target.closest('[data-paygroup]');if(pg){e.preventDefault();e.stopPropagation();const pid=pg.dataset.paygroup,ids=offers().filter(x=>cart.includes(x.offering.id)&&x.partner.id===pid&&P.priceOf(x.offering)>0).map(x=>x.offering.id),later=offers().filter(x=>cart.includes(x.offering.id)&&x.partner.id!==pid&&P.priceOf(x.offering)>0).map(x=>x.offering.id),was=pg.textContent;pg.disabled=true;pg.textContent='Opening secure checkout…';
+      fetch('/api/pay/offer',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({offeringIds:ids.concat(later)})}).then(r=>r.json().then(j=>({ok:r.ok,status:r.status,j}))).then(x=>{if(x.ok&&x.j.url){location.href=x.j.url;return}pg.disabled=false;pg.textContent=was;const er=document.querySelector('[data-payerr="'+CSS.escape(pid)+'"]');if(er)er.textContent=x.j.error||'Couldn’t open the payment.';if(x.status===401&&window.TWALogin)TWALogin.open('member')}).catch(()=>{pg.disabled=false;pg.textContent=was})}},true);
   var ME=null;fetch('/api/member/me',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{const m=j&&(j.member||j);if(m&&m.status)ME={active:['Active','Check status'].includes(m.status)};render();if(openId&&!ov.hidden)drawModal()}).catch(()=>{});
   P.priceOf=P.priceOf||(o=>{const n=Number(String(o.price||'').replace(/[$,]/g,''))||0;return n>0&&(o.pricePeriod||'once')==='once'?n:0});
   ov.addEventListener('click',e=>{const b=e.target.closest('[data-buynow]');if(!b)return;b.disabled=true;const was=b.textContent;b.textContent='Opening secure checkout…';
