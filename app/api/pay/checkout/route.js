@@ -16,6 +16,38 @@ const clip = (v, n = 200) => String(v == null ? '' : v).trim().slice(0, n);
 
 // Starts a Stripe Checkout payment. Prices always come from the server. Body:
 //  { kind: 'membership', plan, name, email, mode?, herdyard? } | { kind: 'event', ref } | { kind: 'partner' }
+// Step 1 of a joint package: the partner association's share as a direct charge on its own Stripe account.
+async function jointPartnerStep(cfg, plan, b, name, email, req) {
+  const r = (await q('SELECT id, company, stripe_account, stripe_mode, stripe_state FROM partners WHERE id = $1', [plan.partnerId]))[0];
+  let st = (r && r.stripe_state) || {};
+  if (r && r.stripe_account && r.stripe_mode === cfg.mode && !st.chargesEnabled) {
+    try { const { refreshAccount } = await import('../../../../lib/payouts.js'); st = await refreshAccount(cfg.secret, r.stripe_account, stripeApi); await q('UPDATE partners SET stripe_state = $2 WHERE id = $1', [r.id, JSON.stringify(st)]); } catch (e) {}
+  }
+  if (!(r && r.stripe_account && r.stripe_mode === cfg.mode && st.chargesEnabled))
+    return fail(plan.name + ' can\'t be bought online right now, because ' + (plan.partnerName || 'the partner association') + ' hasn\'t finished connecting its Stripe account. Choose Preferred, or contact the TWA office.', 409);
+  const clip = (s, n) => String(s || '').trim().slice(0, n);
+  const cents = Math.round(plan.share * 100);
+  const pay = (await q(`INSERT INTO payments (kind, ref, description, name, email, amount_cents, mode, meta, account)
+      VALUES ('joint', $1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+    ['JOINT-' + b.plan, plan.partnerName + ' membership · part of ' + plan.name, name, email, cents, cfg.mode,
+      JSON.stringify({ plan: b.plan, mode: clip(b.mode, 20) || 'join', package: plan.memberType, payout: plan.partnerName, direct: true, step: 1,
+        herdyard: !!b.herdyard, herdyardSites: !!b.herdyardSites, offers: Array.isArray(b.offers) ? b.offers.slice(0, 30) : [], twaAmount: Math.round((plan.price - plan.share) * 100) / 100 }), r.stripe_account]))[0];
+  const h = await headers();
+  const site = (h.get('x-forwarded-proto') || 'https').split(',')[0] + '://' + (h.get('x-forwarded-host') || h.get('host'));
+  const params = {
+    mode: 'payment', client_reference_id: String(pay.id), customer_email: email,
+    success_url: site + '/payment-complete.html?session_id={CHECKOUT_SESSION_ID}', cancel_url: site + '/?join=1',
+    line_items: { 0: { quantity: 1, price_data: { currency: 'usd', unit_amount: cents, product_data: { name: (plan.partnerName + ' membership').slice(0, 250), description: ('Part of ' + plan.name + ' (TWA + ' + plan.partnerName + '), through ' + fiscalYearEnd()).slice(0, 250) } } } },
+    metadata: { payment_id: String(pay.id), kind: 'joint', plan: b.plan },
+    payment_intent_data: { metadata: { payment_id: String(pay.id), kind: 'joint', plan: b.plan }, description: plan.partnerName + ' membership · ' + plan.name + ' with TWA' },
+  };
+  let s;
+  try { s = await stripeApi(cfg.secret, 'POST', 'checkout/sessions', params, r.stripe_account); }
+  catch (e) { await q(`UPDATE payments SET status = 'failed', updated_at = now() WHERE id = $1`, [pay.id]); return fail('Stripe couldn\'t start the payment: ' + e.message, 502); }
+  await q('UPDATE payments SET stripe_session = $2, updated_at = now() WHERE id = $1', [pay.id, s.id]);
+  return json({ url: s.url, joint: { step: 1, partner: plan.partnerName, amount: plan.share, twaAmount: Math.round((plan.price - plan.share) * 100) / 100 } });
+}
+
 export const POST = handler(async (req) => {
   await loadPartnerPrices();
   if (!(await sameOrigin())) return fail('Not allowed', 403);
@@ -43,6 +75,17 @@ export const POST = handler(async (req) => {
     item = { name: plan.name, description: plan.note, amount: plan.price };
     meta = { plan: b.plan, mode: clip(b.mode, 20) || 'join', herdyard: !!b.herdyard, herdyardSites: !!b.herdyardSites, paidThrough: plan.billing === 'once' ? 'lifetime' : fiscalYearEnd() };
     ref = 'MEM-' + b.plan; back = '/?join=1';
+    // Joint package (e.g. Preferred Plus = TWA + AWA), sold as two payments: first the partner association's share,
+    // paid straight to its own Stripe account (it's the seller of its membership), then TWA's part. TWA's part is only
+    // offered once the partner's share is paid for this fiscal year, so nobody gets TWA at the joint price alone.
+    if (plan.kind === 'package' && plan.partnerId && plan.share > 0) {
+      if (!cfg) return noCards();
+      const fyStart = new Date((Number(fiscalYearEnd().slice(0, 4)) - 1) + '-07-01T00:00:00-05:00');
+      const jp = (await q(`SELECT id FROM payments WHERE kind = 'joint' AND status = 'paid' AND lower(email) = $1 AND meta->>'plan' = $2 AND paid_at >= $3 ORDER BY id DESC LIMIT 1`, [email, b.plan, fyStart]))[0];
+      if (!jp) return jointPartnerStep(cfg, plan, b, name, email, req);
+      item = { name: 'TWA part of ' + plan.name, description: plan.note + ' · ' + plan.partnerName + ' share already paid', amount: Math.round((plan.price - plan.share) * 100) / 100 };
+      meta.jointPaid = jp.id; meta.noSplit = true; meta.package = plan.memberType;
+    }
     if (b.conxRef) { // WagyuConX options picked during joining are paid in the same checkout
       const r = (await q(`SELECT r.*, e.title, e.payee FROM event_registrations r JOIN events e ON e.key = r.event_key WHERE r.ref = $1 AND lower(r.email) = $2`, [clip(b.conxRef, 40), email]))[0];
       // If that event pays out to a partner's own Stripe, it's a separate payment (shown after the membership is paid).

@@ -230,20 +230,22 @@
     ov.querySelector('#co-sum').innerHTML =
       '<div class="co-brand"><img src="assets/twa-texas-logo.png" alt=""><div><b>Texas Wagyu Association</b><small>Secure checkout</small></div></div>' +
       '<div class="co-lab">' + verb + ' the TWA</div>' +
-      '<div class="co-line"><div><b>' + esc(plan.name) + ' membership</b><small>' + (plan.key === 'lifetime' ? 'One-time payment · member for life' : 'Membership through ' + fyEnd()) + '</small></div><strong>' + money2(plan.price) + '</strong></div>' +
+      (plan.split ? '<div class="co-line"><div><b>Step 1 · ' + esc(plan.partnerName) + ' membership</b><small>Paid straight to ' + esc(plan.partnerName) + ' on its own secure checkout · through ' + fyEnd() + '</small></div><strong>' + money2(plan.split.partner) + '</strong></div>' +
+        '<div class="co-line"><div><b>Step 2 · TWA ' + esc(plan.name) + ' membership</b><small>Paid to TWA right after step 1 · through ' + fyEnd() + '</small></div><strong>' + money2(plan.split.twa) + '</strong></div>'
+      : '<div class="co-line"><div><b>' + esc(plan.name) + ' membership</b><small>' + (plan.key === 'lifetime' ? 'One-time payment · member for life' : 'Membership through ' + fyEnd()) + '</small></div><strong>' + money2(plan.price) + '</strong></div>') +
       (activate ? '<div class="co-line co-hy"><div><b><img src="assets/herdyard-pin.png" alt="">Herd Yard membership</b><small>3 months free, then $79/mo starting ' + esc(startTxt) + '. 100% first-year money-back guarantee. Cancel anytime.</small></div><strong class="free">$0.00</strong></div>' : '') +
       (cxOn ? cxItems.map(function (n) { var x = [].concat(cxEvent && cxEvent.options ? [].concat(cxEvent.options.admissions || [], cxEvent.options.addons || [], cxEvent.options.sponsors || []) : []).filter(function (y) { return y.name === n; })[0] || { price: 0 }; return '<div class="co-line"><div><b>WagyuConX 2027 · ' + esc(n) + '</b><small>' + (x.price ? 'Fort Worth, Texas · conference partnership' : 'Pricing and dates to be announced. We\'ll email you when registration opens.') + '</small></div><strong' + (x.price ? '' : ' class="free"') + '>' + money2(x.price || 0) + '</strong></div>'; }).join('') : '') +
       (function () { var ls = cartLines(); if (!ls.length) return ''; return '<div class="co-lab">Industry Partner offers</div>' + ls.map(function (l) {
         return '<div class="co-line co-offer"><div><b>' + esc(l.name) + '</b><small>' + (l.paid ? 'Member price ' + money2(l.price) + ' · paid to ' + esc(l.company) + ' in a quick second checkout right after this one' : 'Claimed with your membership · ' + esc(l.company) + ' will see you took this offer') + '</small></div><strong class="free">' + (l.paid ? 'Next' : money2(0)) + '</strong><button type="button" class="co-rm" data-co-rm="' + esc(l.id) + '" aria-label="Remove ' + esc(l.name) + '">×</button></div>'; }).join(''); })() +
       (web ? '<div class="co-line"><div><b>Herd Yard Sites</b><small>Interested in member pricing. Herd Yard will follow up after registration.</small></div><strong>No charge</strong></div>' : '') +
-      '<div class="co-total"><span>Due today</span><b>' + money2(due) + '</b></div>' +
+      '<div class="co-total"><span>' + (plan.split ? 'Total today, in 2 payments' : 'Due today') + '</span><b>' + money2(due) + '</b></div>' +
       '<p class="co-renew">' + (plan.key === 'lifetime' ? 'No renewals.' : 'TWA memberships run July 1 – June 30. Yours is good through ' + fyEnd() + ' and renews July 1.') + (activate ? ' Herd Yard billed separately after your free months.' : '') + '</p>';
     ov.querySelector('#co-btn').textContent = 'Pay ' + money2(due);
     ov.querySelector('#co-form').hidden = false; ov.querySelector('#co-sum').hidden = false; ov.querySelector('.co-back').hidden = false; ov.querySelector('#co-done').hidden = true; ov.querySelector('#co-err').textContent = '';
     var live = !!(PAY && PAY.enabled);
     [ov.querySelector('#co-num'), ov.querySelector('#co-zip')].forEach(function (x) { var box = x && (x.id === 'co-num' ? x.closest('.co-f') : x.closest('.co-two')); if (box) box.hidden = live; });
     var note = ov.querySelector('.co-note'); if (note) note.innerHTML = live ? (PAY.mode === 'test' ? '<b>Test mode:</b> on the next page use Stripe\'s test card 4242 4242 4242 4242. No real money moves.' : 'You\'ll enter your card on Stripe\'s secure checkout page.') : '<b>Preview:</b> payments aren\'t connected yet, so no card is charged. A test card is filled in; please don\'t enter real card details.';
-    if (live) ov.querySelector('#co-btn').textContent = 'Continue to secure payment · ' + money2(due);
+    if (live) ov.querySelector('#co-btn').textContent = plan.split ? 'Start step 1 · pay ' + plan.partnerName + ' ' + money2(plan.split.partner) : 'Continue to secure payment · ' + money2(due);
     if (TEST_PREFILL && !live) {
       // Testing only: Stripe's standard test card. Turn off with TEST_PREFILL = false before going live.
       var v = { 'co-num': '4242 4242 4242 4242', 'co-exp': '12 / 30', 'co-cvc': '123', 'co-zip': '75001' };
@@ -361,7 +363,7 @@
       var per = c.billing === 'once' ? 'one time' : '/ year', note = c.note;
       if (c.change) { if (!note) note = 'Goes to ' + money(c.change.price) + (c.billing === 'once' ? '' : ' a year') + ' on ' + fdate(c.change.date); if (!ALERT) ALERT = { name: c.name, from: c.price, to: c.change.price, date: fdate(c.change.date), per: c.billing === 'once' ? '' : 'a year' }; }
       if (!note && c.kind === 'package' && c.partnerName) note = 'Includes ' + c.partnerName + ' membership';
-      return { key: c.key, name: c.name, price: c.price, per: per, badge: c.badge, featured: c.featured, note: note || '', perks: c.perks || [], kind: c.kind, partnerName: c.partnerName, partnerLogo: c.partnerLogo };
+      return { key: c.key, name: c.name, price: c.price, per: per, badge: c.badge, featured: c.featured, note: note || '', perks: c.perks || [], kind: c.kind, partnerName: c.partnerName, partnerLogo: c.partnerLogo, split: c.split || null };
     });
     if (!PLANS.some(function (p) { return p.key === chosen; })) chosen = PLANS[0].key;
     if (!ov) return;
