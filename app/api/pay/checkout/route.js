@@ -25,12 +25,15 @@ async function jointPartnerStep(cfg, plan, b, name, email, req) {
   }
   if (!(r && r.stripe_account && r.stripe_mode === cfg.mode && st.chargesEnabled))
     return fail(plan.name + ' can\'t be bought online right now, because ' + (plan.partnerName || 'the partner association') + ' hasn\'t finished connecting its Stripe account. Choose Preferred, or contact the TWA office.', 409);
+  const { getApplication, patchApplication } = await import('../../../../lib/awa.js');
+  const app = await getApplication(b.awaApp);
+  if (!app || app.plan !== b.plan || app.status === 'complete') return json({ error: 'Please complete the Australian Wagyu Association application first.', code: 'awa_app' }, 400);
   const clip = (s, n) => String(s || '').trim().slice(0, n);
   const cents = Math.round(plan.share * 100);
   const pay = (await q(`INSERT INTO payments (kind, ref, description, name, email, amount_cents, mode, meta, account)
       VALUES ('joint', $1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
     ['JOINT-' + b.plan, plan.partnerName + ' membership · part of ' + plan.name, name, email, cents, cfg.mode,
-      JSON.stringify({ plan: b.plan, mode: clip(b.mode, 20) || 'join', package: plan.memberType, payout: plan.partnerName, direct: true, step: 1,
+      JSON.stringify({ plan: b.plan, awaApp: app.id, mode: clip(b.mode, 20) || 'join', package: plan.memberType, payout: plan.partnerName, direct: true, step: 1,
         herdyard: !!b.herdyard, herdyardSites: !!b.herdyardSites, offers: Array.isArray(b.offers) ? b.offers.slice(0, 30) : [], twaAmount: Math.round((plan.price - plan.share) * 100) / 100 }), r.stripe_account]))[0];
   const h = await headers();
   const site = (h.get('x-forwarded-proto') || 'https').split(',')[0] + '://' + (h.get('x-forwarded-host') || h.get('host'));
@@ -45,6 +48,7 @@ async function jointPartnerStep(cfg, plan, b, name, email, req) {
   try { s = await stripeApi(cfg.secret, 'POST', 'checkout/sessions', params, r.stripe_account); }
   catch (e) { await q(`UPDATE payments SET status = 'failed', updated_at = now() WHERE id = $1`, [pay.id]); return fail('Stripe couldn\'t start the payment: ' + e.message, 502); }
   await q('UPDATE payments SET stripe_session = $2, updated_at = now() WHERE id = $1', [pay.id, s.id]);
+  await patchApplication(app.id, { jointPaymentId: pay.id, checkoutEmail: email });
   return json({ url: s.url, joint: { step: 1, partner: plan.partnerName, amount: plan.share, twaAmount: Math.round((plan.price - plan.share) * 100) / 100 } });
 }
 

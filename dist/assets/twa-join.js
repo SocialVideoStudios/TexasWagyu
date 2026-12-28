@@ -15,7 +15,8 @@
   function money(n) { return '$' + Number(n).toLocaleString('en-US'); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  var css = '.tj-ov{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,16,40,.74);backdrop-filter:blur(4px);opacity:0;transition:opacity .18s ease}.tj-ov.on{opacity:1}.tj-ov[hidden]{display:none}' +
+  var css = '.aw-sec{margin:4px 0 14px;padding:16px;border:1px solid #d9d4c8;border-radius:12px;background:#fbfaf6}.aw-sec h4{margin:0 0 2px;color:#09225a;font:700 17px "DM Sans",Arial,sans-serif;display:flex;align-items:center;gap:10px}.aw-sec h4 img{height:30px;width:auto}.aw-sub{margin:0 0 12px;color:#5b6a72;font-size:13px;line-height:1.45}.aw-h{margin:14px 0 6px;color:#09225a;font:800 11px "DM Sans",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}.aw-sec .co-f{margin-bottom:9px}.aw-help{margin:-2px 0 8px;color:#5b6a72;font-size:12px;line-height:1.45}.aw-help b{color:#af102c}.aw-ck{display:flex;gap:9px;align-items:flex-start;margin:7px 0;color:#1d2a35;font-size:13px;line-height:1.45;cursor:pointer}.aw-ck input{margin-top:3px;width:16px;height:16px;flex:none;accent-color:#09225a}.aw-ck.bad{color:#af102c}.aw-fine{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#eef1f6;color:#3d4d58;font-size:12px;line-height:1.5}.aw-sec .co-in.aw-up{text-transform:uppercase;letter-spacing:.12em;font-weight:700}' +
+    '.tj-ov{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,16,40,.74);backdrop-filter:blur(4px);opacity:0;transition:opacity .18s ease}.tj-ov.on{opacity:1}.tj-ov[hidden]{display:none}' +
     '.tj-box{position:relative;width:min(1040px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:40px clamp(20px,4vw,44px) 30px;border-radius:20px;background:#fffdf8;box-shadow:0 30px 80px rgba(0,0,0,.45);font-family:"DM Sans",Arial,sans-serif;color:#263746;transform:translateY(12px);transition:transform .2s ease}.tj-ov.on .tj-box{transform:none}' +
     '.tj-box:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;border-radius:20px 20px 0 0;background:linear-gradient(90deg,#af102c 0 50%,#c4a66d 50%)}' +
     '.tj-x{position:absolute;top:16px;right:16px;width:40px;height:40px;border:0;border-radius:50%;background:#f1eee6;color:#09225a;font-size:24px;line-height:1;cursor:pointer}.tj-x:hover{background:#e6e1d5}' +
@@ -215,6 +216,87 @@
       return { id: x.o.id, name: (x.p.company ? x.p.company + ' · ' : '') + x.o.title, company: x.p.company || 'the partner', price: paid ? price : 0, paid: paid };
     });
   }
+  // AuWA application, shown on the checkout step for the joint TWA + AuWA membership (Preferred Plus).
+  // Wording matches AuWA's own application (lib/awa.js keeps the server copy that's stored with each application).
+  var AWA_ID = null, AWA_T = {
+    desire: 'I / We desire to be admitted as a member of the Australian Wagyu Association (AWA). In support of this application the particulars provided are certified to be true and correct.',
+    board: 'I acknowledge that the Board of Directors may in its absolute discretion admit or reject this application for membership.',
+    privacy: 'I acknowledge that the AWA collects my personal information to contact me, send me important information, maintain its herd database and help promote my Wagyu business, and that the AWA may disclose this information to members and the public through its website, public directories and other means.',
+    constitution: 'I agree to abide by the AWA Constitution and AWA By-Laws as are in force from time to time.',
+    memberId: 'Your Member ID is 3 letters or numbers. It identifies your membership and your animals (for example on freeze brands) and becomes part of your animal identifiers once animals are registered. The digits 0 and 1 can\u2019t be used.',
+    herdPrefix: 'The name or code the AWA records to identify your herd: 2 to 20 letters or numbers, spaces allowed between words, and it must be unique.',
+    gst: 'All fees are exclusive of GST, and where GST is applicable it will be applied at 10% and stated separately on invoices.',
+    year: 'The AWA Membership year is the financial year from 1 July to 30 June. Membership renewal subscriptions are invoiced on 1 July each year (refer AWA Fee Schedule on our website).'
+  };
+  function awaAddr(p) {
+    var c = ['United States', 'Canada', 'Mexico', 'Australia', 'Other'].map(function (x) { return '<option>' + x + '</option>'; }).join('');
+    return '<div class="co-f"><label for="aw-' + p + '1">Street address</label><input class="co-in" id="aw-' + p + '1" autocomplete="address-line1"></div>' +
+      '<div class="co-f"><input class="co-in" id="aw-' + p + '2" placeholder="Address line 2 (optional)" aria-label="Address line 2" autocomplete="address-line2"></div>' +
+      '<div class="co-two"><div class="co-f"><label for="aw-' + p + 'c">City</label><input class="co-in" id="aw-' + p + 'c" autocomplete="address-level2"></div><div class="co-f"><label for="aw-' + p + 's">State / province</label><input class="co-in" id="aw-' + p + 's" autocomplete="address-level1"></div></div>' +
+      '<div class="co-two"><div class="co-f"><label for="aw-' + p + 'z">ZIP / postal code</label><input class="co-in" id="aw-' + p + 'z" autocomplete="postal-code"></div><div class="co-f"><label for="aw-' + p + 'n">Country</label><select class="co-in" id="aw-' + p + 'n">' + c + '</select></div></div>';
+  }
+  function awaHTML(plan) {
+    return '<div class="aw-sec" id="aw-sec"><h4><img src="assets/sponsors/logo-02.png" alt="">Australian Wagyu Association application</h4>' +
+      '<p class="aw-sub">' + esc(plan.name) + ' includes AuWA membership, so AuWA needs these details. They\u2019re sent to AuWA once your AuWA payment goes through. Membership type isn\u2019t needed: you\u2019re joining through the joint TWA + AuWA membership.</p>' +
+      '<div class="aw-h">Primary contact (one person only)</div>' +
+      '<div class="co-two"><div class="co-f"><label for="aw-first">First name</label><input class="co-in" id="aw-first" autocomplete="given-name"></div><div class="co-f"><label for="aw-last">Last name</label><input class="co-in" id="aw-last" autocomplete="family-name"></div></div>' +
+      '<p class="aw-help">One person, e.g. \u201cJim Doe\u201d, not \u201cJim &amp; Anne Doe\u201d.</p>' +
+      '<div class="co-f"><label for="aw-company">Company / membership name</label><input class="co-in" id="aw-company" autocomplete="organization"></div>' +
+      '<div class="aw-h">Address</div>' + awaAddr('a') +
+      '<label class="aw-ck"><input type="checkbox" id="aw-psame" checked> My postal address is the same</label>' +
+      '<div id="aw-pbox" style="display:none"><div class="aw-h">Postal address</div>' + awaAddr('p') + '</div>' +
+      '<div class="aw-h">Contact</div>' +
+      '<div class="co-two"><div class="co-f"><label for="aw-phone">Contact number</label><input class="co-in" id="aw-phone" type="tel" autocomplete="tel"></div><div class="co-f"><label for="aw-email">Email address</label><input class="co-in" id="aw-email" type="email" autocomplete="email"></div></div>' +
+      '<label class="aw-ck"><input type="checkbox" id="aw-asame" checked> Use this email for accounts too</label>' +
+      '<div class="co-f" id="aw-abox" style="display:none"><label for="aw-acct">Accounting email address</label><input class="co-in" id="aw-acct" type="email"></div>' +
+      '<div class="aw-h">Member ID nomination</div><p class="aw-help">' + esc(AWA_T.memberId) + ' <b>It cannot be changed once your membership has been created.</b></p>' +
+      '<div class="co-two"><div class="co-f"><label for="aw-mid1">First choice</label><input class="co-in aw-up" id="aw-mid1" maxlength="3" placeholder="e.g. TX4"></div><div class="co-f"><label for="aw-mid2">Second choice</label><input class="co-in aw-up" id="aw-mid2" maxlength="3" placeholder="e.g. TXW"></div></div>' +
+      '<div class="aw-h">Herd prefix nomination</div><p class="aw-help">' + esc(AWA_T.herdPrefix) + ' <b>Your herd prefix cannot be changed once your membership has been created.</b></p>' +
+      '<div class="co-two"><div class="co-f"><label for="aw-hp1">First choice</label><input class="co-in" id="aw-hp1" maxlength="20" placeholder="e.g. Lone Star Wagyu"></div><div class="co-f"><label for="aw-hp2">Second choice</label><input class="co-in" id="aw-hp2" maxlength="20"></div></div>' +
+      '<div class="aw-h">Agreement</div><p class="aw-help" style="color:#1d2a35">' + esc(AWA_T.desire) + '</p>' +
+      '<label class="aw-ck" id="aw-ag1l"><input type="checkbox" id="aw-ag1"> ' + esc(AWA_T.board) + '</label>' +
+      '<label class="aw-ck" id="aw-ag2l"><input type="checkbox" id="aw-ag2"> ' + esc(AWA_T.privacy) + '</label>' +
+      '<label class="aw-ck" id="aw-ag3l"><input type="checkbox" id="aw-ag3"> ' + esc(AWA_T.constitution) + '</label>' +
+      '<div class="co-f" style="margin-top:8px"><label for="aw-sign">Signature: type your full name</label><input class="co-in" id="aw-sign" autocomplete="name" style="font-family:\'Brush Script MT\',\'Segoe Script\',cursive;font-size:20px"></div>' +
+      '<p class="aw-fine">' + esc(AWA_T.gst) + '<br>' + esc(AWA_T.year) + '</p>' +
+      '<input type="text" id="aw-website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">' +
+      '</div>';
+  }
+  function awaMount(plan) {
+    var form = ov.querySelector('#co-form'), old = ov.querySelector('#aw-sec'), nameRow = ov.querySelector('#co-name').closest('.co-two');
+    if (!plan.split) { if (old) old.remove(); nameRow.style.display = ''; return; }
+    nameRow.style.display = 'none';
+    if (old) return; // keep what they've typed
+    var d = document.createElement('div'); d.innerHTML = awaHTML(plan); var sec = d.firstChild;
+    form.insertBefore(sec, ov.querySelector('#co-err'));
+    var $ = function (id) { return ov.querySelector('#' + id); };
+    $('aw-psame').addEventListener('change', function () { $('aw-pbox').style.display = this.checked ? 'none' : ''; });
+    $('aw-asame').addEventListener('change', function () { $('aw-abox').style.display = this.checked ? 'none' : ''; });
+    ['aw-mid1', 'aw-mid2'].forEach(function (id) { $(id).addEventListener('input', function () { this.value = this.value.toUpperCase().replace(/[^A-Z2-9]/g, '').slice(0, 3); }); });
+    ['aw-hp1', 'aw-hp2'].forEach(function (id) { $(id).addEventListener('input', function () { this.value = this.value.replace(/[^A-Za-z0-9 ]/g, '').replace(/ {2,}/g, ' ').slice(0, 20); }); });
+    sec.addEventListener('input', function (e) { if (e.target.classList) e.target.classList.remove('bad'); });
+    sec.addEventListener('change', function (e) { var l = e.target.closest && e.target.closest('.aw-ck'); if (l) l.classList.remove('bad'); });
+    var keepN = $('co-name').value.trim().split(' '); if (keepN[0] && !$('aw-first').value) { $('aw-first').value = keepN[0]; $('aw-last').value = keepN.slice(1).join(' '); }
+    if ($('co-email').value && !$('aw-email').value) $('aw-email').value = $('co-email').value;
+  }
+  function awaData($) {
+    var v = function (id) { return ($(id) || {}).value || ''; }, ad = function (p) { return { line1: v('aw-' + p + '1'), line2: v('aw-' + p + '2'), city: v('aw-' + p + 'c'), state: v('aw-' + p + 's'), zip: v('aw-' + p + 'z'), country: v('aw-' + p + 'n') }; };
+    return { plan: chosen, firstName: v('aw-first').trim(), lastName: v('aw-last').trim(), company: v('aw-company'), address: ad('a'), postalSame: $('aw-psame').checked, postal: $('aw-psame').checked ? null : ad('p'),
+      phone: v('aw-phone'), email: v('aw-email').trim(), accountsSame: $('aw-asame').checked, accountsEmail: v('aw-acct'),
+      memberId1: v('aw-mid1'), memberId2: v('aw-mid2'), herdPrefix1: v('aw-hp1').trim(), herdPrefix2: v('aw-hp2').trim(),
+      agreeBoard: $('aw-ag1').checked, agreePrivacy: $('aw-ag2').checked, agreeConstitution: $('aw-ag3').checked, signature: v('aw-sign'), website: v('aw-website') };
+  }
+  function awaSave($) {
+    return fetch('/api/awa/apply', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(awaData($)) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.id) { var er = new Error(j.error || 'Your AuWA application couldn\u2019t be saved. Please try again.'); er.field = j.field; throw er; } return j.id; }); });
+  }
+  function awaBad($, field) {
+    var el = $(field); if (!el) return;
+    if (el.type === 'checkbox') { var l = el.closest('.aw-ck'); ['aw-ag1', 'aw-ag2', 'aw-ag3'].forEach(function (id) { if (!$(id).checked) $(id).closest('.aw-ck').classList.add('bad'); }); if (l) l.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    if (el.closest('#aw-pbox')) $('aw-pbox').style.display = '';
+    if (el.closest('#aw-abox')) $('aw-abox').style.display = '';
+    el.classList.add('bad'); el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
   function toCheckout(activate) {
     if (!PAY) { payCfg().then(function () { toCheckout(activate); }); return; }
     if (!OFFERS) { offersCfg().then(function () { toCheckout(activate); }); return; }
@@ -243,7 +325,7 @@
     ov.querySelector('#co-btn').textContent = 'Pay ' + money2(due);
     ov.querySelector('#co-form').hidden = false; ov.querySelector('#co-sum').hidden = false; ov.querySelector('.co-back').hidden = false; ov.querySelector('#co-done').hidden = true; ov.querySelector('#co-err').textContent = '';
     var live = !!(PAY && PAY.enabled);
-    [ov.querySelector('#co-num'), ov.querySelector('#co-zip')].forEach(function (x) { var box = x && (x.id === 'co-num' ? x.closest('.co-f') : x.closest('.co-two')); if (box) box.hidden = live; });
+    [ov.querySelector('#co-num'), ov.querySelector('#co-zip')].forEach(function (x) { var box = x && (x.id === 'co-num' ? x.closest('.co-f') : x.closest('.co-two')); if (box) { box.hidden = live; box.style.display = live ? 'none' : ''; } });
     var note = ov.querySelector('.co-note'); if (note) note.innerHTML = live ? (PAY.mode === 'test' ? '<b>Test mode:</b> on the next page use Stripe\'s test card 4242 4242 4242 4242. No real money moves.' : 'You\'ll enter your card on Stripe\'s secure checkout page.') : '<b>Preview:</b> payments aren\'t connected yet, so no card is charged. A test card is filled in; please don\'t enter real card details.';
     if (live) ov.querySelector('#co-btn').textContent = plan.split ? 'Start step 1 · pay ' + plan.partnerName + ' ' + money2(plan.split.partner) : 'Continue to secure payment · ' + money2(due);
     if (TEST_PREFILL && !live) {
@@ -251,6 +333,7 @@
       var v = { 'co-num': '4242 4242 4242 4242', 'co-exp': '12 / 30', 'co-cvc': '123', 'co-zip': '75001' };
       Object.keys(v).forEach(function (id) { var el = ov.querySelector('#' + id); if (el) { el.value = v[id]; el.classList.remove('bad'); } });
     }
+    awaMount(live ? plan : {});
     slide(3);
   }
   function conxSignup($) { // adds the new member to the WagyuConX 2027 delegate list (no charge; shown in Admin → TWA Events)
@@ -292,13 +375,15 @@
       e.preventDefault();
       var bad = [], chk = function (id, ok) { $(id).classList.toggle('bad', !ok); if (!ok) bad.push(id); };
       if (PAY && PAY.enabled) {
+        var curPlan = PLANS.filter(function (p) { return p.key === chosen; })[0] || {}, joint = !!(curPlan.split && $('aw-sec'));
+        if (joint) { $('co-name').value = ($('aw-first').value.trim() + ' ' + $('aw-last').value.trim()).trim(); $('co-email').value = $('aw-email').value.trim(); }
         chk('co-name', $('co-name').value.trim().length > 1);
         chk('co-email', /^\S+@\S+\.\S+$/.test($('co-email').value.trim()));
-        if (bad.length) { $('co-err').textContent = 'Please enter your name and email.'; $(bad[0]).focus(); return; }
-        var btn = $('co-btn'), was = btn.textContent; btn.disabled = true; btn.textContent = 'Creating your account…'; $('co-err').textContent = '';
-        createAccount($).then(function () { btn.textContent = 'Opening secure checkout…'; return fetch('/api/pay/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'membership', plan: chosen, name: $('co-name').value.trim(), email: $('co-email').value.trim(), mode: mode || 'join', herdyard: !!hyOn, herdyardSites: !!(ov.querySelector('#hy-web') || {}).checked, conxRef: cxOn && cxTotal > 0 ? cxRef : '', offers: cartLines().map(function (l) { return l.id; }) }) })
+        if (bad.length) { if (joint) { awaBad($, !$('aw-first').value.trim() ? 'aw-first' : !$('aw-last').value.trim() ? 'aw-last' : 'aw-email'); $('co-err').textContent = 'Please enter the applicant\u2019s name and email.'; return; } $('co-err').textContent = 'Please enter your name and email.'; $(bad[0]).focus(); return; }
+        var btn = $('co-btn'), was = btn.textContent; btn.disabled = true; btn.textContent = joint ? 'Saving your AuWA application…' : 'Creating your account…'; $('co-err').textContent = '';
+        (joint ? awaSave($) : Promise.resolve(null)).then(function (id) { AWA_ID = id; btn.textContent = 'Creating your account…'; return createAccount($); }).then(function () { btn.textContent = 'Opening secure checkout…'; return fetch('/api/pay/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'membership', plan: chosen, name: $('co-name').value.trim(), email: $('co-email').value.trim(), mode: mode || 'join', herdyard: !!hyOn, herdyardSites: !!(ov.querySelector('#hy-web') || {}).checked, conxRef: cxOn && cxTotal > 0 ? cxRef : '', offers: cartLines().map(function (l) { return l.id; }), awaApp: AWA_ID || '' }) })
           .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.url) { var er = new Error(j.error || 'The payment page couldn\'t open. Please try again.'); er.code = j.code; er.hasPassword = j.hasPassword; throw er; } location.href = j.url; }); }); })
-          .catch(function (err) { btn.disabled = false; btn.textContent = was; if (err.code === 'active_member') { activeMember($, err); return; } $('co-err').textContent = err.message; });
+          .catch(function (err) { btn.disabled = false; btn.textContent = was; if (err.code === 'active_member') { activeMember($, err); return; } if (err.field) awaBad($, err.field); $('co-err').textContent = err.message; });
         return;
       }
       chk('co-name', $('co-name').value.trim().length > 1);
