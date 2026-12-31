@@ -1,5 +1,6 @@
 /* New Year 2027 fireworks overlay. One self-contained file, no libraries.
-   Plays on every page load until the end of January 5, 2027 (Eastern time), then switches itself off.
+   Plays on the home page only (first visit in a browsing session, and every refresh) until the end of January 5, 2027
+   (Eastern time), then switches itself off. Not on other pages, and not when coming back to the home page through a link.
    Admin → Site settings → Holiday effects → New Year fireworks turns it on/off (settings key site_effects.fireworks).
    ?fireworks in the address forces it to play any time (preview). Skips bots, automated browsers and iframes.
    Sound: /assets/newyear-2027.m4a (if the file is missing, the show simply runs silent).
@@ -16,6 +17,18 @@
   try { if (window.top !== window.self) return; } catch (e) { return; }
   var ua = navigator.userAgent || '';
   if (navigator.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|embedly|whatsapp|telegram|discord|bingpreview|inspectiontool|phantom|puppeteer|playwright|selenium/i.test(ua)) return;
+
+  // Home page only: once per visit, and again on every refresh of the home page.
+  // Going back to the home page through a link doesn't replay it; other pages never play it.
+  var SEEN = 'twa-fw-seen-2027';
+  if (!force) {
+    if (!/^\/(index\.html)?$/.test(location.pathname)) return;
+    var nav = '';
+    try { var ne = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; nav = ne ? ne.type : (performance.navigation && performance.navigation.type === 1 ? 'reload' : ''); } catch (e) {}
+    var seen = false; try { seen = sessionStorage.getItem(SEEN) === '1'; } catch (e) {}
+    if (seen && nav !== 'reload') return;
+    try { sessionStorage.setItem(SEEN, '1'); } catch (e) {}
+  }
 
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
