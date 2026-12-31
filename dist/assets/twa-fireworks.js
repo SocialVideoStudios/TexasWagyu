@@ -9,7 +9,7 @@
   if (window.__twaFireworks) return; window.__twaFireworks = true;
 
   var END = new Date('2027-01-06T00:00:00-05:00').getTime();
-  var SOUND = '/assets/newyear-2027.m4a?v=1';
+  var SOUND = '/assets/newyear-2027.m4a?v=2';
   var LOGO = '/assets/twa-logo-cutout.png'; // the TWA Texas logo with its white background removed
   var force = /[?&]fireworks\b/.test(location.search);
   if (!force && Date.now() >= END) return;
