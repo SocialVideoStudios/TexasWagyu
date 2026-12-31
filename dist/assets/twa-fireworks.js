@@ -52,8 +52,11 @@
       '#twa-fw .fw-hny span.go{animation:twafwBounce .75s cubic-bezier(.2,1.6,.4,1) forwards}' +
       '#twa-fw .fw-hny .sp{width:.28em}' +
       '#twa-fw .fw-year{display:none;font-family:' + SANS + ';font-weight:800;color:#ffd36b;font-size:clamp(64px,22vw,200px);line-height:1;letter-spacing:.02em;text-shadow:0 0 24px rgba(255,190,80,.8),0 0 60px rgba(255,150,30,.5)}' +
-      '#twa-fw .fw-logo{height:clamp(70px,13vh,128px);width:auto;opacity:0;transform:translateY(10px);transition:opacity 1.2s ease,transform 1.2s ease;filter:brightness(0) invert(1) drop-shadow(0 0 10px rgba(255,200,90,.55))}' +
-      '#twa-fw .fw-logo.go{opacity:1;transform:none;animation:twafwGlow 2.6s ease-in-out infinite}' +
+      '#twa-fw .fw-brand{display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.2vh,12px);opacity:0;transform:translateY(10px);transition:opacity 1.2s ease,transform 1.2s ease}' +
+      '#twa-fw .fw-brand.go{opacity:1;transform:none}' +
+      '#twa-fw .fw-logo{height:clamp(64px,12vh,118px);width:auto;filter:brightness(0) invert(1) drop-shadow(0 0 10px rgba(255,200,90,.55))}' +
+      '#twa-fw .fw-brand.go .fw-logo{animation:twafwGlow 2.6s ease-in-out infinite}' +
+      '#twa-fw .fw-name{font-family:' + SERIF + ';color:#fff;font-size:clamp(20px,min(5.2vw,4.2vh),40px);line-height:1.1;letter-spacing:.02em;white-space:nowrap;text-shadow:0 0 14px rgba(255,190,90,.7),0 0 34px rgba(255,150,40,.35)}' +
       '#twa-fw .fw-x{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.35);color:#fff;font:400 26px/1 ' + SANS + ';cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:3}' +
       '#twa-fw .fw-x:hover,#twa-fw .fw-x:focus-visible{background:rgba(255,255,255,.16);outline:none}' +
       '#twa-fw .fw-bottom{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;z-index:3;pointer-events:none}' +
@@ -63,7 +66,7 @@
       '#twa-fw .fw-snd{position:absolute;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));z-index:3;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.35);color:#fff;border-radius:999px;padding:9px 14px;font:600 13px/1 ' + SANS + ';cursor:pointer;display:none}' +
       '#twa-fw.calm{cursor:default}#twa-fw.calm .fw-year{display:block;opacity:0;transition:opacity 1s ease}#twa-fw.calm .fw-year.go{opacity:1}' +
       '#twa-fw.calm .fw-hny span{transform:none;transition:opacity .8s ease}#twa-fw.calm .fw-hny span.go{animation:none;opacity:1}' +
-      '#twa-fw.calm .fw-logo.go{animation:none}' +
+      '#twa-fw.calm .fw-brand.go .fw-logo{animation:none}' +
       'html.twa-fw-lock,html.twa-fw-lock body{overflow:hidden!important}' +
       '@keyframes twafwBounce{0%{opacity:0;transform:translateY(.55em) scale(.6)}60%{opacity:1;transform:translateY(-.12em) scale(1.08)}100%{opacity:1;transform:none}}' +
       '@keyframes twafwGlow{0%,100%{filter:brightness(0) invert(1) drop-shadow(0 0 8px rgba(255,200,90,.45))}50%{filter:brightness(0) invert(1) drop-shadow(0 0 22px rgba(255,190,70,.95)) drop-shadow(0 0 44px rgba(255,160,40,.45))}}';
@@ -77,12 +80,12 @@
     ov.innerHTML = '<div class="fw-bg"></div>' + (reduce ? '' : '<canvas aria-hidden="true"></canvas>') +
       '<div class="fw-msg"><div class="fw-year" aria-hidden="' + (reduce ? 'false' : 'true') + '">2027</div><div class="fw-hny">' +
       words.split('').map(function (c) { return c === ' ' ? '<span class="sp"> </span>' : '<span>' + c + '</span>'; }).join('') +
-      '</div><img class="fw-logo" src="' + LOGO + '" alt="Texas Wagyu Association"></div>' +
+      '</div><div class="fw-brand"><img class="fw-logo" src="' + LOGO + '" alt=""><div class="fw-name">Texas Wagyu Association</div></div></div>' +
       '<button type="button" class="fw-x" aria-label="Close">\u00d7</button>' +
       '<button type="button" class="fw-snd">\ud83d\udd0a Sound on</button>' +
       '<div class="fw-bottom"><button type="button" class="fw-go">Continue to site \u2192</button>' + (reduce ? '' : '<div class="fw-hint">Tap anywhere to launch a firework</div>') + '</div>';
     document.body.appendChild(ov);
-    var msg = ov.querySelector('.fw-msg'), letters = [].slice.call(ov.querySelectorAll('.fw-hny span')), logo = ov.querySelector('.fw-logo');
+    var msg = ov.querySelector('.fw-msg'), letters = [].slice.call(ov.querySelectorAll('.fw-hny span')), logo = ov.querySelector('.fw-brand');
     var yearEl = ov.querySelector('.fw-year');
 
     // Hide floating buttons (cart, chat, back-to-top, the Herd Yard store's cart layer...) while the show runs.
